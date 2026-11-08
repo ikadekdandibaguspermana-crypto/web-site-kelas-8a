@@ -1,8 +1,3 @@
-/* myspensab-home.css
-   Tampilan beranda baru (overlay #gateLanding) untuk MySpensab.
-   Dimuat SETELAH style.css, semua aturan di-scope ke #loginGate / #gateLanding
-   supaya style lama dan halaman setelah login tidak terpengaruh. */
-
 #loginGate{
   background:#0B1B2B;
   padding:0;

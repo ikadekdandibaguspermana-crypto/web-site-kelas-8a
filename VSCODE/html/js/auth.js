@@ -369,7 +369,7 @@
     );
   }
 
-  function showLanding() {
+    function showLanding() {
     gateLanding.style.display = '';
 
     loginBox.style.display = 'none';
@@ -385,7 +385,6 @@
   }
 
 
-
   function showLoginGate() {
     document.body.classList.add('gate-pending');
 
@@ -396,6 +395,7 @@
     if (adminClassControls) adminClassControls.hidden = true;
     if (teacherAccountAdmin) teacherAccountAdmin.hidden = true;
 
+    setMode('student');
     showLanding();
   }
 
@@ -834,9 +834,9 @@
   );
 
   const existing = getSession();
-
   if (existing) {
-    firebaseAuth.onAuthStateChanged((user) => {
+    const unsubscribeRestore = firebaseAuth.onAuthStateChanged((user) => {
+      unsubscribeRestore();
       if (
         user &&
         user.uid === expectedFirebaseUid(existing)

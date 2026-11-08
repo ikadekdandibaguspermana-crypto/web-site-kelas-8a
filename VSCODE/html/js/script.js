@@ -144,7 +144,7 @@ function renderClassSchedule(snapshot, classId) {
   grid.replaceChildren();
   const data = snapshot.exists ? snapshot.data() : null;
   if (subtitle) subtitle.textContent = `Jadwal khusus kelas ${classId}.`;
-  const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
   const storedSource = data && (data.classId === classId || snapshot.id === classId)
     ? (data.days && typeof data.days === 'object' ? data.days : data)
     : null;

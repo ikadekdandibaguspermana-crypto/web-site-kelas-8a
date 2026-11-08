@@ -24,15 +24,89 @@
   <link rel="apple-touch-icon" href="asset/spensablogo.png">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/myspensab-home.css">
-  <link rel="stylesheet" href="css/myspensab-dashboard.css"
+  <link rel="stylesheet" href="css/myspensab-dashboard.css">
+  <link rel="stylesheet" href="css/tema-polos.css">
 </head>
 <body>
-
+<script>try{if(localStorage.getItem('ms_tema')==='polos')document.body.setAttribute('data-tema','polos');}catch(e){}</script>
+<div class="bg-photo"></div>
+<button type="button" class="tema-fab" id="temaFab" aria-label="Pilih tampilan">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 100 18c1.2 0 2-.8 2-1.8 0-.6-.3-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 004-4c0-4-4-7.7-9-7.7z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
+</button>
 <div class="starfield"></div>
 <div class="glow-orb one"></div>
 <div class="glow-orb two"></div>
 
 <div class="login-gate" id="loginGate">
+  <div id="gateLandingPolos">
+  <div class="gate-hero">
+    <div class="gate-hero-inner">
+      <div class="gate-brand">
+        <img src="asset/spensablogo.png" alt="Logo MySpensab" class="login-patch">
+        <span class="gate-brand-name">MySpensab</span>
+      </div>
+      <span class="gate-pill">Portal warga sekolah</span>
+      <h2 class="gate-title">Satu pintu untuk semua urusan sekolah.</h2>
+      <p class="gate-lead">Absensi, pengumuman, dan jadwal ada di satu tempat. Masuk dengan akun kamu, lalu lanjutkan.</p>
+      <div class="gate-hero-actions">
+        <button type="button" class="gate-cta" data-gate-target="gateCardMasuk">Masuk ke akun</button>
+        <button type="button" class="gate-cta secondary" data-gate-target="gateCardFaq">Cara pakai</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="gate-menu">
+    <div class="gate-menu-head">
+      <h3>Mau ke mana hari ini?</h3>
+      <p>Pilih menu untuk melanjutkan.</p>
+    </div>
+
+    <div class="gate-card-grid">
+      <div class="gate-card pc-masuk" role="button" tabindex="0" data-gate-target="gateCardMasuk">
+        <div class="gate-card-icon"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>
+        <h3>Masuk</h3>
+        <p>Akses absensi, pengumuman, dan jadwal dengan akun kamu.</p>
+        <span class="gate-card-link">Buka halaman masuk →</span>
+      </div>
+      <div class="gate-card pc-faq" role="button" tabindex="0" data-gate-target="gateCardFaq">
+        <div class="gate-card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></div>
+        <h3>FAQ</h3>
+        <p>Jawaban untuk pertanyaan yang sering muncul dan panduan memakai website ini.</p>
+        <span class="gate-card-link">Baca panduan →</span>
+      </div>
+      <a class="gate-card pc-pijar" href="https://siswa.pijarsekolah.id/smpnegeri1abiansemal/login" target="_blank" rel="noopener noreferrer">
+        <div class="gate-card-icon"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 014 4v12a3 3 0 00-3-3H2z"/><path d="M22 4h-6a4 4 0 00-4 4v12a3 3 0 013-3h7z"/></svg></div>
+        <h3>Pijar</h3>
+        <p>Buka portal Pijar Sekolah SMP Negeri 1 Abiansemal.</p>
+        <span class="gate-card-link">Buka Pijar →</span>
+      </a>
+      <a class="gate-card pc-pengaduan" href="https://script.google.com/macros/s/AKfycbxIz3ir3nN7oYgWcQTruH94RzUXMK9HppfIlHDImJYrat0BxuIE3RgqZ29BuXqEVT5moA/exec" target="_blank" rel="noopener noreferrer">
+        <div class="gate-card-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+        <h3>Pengaduan</h3>
+        <p>Sampaikan pengaduan lewat website pengaduan sekolah.</p>
+        <span class="gate-card-link">Buka pengaduan →</span>
+      </a>
+      <div class="gate-card pc-porto" role="button" tabindex="0" data-gate-target="gateCardPortofolio">
+        <div class="gate-card-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></div>
+        <h3>Portofolio</h3>
+        <p>Profil, struktur, dan dokumentasi kegiatan yang sudah dijalani.</p>
+        <span class="gate-card-link">Lihat portofolio →</span>
+      </div>
+    </div>
+
+    <div class="gate-after">
+      <strong>Setelah masuk, kamu bisa:</strong>
+      <ul><li>Absensi</li><li>Pengumuman</li><li>Jadwal</li><li>Fitur lainnya</li></ul>
+    </div>
+  </div>
+
+  <div class="gate-foot">
+    <div class="gate-foot-inner">
+      <span>MySpensab · SMP Negeri 1 Abiansemal</span>
+      <span>Butuh bantuan? Hubungi admin sekolah.</span>
+    </div>
+  </div>
+</div>
 <div class="gate-landing ds" id="gateLanding">
   <div class="ds-shell">
 
@@ -143,7 +217,7 @@
   <footer>
     <a class="footer-dasboard" >
       <h2>MySpensab</h2>
-      <p></p>
+      <small>Cerdas • Berbudaya • Berkarakter • Berprestasi</small>
     </a>
   </footer>
 
@@ -171,6 +245,38 @@
   </script>
 </div>  
 <section id="classSelection" class="class-selection" role="dialog" aria-modal="true" aria-labelledby="classSelectionTitle" hidden>
+    <aside class="ds-side">
+    <div class="ds-brand">
+      <img src="asset/spensablogo.png" alt="Logo MySpensab">
+      <span>MySpensab</span>
+    </div>
+
+    <nav class="ds-nav">
+      <button type="button" class="ds-nav-item active" onclick="document.querySelector('#classSelection .selection-close').click()">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Beranda
+      </button>
+      <button type="button" class="ds-nav-item">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Masuk
+      </button>
+      <a class="ds-nav-item" href="faq.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>FAQ
+      </a>
+      <a class="ds-nav-item" href="https://siswa.pijarsekolah.id/smpnegeri1abiansemal/login" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Pijar
+      </a>
+      <a class="ds-nav-item" href="https://script.google.com/macros/s/AKfycbxIz3ir3nN7oYgWcQTruH94RzUXMK9HppfIlHDImJYrat0BxuIE3RgqZ29BuXqEVT5moA/exec" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Pengaduan
+      </a>
+      <a class="ds-nav-item" href="portofolio.html">
+        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Portofolio
+      </a>
+    </nav>
+
+    <div class="ds-school">
+      <b>SMP Negeri 1 Abiansemal</b>
+      <small>Berbudaya • Berkarakter • Berprestasi</small>
+    </div>
+  </aside>
   <div class="class-selection-inner">
 
     <div class="selection-header">
@@ -325,8 +431,8 @@
 <div class="nav-wrap" id="navWrap">
   <nav>
     <a href="#beranda" class="nav-brand">
-      <img src="asset/logo-aventra-120.png" alt="Logo Aventra" class="patch">
-      <span class="wordmark">AVENTRA<span> CLASS</span></span>
+      <img src="asset/spensablogo.png" alt="Logo MySpensab" class="patch">
+      <span class="wordmark">MySpensab</span>
     </a>
     <ul class="nav-links" id="navLinks">
       <li><a href="#beranda" class="active">Beranda</a></li>
@@ -341,6 +447,13 @@
     <div class="nav-cta">
       <span class="btn-ghost">TA 2025/2026</span>
     </div>
+    <button class="pantau-btn" id="pantauBtn" type="button" aria-expanded="false" aria-controls="adminClassControls">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg>
+      <span>Pantau kelas</span>
+    </button>
+    <button class="wp-btn" id="wpBtn" type="button" aria-expanded="false" aria-controls="wpPanel" aria-label="Pilih tampilan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18c1.2 0 2-.8 2-1.8 0-.6-.3-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 004-4c0-4-4-7.7-9-7.7z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
+    </button>
     <button class="theme-toggle" id="themeToggle" aria-label="Ganti tema terang/gelap">🌙</button>
     <button class="nav-burger" id="burgerBtn" aria-label="Buka menu">
       <span></span><span></span><span></span>
@@ -356,16 +469,30 @@
   <a href="#jadwal">Jadwal</a>
   <a href="#agenda">Agenda</a>
   <a href="#footer">Kontak</a>
+  <div class="mm-tools">
+    <button type="button" class="mm-tool" id="mmPantau">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg>Pantau kelas
+    </button>
+    <button type="button" class="mm-tool" id="mmWp">
+      <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.2 0 2-.8 2-1.8 0-.6-.3-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 004-4c0-4-4-7.7-9-7.7z"/></svg>Tampilan
+    </button>
+    <button type="button" class="mm-tool" id="mmTheme">
+      <svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></svg>Ganti tema
+    </button>
+    <button type="button" class="mm-tool mm-logout" id="mmLogout">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Keluar
+    </button>
+  </div>
 </div>
 
 <header class="hero" id="beranda">
   <div class="spotlight" id="spotlight"></div>
   <div class="eyebrow load-in d1">Tahun Ajaran 2025 / 2026</div>
-  <h1 class="load-in d2">AVENTRA<br>CLASS</h1>
-  <p class="tagline load-in d3">Kelas yang <strong>menjelajah bersama</strong>, belajar dengan rasa ingin tahu, dan <strong>tumbuh bersama</strong> menuju versi terbaik dari diri kami.</p>
+  <h1 class="load-in d2">MySpensab<br>Cerdas</h1>
+  <p class="tagline load-in d3">Sekolah yang <strong> Cerdas </strong> Berbudaya dan <strong>Berwawasan lingkungan</strong> menuju versi terbaik dari diri kami.</p>
 
   <div class="patch-badge load-in d4">
-    <img src="asset/logo-aventra-400.png" alt="Logo Aventra Class" style="width:100%;height:100%;border-radius:50%;">
+      <img src="asset/spensablogo.png" alt="Logo MySpensab" style="width:100%;height:100%;">
   </div>
 
   <div class="stat-row load-in d5">
@@ -697,11 +824,17 @@
   </div>
 </div>
 
-
+<div class="wp-panel" id="wpPanel" role="dialog" aria-label="Pilih tampilan">
+  <h3>Tampilan</h3>
+  <p>Pilih gaya tampilan. Tersimpan di perangkat ini.</p>
+  <div class="wp-grid" id="wpGrid"></div>
+</div>
 <footer id="footer">
-  <img src="asset/logo-aventra-120.png" alt="Logo Aventra" class="patch">
-  <h4>AVENTRA CLASS</h4>
-  <p>MENJELAJAH BERSAMA · TUMBUH BERSAMA · TA 2025/2026</p>
+  <img src="asset/spensablogo.png" alt="Logo MySpensab" class="patch">
+  <h4>MySpensab</h4>
+  <p class="footer-school">SMP Negeri 1 Abiansemal</p>
+  <p class="footer-motto">Berbudaya · Berkarakter · Berprestasi</p>
+  <p class="footer-year">TA 2025/2026</p>
 </footer>
 
 <!-- auth.js menangani login lewat server (Netlify Function), aman dilihat publik. -->
@@ -709,6 +842,8 @@
 <script src="js/auth.js" defer></script>
 <script src="js/kelas-step.js" defer></script>
 <script src="js/myspensab-home.js" defer></script>
+<script src="js/pantau-kelas.js" defer></script>
+<script src="js/wallpaper.js" defer></script>
 <script src="js/script.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {
