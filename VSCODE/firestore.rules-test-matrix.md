@@ -16,12 +16,13 @@ Use Firebase Rules Playground or the Emulator Suite with the draft in `firestore
 | Request | Expected |
 | --- | --- |
 | Unauthenticated read/write `absensi/8A_2026-10-20` | Deny |
-| Admin read/write/delete attendance in any valid class | Allow |
-| Wali 8A read attendance 8A | Allow |
-| Wali 8A read attendance 8B | Deny |
-| Murid 8A read attendance 8A | Allow |
-| Murid 8A update only their own name key in 8A attendance | Allow |
-| Murid 8A update another student's key or delete the whole attendance document | Deny |
+| Any browser client reads or writes `absensi` directly | Deny; all attendance access uses the session-checked Netlify Function |
+| Admin requests attendance for any valid class through `class-data` | Allow; full class response |
+| Wali 8A requests attendance for 8A through `class-data` | Allow; read-only full class response |
+| Wali 8A requests attendance for 8B through `class-data` | Deny |
+| Murid 8A requests attendance for 8A through `class-data` | Allow; response contains only their own status |
+| Murid 8A requests or changes another student's status through `class-data` | Deny |
+| Teacher attempts to update attendance through `class-data` | Deny; teachers are read-only |
 | Murid 8A read/write their own class-scoped izin/sakit detail | Allow |
 | Murid 8A read/write another student's or 8B detail | Deny |
 | Wali 8A read 8A detail; write that detail | Allow / Deny |

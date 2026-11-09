@@ -192,6 +192,7 @@ exports.handler = async (event) => {
     let finalClassId = null;
     let studentId = null;
     let accountId = null;
+    let isPrincipal = false;
 
     if (type === 'admin') {
       const adminAccounts = {
@@ -248,6 +249,7 @@ exports.handler = async (event) => {
       role = 'admin';
       displayName = adminAccount.name;
       accountId = `admin:${adminId}`;
+      isPrincipal = adminId === 'wiarsayana';
       // Admin chooses a class after login; the signed session grants the
       // admin role while class-scoped requests are validated separately.
       finalClassId = null;
@@ -314,10 +316,7 @@ exports.handler = async (event) => {
       }
       await clearFails(studentKey);
 
-      if (
-        studentData.status &&
-        studentData.status !== 'active'
-      ) {
+      if (studentData.status !== 'active' || studentData.role !== 'student') {
         return {
           statusCode: 403,
           headers: corsHeaders,
@@ -366,7 +365,8 @@ exports.handler = async (event) => {
         studentId: studentId || '',
         studentName: role === 'student' ? displayName : '',
         classId: finalClassId || '',
-        assignedClasses: []
+        assignedClasses: [],
+        isPrincipal
       }
     );
     const sessionPayload = {
@@ -376,6 +376,7 @@ exports.handler = async (event) => {
       role,
       classId: finalClassId || null,
       assignedClasses: [],
+      isPrincipal,
       expiry
     };
     const payloadEncoded = Buffer
@@ -400,6 +401,7 @@ exports.handler = async (event) => {
         classId: finalClassId,
         studentId,
         accountId,
+        isPrincipal,
         expiry
       })
     };

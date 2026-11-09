@@ -1342,3 +1342,153 @@ a.gate-card:hover{ text-decoration:none; }
     padding-inline: 12px; 
   }
 }
+/* Attendance opens first; class information loads only when selected. */
+body.main-attendance-only #beranda,
+body.main-attendance-only #kegiatan,
+body.main-attendance-only #agenda,
+body.main-attendance-only #jurnal,
+body.main-attendance-only #footer,
+body.main-attendance-only #navLinks a[href="#beranda"],
+body.main-attendance-only #navLinks a[href="#kegiatan"],
+body.main-attendance-only #navLinks a[href="#agenda"],
+body.main-attendance-only #navLinks a[href="#footer"],
+body.main-attendance-only #mobileMenu > a[href="#beranda"],
+body.main-attendance-only #mobileMenu > a[href="#kegiatan"],
+body.main-attendance-only #mobileMenu > a[href="#agenda"],
+body.main-attendance-only #mobileMenu > a[href="#footer"],
+body.main-attendance-only #navLinks li:has(> a[href="#beranda"]),
+body.main-attendance-only #navLinks li:has(> a[href="#kegiatan"]),
+body.main-attendance-only #navLinks li:has(> a[href="#agenda"]),
+body.main-attendance-only #navLinks li:has(> a[href="#footer"]),
+body.main-attendance-only .nav-cta,
+body.main-attendance-only[data-role="student"] .pantau-btn,
+body.main-attendance-only .theme-toggle {
+  display: none !important;
+}
+
+body.main-attendance-only #absensi,
+body.main-attendance-only #struktur,
+body.main-attendance-only #pengumuman,
+body.main-attendance-only #jadwal {
+  display: none !important;
+}
+
+body.main-attendance-only[data-active-section="absensi"] #absensi,
+body.main-attendance-only[data-active-section="struktur"] #struktur,
+body.main-attendance-only[data-active-section="pengumuman"] #pengumuman,
+body.main-attendance-only[data-active-section="jadwal"] #jadwal {
+  display: block !important;
+  min-height: calc(100vh - 120px);
+  padding-top: 112px;
+}
+
+.teacher-president-editor select {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 0 14px;
+  padding: 11px 12px;
+  color: var(--text-hi);
+  background: var(--bg-void);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  font: inherit;
+}
+
+.push-notification-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 20px;
+}
+
+.push-notification-control[hidden] { display: none; }
+.push-notification-control span { color: var(--text-mid); font-size: .9rem; }
+
+.student-admin-box,
+.teacher-account-admin {
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid var(--line, rgba(255,255,255,.15));
+  border-radius: 14px;
+  background: var(--panel, rgba(255,255,255,.04));
+}
+
+.student-admin-box summary,
+.teacher-account-admin summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.student-admin-box label,
+.teacher-account-admin label {
+  display: block;
+  margin: 10px 0 5px;
+}
+
+.student-admin-box input:not([type="checkbox"]),
+.teacher-account-admin input:not([type="checkbox"]) {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.student-admin-note,
+#studentAdminStatus,
+#teacherAccountStatus {
+  font-size: .9rem;
+  opacity: .82;
+}
+
+.student-admin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line, rgba(255,255,255,.12));
+}
+
+.student-admin-row button {
+  flex: 0 0 auto;
+}
+
+.student-admin-row .pending-label {
+  color: var(--gold-soft, #f2b705);
+  font-size: .82rem;
+}
+
+.teacher-student-permission {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  body.main-attendance-only #absensi { padding-top: 96px; }
+  .student-admin-row { align-items: flex-start; flex-direction: column; }
+}
+
+/* Form kelola murid: kontrol rapi dan konsisten dengan kedua tema. */
+#studentAdminBox{padding:clamp(16px,2.4vw,24px);border-color:rgba(145,170,230,.24);background:linear-gradient(145deg,rgba(19,34,76,.94),rgba(10,18,43,.96));box-shadow:0 18px 48px rgba(2,8,25,.28),inset 0 1px rgba(255,255,255,.06)}
+#studentAdminBox summary{color:#f5f7ff;font-size:1.05rem;list-style-position:inside}
+#studentAdminBox .student-admin-note{max-width:780px;margin:10px 0 18px;color:#c5d0eb;line-height:1.65}
+#studentCreateForm{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:min(100%,560px);padding:18px;border:1px solid rgba(169,190,239,.16);border-radius:14px;background:rgba(5,12,32,.38)}
+#studentCreateForm[hidden]{display:none!important}
+#studentCreateForm label{margin:4px 0 0;color:#e6ecff;font-size:.9rem;font-weight:600}
+#studentCreateForm input{box-sizing:border-box;width:100%;min-height:44px;margin:0 0 5px;padding:10px 12px;border:1px solid rgba(178,197,240,.26);border-radius:9px;outline:none;background:rgba(7,14,33,.78);color:#f7f9ff;font:inherit;font-size:.92rem;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+#studentCreateForm input::placeholder{color:#91a0bf}
+#studentCreateForm input:focus{border-color:#76a2ff;background:rgba(8,17,42,.96);box-shadow:0 0 0 3px rgba(82,132,244,.2)}
+#studentCreateButton{justify-self:start;min-height:42px;margin-top:4px;padding:10px 18px}
+#studentAdminStatus{color:#c9d5f2;line-height:1.5}
+#studentAdminList:empty{display:none}
+#studentAdminList:not(:empty){margin-top:14px;border-top:1px solid rgba(174,192,232,.18)}
+.student-admin-row button{min-height:38px;border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:8px 12px;background:rgba(74,126,239,.92);color:#fff;font:inherit;font-weight:650;cursor:pointer}
+.student-admin-row button:hover{background:#5c8df2}
+.student-admin-row button:disabled{opacity:.6;cursor:wait}
+body[data-tema="polos"] #studentAdminBox{border-color:rgba(34,58,101,.18);background:#fff;box-shadow:0 12px 34px rgba(21,39,72,.1)}
+body[data-tema="polos"] #studentAdminBox summary,body[data-tema="polos"] #studentCreateForm label{color:#152642}
+body[data-tema="polos"] #studentAdminBox .student-admin-note,body[data-tema="polos"] #studentAdminStatus{color:#53647d}
+body[data-tema="polos"] #studentCreateForm{border-color:#e0e7f1;background:#f6f8fc}
+body[data-tema="polos"] #studentCreateForm input{border-color:#d3dce9;background:#fff;color:#17263d}
+body[data-tema="polos"] #studentCreateForm input::placeholder{color:#8592a4}
+@media(max-width:640px){#studentAdminBox{padding:14px}#studentCreateForm{padding:14px}}

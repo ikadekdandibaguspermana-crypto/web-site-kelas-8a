@@ -93,13 +93,14 @@ exports.handler = async event => {
     const classId = teacherType === 'wali' ? assignedClasses[0] : null;
     const firebaseUid = `aventra-guru-${crypto.createHash('sha256').update(teacherId).digest('hex')}`;
     const expiry = Date.now() + 12 * 60 * 60 * 1000;
+    const canManageStudents = account.canManageStudents === true;
     const firebaseCustomToken = await admin.auth().createCustomToken(firebaseUid, {
-      role: 'guru', accountId: teacherId, teacherId, teacherType, assignedClasses
+      role: 'guru', accountId: teacherId, teacherId, teacherType, assignedClasses, canManageStudents
     });
-    const payload = { accountId: teacherId, firebaseUid, name: teacher.name, role: 'guru', teacherId, teacherType, classId, assignedClasses, expiry };
+    const payload = { accountId: teacherId, firebaseUid, name: teacher.name, role: 'guru', teacherId, teacherType, classId, assignedClasses, canManageStudents, expiry };
     return reply(200, headers, {
       ok: true, token: signSession(payload, sessionSecret), firebaseCustomToken, firebaseUid,
-      accountId: teacherId, expiry, role: 'guru', name: teacher.name, teacherId, teacherType, classId, assignedClasses
+      accountId: teacherId, expiry, role: 'guru', name: teacher.name, teacherId, teacherType, classId, assignedClasses, canManageStudents
     });
   } catch (error) {
     console.error('[login-guru] login error:', error);

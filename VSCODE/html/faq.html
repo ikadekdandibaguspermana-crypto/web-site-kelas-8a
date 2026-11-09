@@ -1,71 +1,58 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FAQ — Aventra Class</title>
-<link rel="icon" type="image/png" href="asset/logo-aventra-120.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ · MySpensab</title>
+  <link rel="icon" type="image/png" href="asset/spensablogo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/fakta.css">
 </head>
 <body>
+<script>try{if(localStorage.getItem('ms_tema')==='polos')document.body.setAttribute('data-tema','polos');}catch(e){}</script>
+<div class="bg-photo"></div>
 
-<div class="starfield"></div>
-<div class="glow-orb one"></div>
-<div class="glow-orb two"></div>
-
-<a href="index.html" class="page-back-btn">← Kembali ke Beranda</a>
-
-<section class="section" style="padding-top:120px;">
-  <div class="section-head reveal in" style="text-align:center; margin:0 auto 50px;">
-    <div class="eyebrow" style="justify-content:center;">Bantuan</div>
-    <h2>FAQ Aventra Class</h2>
-    <p style="margin-left:auto; margin-right:auto;">Pertanyaan yang sering ditanyakan seputar cara pakai website kelas ini.</p>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="index.html">
+      <img src="asset/spensablogo.png" alt="Logo MySpensab">
+      <span>MySpensab</span>
+    </a>
+    <div class="bar-right">
+      <div class="switch" role="group" aria-label="Pilih tampilan">
+        <button type="button" class="sw-btn" data-set="modern" aria-pressed="true">Modern</button>
+        <button type="button" class="sw-btn" data-set="polos" aria-pressed="false">Polos</button>
+      </div>
+      <a class="back" href="index.html" aria-label="Kembali ke beranda">← <span>Kembali</span></a>
+    </div>
   </div>
+</header>
 
-  <div class="faq-list" style="max-width:760px; margin:0 auto;">
-    <details class="faq-item">
-      <summary>Bagaimana cara login sebagai murid?</summary>
-      <p>Buka halaman utama, klik kartu "Masuk", lalu isi nama lengkap/panggilan dan PIN 4 digit sesuai daftar absensi kelas.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Saya lupa PIN, harus bagaimana?</summary>
-      <p>Hubungi ketua kelas, pengurus, atau wali kelas untuk mengecek ulang PIN kamu di daftar absensi.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Apa bedanya login Murid, Admin, dan Guru?</summary>
-      <p>Murid hanya bisa menandai kehadirannya sendiri. Admin bisa mengelola seluruh data kelas. Guru bisa melihat detail izin/sakit murid dan mengisi jurnal mengajar.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Kenapa saya tidak bisa logout sendiri setelah login sebagai murid?</summary>
-      <p>Ini disengaja supaya sesi murid lebih terkunci per orang dan tidak mudah tertukar. Sesi akan otomatis berakhir saat tab/browser ditutup.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Bagaimana cara kerja absen otomatis GPS?</summary>
-      <p>Aktifkan tombol absen otomatis saat sampai di sekolah. Jika kamu tetap berada dalam radius lokasi sekolah selama waktu yang ditentukan, statusmu otomatis tercatat Hadir tanpa perlu tap manual.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Kenapa status Izin/Sakit perlu foto bukti?</summary>
-      <p>Supaya ada keterangan yang jelas dan bisa diverifikasi oleh admin atau guru saat diperlukan.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Siapa yang bisa mengelola Pengumuman, Jadwal, dan Agenda?</summary>
-      <p>Hanya admin dan pengurus kelas yang bisa menambah atau menghapus data di ketiga bagian tersebut.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Rekap bulanan absensi untuk siapa?</summary>
-      <p>Fitur ini khusus untuk admin, menampilkan total kehadiran setiap murid dalam satu bulan beserta opsi unduh CSV dan PDF.</p>
-    </details>
-  </div>
-</section>
+<div class="page">
+  <section class="hero">
+    <div class="eyebrow">Panduan</div>
+    <h1>Pertanyaan <span>Umum</span></h1>
+    <p>Jawaban untuk pertanyaan yang sering muncul tentang memakai MySpensab.</p>
+  </section>
 
-<footer id="gateFooter">
-  <img src="asset/logo-aventra-120.png" alt="Logo Aventra" class="patch">
-  <h4>AVENTRA CLASS</h4>
-  <p>MENJELAJAH BERSAMA · TUMBUH BERSAMA · TA 2025/2026</p>
-</footer>
+  <section class="wrap">
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="faqSearch" placeholder="Cari pertanyaan..." autocomplete="off">
+    </label>
+    <div class="faq" id="faqList"></div>
+    <p class="empty" id="faqEmpty" hidden>Tidak ada pertanyaan yang cocok.</p>
+  </section>
 
+  <footer class="foot">
+    <p>MySpensab · SMP Negeri 1 Abiansemal</p>
+    <p class="mute">Berbudaya · Berkarakter · Berprestasi</p>
+  </footer>
+</div>
+
+<script src="js/faq.js" defer></script>
+<script src="js/halaman.js" defer></script>
 </body>
 </html>

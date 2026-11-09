@@ -5,7 +5,7 @@ const { verifySession } = require('./_verify-session');
 
 const allowedOrigins = [
   'http://localhost:5500',
-  'https://aventra-x-2026-web-bydandi.netlify.app'
+  'https://spensabcerdas.netlify.app'
 ];
 
 function headersFor(event) {

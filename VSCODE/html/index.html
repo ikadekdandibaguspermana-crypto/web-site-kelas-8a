@@ -8,13 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0B1B2B">
 
@@ -88,7 +84,7 @@
       </a>
       <div class="gate-card pc-porto" role="button" tabindex="0" data-gate-target="gateCardPortofolio">
         <div class="gate-card-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></div>
-        <h3>Portofolio</h3>
+        <h3>Fakta unik</h3>
         <p>Profil, struktur, dan dokumentasi kegiatan yang sudah dijalani.</p>
         <span class="gate-card-link">Lihat portofolio →</span>
       </div>
@@ -424,13 +420,16 @@
     <label for="teacherPasswordInput">Sandi awal / sandi baru (8–128 karakter)</label>
     <input id="teacherPasswordInput" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Buat sandi pribadi">
     <button type="button" id="saveTeacherAccount">Simpan sandi guru</button>
+    <label class="teacher-student-permission"><input type="checkbox" id="teacherStudentPermission"> Izinkan guru ini menambah dan menonaktifkan data murid</label>
+    <button type="button" id="saveTeacherPermission">Simpan izin guru</button>
+    <p>Izin berlaku setelah guru masuk kembali.</p>
     <p id="teacherAccountStatus" aria-live="polite"></p>
   </details>
 </div>
 
 <div class="nav-wrap" id="navWrap">
   <nav>
-    <a href="#beranda" class="nav-brand">
+    <a href="#absensi" class="nav-brand">
       <img src="asset/spensablogo.png" alt="Logo MySpensab" class="patch">
       <span class="wordmark">MySpensab</span>
     </a>
@@ -525,6 +524,14 @@
     </div>
     <p id="classStructureEditorStatus" aria-live="polite"></p>
   </div>
+  <div class="class-structure-editor teacher-president-editor" id="teacherPresidentEditor" hidden>
+    <h3>Pilih Ketua Kelas</h3>
+    <p>Guru yang bertugas di kelas ini dapat memilih ketua kelas dari daftar murid aktif.</p>
+    <label for="classPresidentSelect">Ketua kelas</label>
+    <select id="classPresidentSelect"><option value="">Pilih murid</option></select>
+    <button class="btn-add" type="button" id="saveClassPresident">Simpan ketua kelas</button>
+    <p id="classPresidentStatus" aria-live="polite"></p>
+  </div>
 
   <div class="roster-title reveal">
     <h3>Daftar Anggota Kelas</h3>
@@ -538,6 +545,11 @@
     <div class="eyebrow">Rekap Harian</div>
     <h2>Daftar Absensi</h2>
     <p id="absenSubText">Tandai kehadiran murid setiap hari. Status tersimpan otomatis ke server dan langsung terlihat di semua perangkat.</p>
+  </div>
+
+  <div class="push-notification-control" id="pushNotificationControl" hidden>
+    <button class="btn-add" type="button" id="enablePushNotifications">Aktifkan notifikasi</button>
+    <span id="pushNotificationStatus" aria-live="polite">Notifikasi pengumuman dan jadwal untuk kelas ini.</span>
   </div>
 
   <div class="absen-controls reveal">
@@ -606,6 +618,20 @@
     <p class="geo-status-line" id="geoStatusLine"></p>
   </div>
 
+  <details class="student-admin-box" id="studentAdminBox" hidden>
+    <summary>Kelola data murid</summary>
+    <p class="student-admin-note">Tahap 1: guru mengajukan dan memeriksa data. Tahap 2: Kepala Sekolah menyetujui. Akun baru aktif setelah disetujui. Menonaktifkan akun mempertahankan riwayat absensi.</p>
+    <div id="studentCreateForm" hidden>
+      <label for="studentNewName">Nama murid</label>
+      <input id="studentNewName" type="text" maxlength="120" autocomplete="off" placeholder="Nama lengkap murid">
+      <label for="studentNewPin">PIN awal (6–12 angka)</label>
+      <input id="studentNewPin" type="password" inputmode="numeric" minlength="6" maxlength="12" autocomplete="new-password" placeholder="PIN awal murid">
+      <button class="btn-add" type="button" id="studentCreateButton">Ajukan data murid</button>
+    </div>
+    <p id="studentAdminStatus" aria-live="polite"></p>
+    <div id="studentAdminList" aria-live="polite"></div>
+  </details>
+
   <div class="absen-list stagger-container" id="absenList"></div>
   <p class="absen-note" id="absenNote">Tersimpan otomatis</p>
 </section>
@@ -649,7 +675,7 @@
     <textarea id="pengumumanInput" placeholder="Tulis pengumuman baru untuk kelas..."></textarea>
     <div class="composer-row" style="align-items:center;">
       <button class="btn-add" id="pengumumanSubmit">Kirim Pengumuman</button>
-      <span class="admin-only-note">Hanya admin &amp; pengurus kelas yang bisa mengirim &amp; menghapus pengumuman.</span>
+      <span class="admin-only-note">Hanya Admin yang dapat menerbitkan dan menghapus pengumuman.</span>
     </div>
   </div>
 
@@ -844,6 +870,7 @@
 <script src="js/myspensab-home.js" defer></script>
 <script src="js/pantau-kelas.js" defer></script>
 <script src="js/wallpaper.js" defer></script>
+<script src="js/push-config.js" defer></script>
 <script src="js/script.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

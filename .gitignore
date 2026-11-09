@@ -1,11 +1,15 @@
-<<<<<<< HEAD
+# Local dependencies and build output
 VSCODE/node_modules/
 VSCODE/.netlify/
+Aventra-nextjs/node_modules/
+VSCODE/firestore.rules.draft
 .idea/
 .vscode/
 .env
 .env.*
-=======
-# Local Netlify folder
 .netlify
->>>>>>> origin/main
+
+# Local credentials and diagnostic files
+*service-account*.json
+serviceAccountKey.json
+firebase-debug.log

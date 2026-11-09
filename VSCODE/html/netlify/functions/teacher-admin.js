@@ -56,7 +56,7 @@ exports.handler = async event => {
     const db = getFirestore();
     if (body.action === 'list') {
       const snapshot = await db.collection('teachers').get();
-      const configured = new Set(snapshot.docs.filter(doc => doc.data().status === 'active').map(doc => doc.id));
+      const configured = new Map(snapshot.docs.filter(doc => doc.data().status === 'active').map(doc => [doc.id, doc.data()]));
       return reply(200, headers, {
         ok: true,
         teachers: directory.map(teacher => ({
@@ -64,9 +64,20 @@ exports.handler = async event => {
           name: teacher.name,
           teacherTypes: teacher.teacherTypes,
           waliClasses: teacher.waliClasses,
-          configured: configured.has(teacher.id)
+          configured: configured.has(teacher.id),
+          canManageStudents: configured.get(teacher.id)?.canManageStudents === true
         }))
       });
+    }
+    if (body.action === 'set-student-permission') {
+      const teacherId = String(body.teacherId || '').trim();
+      const teacher = directory.find(item => item.id === teacherId);
+      if (!teacher || typeof body.enabled !== 'boolean') return reply(400, headers, { ok: false, error: 'Guru atau nilai izin tidak valid.' });
+      const teacherRef = db.collection('teachers').doc(teacherId);
+      const teacherSnapshot = await teacherRef.get();
+      if (!teacherSnapshot.exists || teacherSnapshot.data().status !== 'active') return reply(409, headers, { ok: false, error: 'Siapkan akun guru sebelum memberikan izin.' });
+      await teacherRef.update({ canManageStudents: body.enabled, permissionUpdatedAt: Date.now(), permissionUpdatedBy: session.accountId });
+      return reply(200, headers, { ok: true, teacherId, canManageStudents: body.enabled });
     }
     if (body.action !== 'set-password') return reply(400, headers, { ok: false, error: 'Aksi tidak dikenal.' });
 

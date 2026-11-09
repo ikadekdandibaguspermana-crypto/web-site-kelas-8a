@@ -41,6 +41,8 @@
   const teacherAccountSelect = document.getElementById('teacherAccountSelect');
   const teacherPasswordInput = document.getElementById('teacherPasswordInput');
   const saveTeacherAccount = document.getElementById('saveTeacherAccount');
+  const teacherStudentPermission = document.getElementById('teacherStudentPermission');
+  const saveTeacherPermission = document.getElementById('saveTeacherPermission');
   const teacherAccountStatus = document.getElementById('teacherAccountStatus');
   const classControlsTitle = document.getElementById('classControlsTitle');
   const classControlsDescription = document.getElementById('classControlsDescription');
@@ -180,6 +182,41 @@
     }
   });
 
+  teacherAccountSelect?.addEventListener('change', async () => {
+    if (teacherStudentPermission) teacherStudentPermission.checked = false;
+    const teacherId = teacherAccountSelect.value;
+    if (!teacherId || !teacherStudentPermission) return;
+    try {
+      const result = await callTeacherAdmin('list');
+      const selected = result.teachers.find(teacher => teacher.id === teacherId);
+      teacherStudentPermission.checked = selected?.canManageStudents === true;
+    } catch (error) {
+      teacherAccountStatus.textContent = error.message;
+    }
+  });
+
+  saveTeacherPermission?.addEventListener('click', async () => {
+    const teacherId = teacherAccountSelect?.value || '';
+    if (!teacherId) {
+      teacherAccountStatus.textContent = 'Pilih guru terlebih dahulu.';
+      return;
+    }
+    saveTeacherPermission.disabled = true;
+    try {
+      await callTeacherAdmin('set-student-permission', {
+        teacherId,
+        enabled: teacherStudentPermission.checked
+      });
+      teacherAccountStatus.textContent = teacherStudentPermission.checked
+        ? 'Izin kelola data murid diberikan.'
+        : 'Izin kelola data murid dicabut.';
+    } catch (error) {
+      teacherAccountStatus.textContent = error.message;
+    } finally {
+      saveTeacherPermission.disabled = false;
+    }
+  });
+
 
   function renderClassButtons(grade) {
     classList.innerHTML = '';
@@ -289,6 +326,8 @@
     studentId,
     accountId,
     firebaseUid,
+    isPrincipal,
+    canManageStudents,
     expiry: serverExpiry
   }) {
 
@@ -331,6 +370,10 @@
         firebaseUid:
           firebaseUid ?? null,
 
+        isPrincipal: isPrincipal === true,
+
+        canManageStudents: canManageStudents === true,
+
         expiry
       })
     );
@@ -350,6 +393,14 @@
 
   function showApp(session) {
     document.body.classList.remove('gate-pending');
+    document.body.classList.add('main-attendance-only');
+    document.body.dataset.role = session.role || '';
+    const requestedSection = window.location.hash.slice(1);
+    const availableSections = new Set(['absensi', 'struktur', 'pengumuman', 'jadwal']);
+    const activeSection = availableSections.has(requestedSection) ? requestedSection : 'absensi';
+    document.body.dataset.activeSection = activeSection;
+    document.querySelectorAll('#navLinks a.active').forEach(link => link.classList.remove('active'));
+    document.querySelector(`#navLinks a[href="#${activeSection}"]`)?.classList.add('active');
 
     loginGate.style.display = 'none';
 
@@ -367,6 +418,7 @@
         detail: session
       })
     );
+    document.getElementById(activeSection)?.scrollIntoView({ block: 'start' });
   }
 
     function showLanding() {
@@ -387,6 +439,9 @@
 
   function showLoginGate() {
     document.body.classList.add('gate-pending');
+    document.body.classList.remove('main-attendance-only');
+    delete document.body.dataset.role;
+    delete document.body.dataset.activeSection;
 
     loginGate.style.display = '';
 

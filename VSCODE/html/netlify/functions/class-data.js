@@ -1,11 +1,71 @@
 const { initializeApp, getApps, cert } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+const { getMessaging } = require('firebase-admin/messaging');
 const { verifySession } = require('./_verify-session');
+const crypto = require('crypto');
+const { promisify } = require('util');
+
+const scrypt = promisify(crypto.scrypt);
+const STUDENT_PIN_SCRYPT = { N: 16384, r: 8, p: 1, keyLength: 64, maxmem: 64 * 1024 * 1024 };
 
 const allowedOrigins = [
   'http://localhost:5500',
-  'https://aventra-x-2026-web-bydandi.netlify.app'
+  'https://spensabcerdas.netlify.app'
 ];
+
+function validClassId(value) {
+  return /^[7-9][A-J]$/.test(String(value || ''));
+}
+
+function validDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+async function hashStudentPin(pin) {
+  const salt = crypto.randomBytes(16);
+  const hash = await scrypt(pin, salt, STUDENT_PIN_SCRYPT.keyLength, STUDENT_PIN_SCRYPT);
+  return `scrypt$${STUDENT_PIN_SCRYPT.N}$${STUDENT_PIN_SCRYPT.r}$${STUDENT_PIN_SCRYPT.p}$${salt.toString('base64url')}$${hash.toString('base64url')}`;
+}
+
+function pushTokenId(token) {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+async function sendClassPush(db, classId, title, body, section, type) {
+  const subscriptions = await db.collection('pushSubscriptions')
+    .where('classId', '==', classId)
+    .get();
+  const docs = subscriptions.docs.filter(doc => typeof doc.data().token === 'string');
+  if (!docs.length) return;
+
+  const url = `https://spensabcerdas.netlify.app/index.html#${section}`;
+  const messages = docs.map(doc => ({
+    token: doc.data().token,
+    data: { title, body, url, type, classId },
+    webpush: { headers: { TTL: '86400' } }
+  }));
+  for (let start = 0; start < messages.length; start += 500) {
+    const chunk = messages.slice(start, start + 500);
+    const response = await getMessaging().sendEach(chunk);
+    const stale = [];
+    response.responses.forEach((result, index) => {
+      const code = result.error?.code || '';
+      if (code.includes('registration-token-not-registered') || code.includes('invalid-registration-token')) {
+        stale.push(docs[start + index].ref.delete());
+      }
+    });
+    if (stale.length) await Promise.all(stale);
+  }
+}
+
+async function canManageStudents(db, session) {
+  if (session.role === 'admin') return true;
+  if (session.role !== 'guru') return false;
+  const teacher = await db.collection('teachers').doc(session.accountId).get();
+  return teacher.exists && teacher.data().status === 'active' && teacher.data().canManageStudents === true;
+}
 
 function headersFor(event) {
   const origin = event.headers?.origin || event.headers?.Origin || '';
@@ -56,9 +116,16 @@ exports.handler = async event => {
   const classId = session.role === 'admin' || session.role === 'guru' ? requestedClassId : session.classId;
   const classScopedActions = new Set([
     'save-announcement', 'delete-announcement', 'save-agenda', 'save-schedule',
-    'roster', 'class-structure', 'save-class-structure'
+    'roster', 'class-structure', 'save-class-structure', 'attendance',
+    'save-attendance', 'attendance-month', 'reset-attendance',
+    'list-student-management', 'create-student', 'delete-student', 'approve-student',
+    'set-class-president', 'push-subscribe'
   ]);
-  if (classScopedActions.has(action) && !/^[7-9][A-J]$/.test(classId || '')) {
+  const canManageClassContent = session.role === 'admin' || (
+    session.role === 'guru' && session.teacherType === 'wali' &&
+    Array.isArray(session.assignedClasses) && session.assignedClasses.includes(classId)
+  );
+  if (classScopedActions.has(action) && !validClassId(classId)) {
     return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Kelas aktif tidak ditemukan di sesi.' }) };
   }
   if (classScopedActions.has(action) && session.role === 'guru' && !session.assignedClasses.includes(classId)) {
@@ -67,6 +134,123 @@ exports.handler = async event => {
 
   try {
     const db = getFirestore();
+
+    if (action === 'attendance') {
+      if (!['admin', 'guru', 'student'].includes(session.role)) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Tidak diizinkan membaca absensi.' }) };
+      const date = String(body.date || '');
+      if (!validDate(date)) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Tanggal absensi tidak valid.' }) };
+      if (session.role === 'student') {
+        const profile = await db.collection('students').doc(session.accountId).get();
+        if (!profile.exists || profile.data().status !== 'active' || profile.data().classId !== classId || profile.data().name !== session.name) {
+          return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Akun murid tidak aktif atau tidak sesuai kelas.' }) };
+        }
+      }
+      const snapshot = await db.collection('absensi').doc(`${classId}_${date}`).get();
+      const allStatuses = snapshot.exists ? snapshot.data() : {};
+      const attendance = session.role === 'student'
+        ? (Object.prototype.hasOwnProperty.call(allStatuses, session.name) ? { [session.name]: allStatuses[session.name] } : {})
+        : allStatuses;
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, date, attendance }) };
+    }
+
+    if (action === 'save-attendance') {
+      if (!['admin', 'student'].includes(session.role)) {
+        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Guru hanya dapat melihat absensi.' }) };
+      }
+      const date = String(body.date || '');
+      const studentName = typeof body.studentName === 'string' ? body.studentName.trim() : '';
+      const status = String(body.status || '');
+      const remove = body.remove === true;
+      if (!validDate(date) || !studentName || studentName.length > 120 || (!remove && !['H', 'S', 'I', 'A'].includes(status))) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Data absensi tidak valid.' }) };
+      }
+      let studentDoc;
+      if (session.role === 'student') {
+        const ownStudent = await db.collection('students').doc(session.accountId).get();
+        if (ownStudent.exists && ownStudent.data().status === 'active' && ownStudent.data().role === 'student' && ownStudent.data().classId === classId && ownStudent.data().name === studentName) studentDoc = ownStudent;
+      } else {
+        const studentSnapshot = await db.collection('students').where('classId', '==', classId).where('name', '==', studentName).limit(2).get();
+        studentDoc = studentSnapshot.docs.find(doc => doc.data().status === 'active' && doc.data().role === 'student');
+      }
+      if (!studentDoc) return { statusCode: 404, headers, body: JSON.stringify({ ok: false, error: 'Murid aktif tidak ditemukan di kelas ini.' }) };
+      if (session.role === 'student' && (studentDoc.id !== session.accountId || studentName !== session.name)) {
+        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Murid hanya dapat mengubah absensinya sendiri.' }) };
+      }
+      const patch = remove ? { [studentName]: FieldValue.delete() } : { [studentName]: status };
+      await db.collection('absensi').doc(`${classId}_${date}`).set(patch, { merge: true });
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+    }
+
+    if (action === 'attendance-month') {
+      if (session.role !== 'admin') return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya Admin yang dapat melihat rekap bulanan.' }) };
+      const month = String(body.month || '');
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Bulan rekap tidak valid.' }) };
+      const daysInMonth = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate();
+      const snapshots = await Promise.all(Array.from({ length: daysInMonth }, (_, index) => {
+        const day = String(index + 1).padStart(2, '0');
+        return db.collection('absensi').doc(`${classId}_${month}-${day}`).get();
+      }));
+      const days = snapshots.filter(item => item.exists).map(item => ({ id: item.id, data: item.data() }));
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, days }) };
+    }
+
+    if (action === 'reset-attendance') {
+      if (session.role !== 'admin') return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya Admin yang dapat mereset absensi.' }) };
+      const date = String(body.date || '');
+      if (!validDate(date)) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Tanggal absensi tidak valid.' }) };
+      await db.collection('absensi').doc(`${classId}_${date}`).delete();
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+    }
+
+    if (action === 'list-student-management') {
+      if (!await canManageStudents(db, session) && !session.isPrincipal) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Tidak memiliki izin mengelola data murid.' }) };
+      const snapshot = await db.collection('students').where('classId', '==', classId).limit(300).get();
+      const students = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return { id: doc.id, name: typeof data.name === 'string' ? data.name : '', classId, status: data.status || 'pending_approval' };
+      }).filter(student => student.name).sort((a, b) => a.name.localeCompare(b.name, 'id'));
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, students }) };
+    }
+
+    if (action === 'create-student') {
+      if (!await canManageStudents(db, session)) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Izin tambah murid belum diberikan oleh Admin.' }) };
+      const name = typeof body.name === 'string' ? body.name.trim().replace(/\s+/g, ' ') : '';
+      const pin = typeof body.pin === 'string' ? body.pin : '';
+      if (name.length < 2 || name.length > 120 || !/^\d{6,12}$/.test(pin)) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Nama wajib diisi dan PIN harus berisi 6–12 angka.' }) };
+      const existing = await db.collection('students').where('classId', '==', classId).where('name', '==', name).limit(1).get();
+      if (!existing.empty) return { statusCode: 409, headers, body: JSON.stringify({ ok: false, error: 'Nama murid sudah tercatat di kelas ini.' }) };
+      const studentRef = db.collection('students').doc();
+      await studentRef.set({
+        name, classId, role: 'student', status: 'pending_approval', pinHash: await hashStudentPin(pin),
+        createdAt: FieldValue.serverTimestamp(), createdBy: session.accountId
+      });
+      return { statusCode: 201, headers, body: JSON.stringify({ ok: true, studentId: studentRef.id, status: 'pending_approval' }) };
+    }
+
+    if (action === 'delete-student') {
+      if (!await canManageStudents(db, session)) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Izin menghapus data murid belum diberikan oleh Admin.' }) };
+      const studentId = String(body.studentId || '').trim();
+      if (!studentId || studentId.includes('/')) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'ID murid tidak valid.' }) };
+      const studentRef = db.collection('students').doc(studentId);
+      const student = await studentRef.get();
+      if (!student.exists || student.data().classId !== classId) return { statusCode: 404, headers, body: JSON.stringify({ ok: false, error: 'Murid tidak ditemukan di kelas ini.' }) };
+      await studentRef.update({ status: 'inactive', deletedAt: FieldValue.serverTimestamp(), deletedBy: session.accountId });
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+    }
+
+    if (action === 'approve-student') {
+      if (!session.isPrincipal) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Persetujuan akhir hanya dapat diberikan Kepala Sekolah.' }) };
+      const studentId = String(body.studentId || '').trim();
+      if (!studentId || studentId.includes('/')) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'ID murid tidak valid.' }) };
+      const studentRef = db.collection('students').doc(studentId);
+      const student = await studentRef.get();
+      if (!student.exists || student.data().classId !== classId || student.data().status !== 'pending_approval') {
+        return { statusCode: 409, headers, body: JSON.stringify({ ok: false, error: 'Pengajuan murid tidak ditemukan atau sudah diproses.' }) };
+      }
+      await studentRef.update({ status: 'active', approvedAt: FieldValue.serverTimestamp(), approvedBy: session.accountId });
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+    }
+
     if (body.action === 'class-structure') {
       if (session.role !== 'admin' && session.role !== 'guru' && session.classId !== classId) {
         return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Tidak diizinkan melihat struktur kelas ini.' }) };
@@ -79,8 +263,69 @@ exports.handler = async event => {
       const teacherName = typeof data.teacherName === 'string' ? data.teacherName : '';
       const officers = Array.isArray(data.officers) ? data.officers
         .filter(item => item && typeof item.name === 'string' && typeof item.role === 'string')
-        .map(item => ({ name: item.name, role: item.role })) : [];
-      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, classId, structure: { teacherName, officers } }) };
+        .map(item => ({ name: item.name, role: item.role, ...(typeof item.studentId === 'string' ? { studentId: item.studentId } : {}) })) : [];
+      const presidentId = typeof data.presidentId === 'string' ? data.presidentId :
+        officers.find(item => /ketua kelas/i.test(item.role))?.studentId || '';
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, classId, structure: { teacherName, officers, presidentId } }) };
+    }
+
+    if (body.action === 'set-class-president') {
+      if (!canManageClassContent) {
+        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya guru kelas atau Admin yang dapat memilih ketua kelas.' }) };
+      }
+      const studentId = String(body.studentId || '').trim();
+      if (!studentId || studentId.includes('/')) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Pilih murid yang valid.' }) };
+      }
+      const studentRef = db.collection('students').doc(studentId);
+      const student = await studentRef.get();
+      if (!student.exists || student.data().status !== 'active' || student.data().role !== 'student' || student.data().classId !== classId) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Murid harus aktif dan berasal dari kelas ini.' }) };
+      }
+      const structureRef = db.collection('classStructure').doc(classId);
+      const structureSnapshot = await structureRef.get();
+      const data = structureSnapshot.exists ? structureSnapshot.data() : {};
+      const officers = Array.isArray(data.officers) ? data.officers.filter(item => item && !/ketua kelas/i.test(String(item.role || ''))) : [];
+      officers.push({ studentId, name: student.data().name, role: 'Ketua Kelas' });
+      await structureRef.set({
+        classId,
+        teacherName: typeof data.teacherName === 'string' ? data.teacherName : '',
+        officers,
+        presidentId: studentId,
+        updatedAt: Date.now(),
+        updatedBy: session.accountId
+      }, { merge: true });
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+    }
+
+    if (body.action === 'push-subscribe') {
+      if (!['admin', 'guru', 'student'].includes(session.role)) {
+        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Akun ini tidak dapat berlangganan notifikasi kelas.' }) };
+      }
+      const token = String(body.token || '').trim();
+      if (token.length < 40 || token.length > 4096) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Token notifikasi tidak valid.' }) };
+      }
+      const subscriptionId = pushTokenId(token);
+      await db.collection('pushSubscriptions').doc(subscriptionId).set({
+        token,
+        classId,
+        uid: session.accountId,
+        role: session.role,
+        updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+    }
+
+    if (body.action === 'push-unsubscribe') {
+      const token = String(body.token || '').trim();
+      if (token.length < 40 || token.length > 4096) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Token notifikasi tidak valid.' }) };
+      }
+      const subscriptionRef = db.collection('pushSubscriptions').doc(pushTokenId(token));
+      const subscription = await subscriptionRef.get();
+      if (subscription.exists && subscription.data().uid === session.accountId) await subscriptionRef.delete();
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
     }
 
     if (body.action === 'save-class-structure') {
@@ -105,8 +350,8 @@ exports.handler = async event => {
     }
 
     if (body.action === 'save-announcement') {
-      if (session.role !== 'admin') {
-        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya Admin yang dapat menerbitkan pengumuman.' }) };
+      if (!canManageClassContent) {
+        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya Admin atau guru wali kelas ini yang dapat menerbitkan pengumuman.' }) };
       }
       const text = typeof body.text === 'string' ? body.text.trim() : '';
       if (!text || text.length > 2000) {
@@ -117,6 +362,8 @@ exports.handler = async event => {
         classId, text, authorName: session.name,
         createdAt: FieldValue.serverTimestamp(), createdAtMs
       });
+      try { await sendClassPush(db, classId, `Pengumuman kelas ${classId}`, text.slice(0, 140), 'pengumuman', 'announcement'); }
+      catch (error) { console.error('[push] pengumuman gagal dikirim:', error); }
       return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
     }
 
@@ -160,8 +407,8 @@ exports.handler = async event => {
     }
 
     if (body.action === 'save-schedule') {
-      if (session.role !== 'admin') {
-        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya Admin yang dapat mengubah jadwal.' }) };
+      if (!canManageClassContent) {
+        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya Admin atau guru wali kelas ini yang dapat mengubah jadwal.' }) };
       }
       const allowedDays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
       if (!body.days || typeof body.days !== 'object' || Array.isArray(body.days) ||
@@ -182,6 +429,8 @@ exports.handler = async event => {
       await db.collection('jadwal').doc(classId).set({
         classId, days, updatedAt: Date.now(), updatedBy: session.accountId
       });
+      try { await sendClassPush(db, classId, `Jadwal kelas ${classId} diperbarui`, 'Lihat jadwal pelajaran terbaru di MySpensab.', 'jadwal', 'schedule-update'); }
+      catch (error) { console.error('[push] jadwal gagal dikirim:', error); }
       return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
     }
 
@@ -201,12 +450,14 @@ exports.handler = async event => {
         .map(doc => {
           const data = doc.data();
           return {
+            id: doc.id,
             name: typeof data.name === 'string' ? data.name.trim() : '',
             active: data.status === 'active' && data.role === 'student'
           };
         })
         .filter(student => student.name && student.active)
-        .map(({ name }) => ({ name }))
+        .filter(student => session.role !== 'student' || student.id === session.accountId)
+        .map(({ id, name }) => ({ id, name }))
         .sort((a, b) => a.name.localeCompare(b.name, 'id'));
 
       return { statusCode: 200, headers, body: JSON.stringify({ ok: true, classId, students }) };

@@ -57,6 +57,8 @@ function verifySession(authorizationHeader) {
       role: payload.role,
       teacherType: payload.teacherType || null,
       classId: payload.classId || null,
+      isPrincipal: payload.isPrincipal === true,
+      canManageStudents: payload.canManageStudents === true,
       assignedClasses: Array.isArray(payload.assignedClasses)
         ? payload.assignedClasses
         : [],

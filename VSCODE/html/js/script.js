@@ -148,7 +148,11 @@ function renderClassSchedule(snapshot, classId) {
   const storedSource = data && (data.classId === classId || snapshot.id === classId)
     ? (data.days && typeof data.days === 'object' ? data.days : data)
     : null;
-  if (!storedSource && currentSessionInfo().role !== 'admin') {
+  const scheduleSession = currentSessionInfo();
+  const canEditSchedule = scheduleSession.role === 'admin' ||
+    (scheduleSession.role === 'guru' && scheduleSession.teacherType === 'wali' &&
+     Array.isArray(scheduleSession.assignedClasses) && scheduleSession.assignedClasses.includes(classId));
+  if (!storedSource && !canEditSchedule) {
     showClassInfoState('jadwalGrid', `Jadwal kelas ${classId} belum diisi di Firestore.`);
     return;
   }
@@ -181,7 +185,7 @@ function renderClassSchedule(snapshot, classId) {
         card.appendChild(row);
       });
     }
-    if (currentSessionInfo().role === 'admin') {
+    if (canEditSchedule) {
       const addRow = document.createElement('div');
       addRow.className = 'jadwal-add-row';
       const timeInput = document.createElement('input');
@@ -300,6 +304,55 @@ function renderClassStructure(structure, classId) {
     if (teacherInput) teacherInput.value = teacherName;
     renderClassOfficerEditor(officers);
   }
+  setupTeacherPresidentEditor(classId, currentClassStructure, president);
+}
+
+async function setupTeacherPresidentEditor(classId, structure, president) {
+  const editor = document.getElementById('teacherPresidentEditor');
+  const select = document.getElementById('classPresidentSelect');
+  const saveButton = document.getElementById('saveClassPresident');
+  const status = document.getElementById('classPresidentStatus');
+  const session = currentSessionInfo();
+  const canChoose = session.role === 'guru' && session.teacherType === 'wali' &&
+    Array.isArray(session.assignedClasses) && session.assignedClasses.includes(classId);
+  if (!editor || !select || !saveButton) return;
+  editor.hidden = !canChoose;
+  if (!canChoose) return;
+  select.replaceChildren(new Option('Memuat daftar murid…', ''));
+  if (status) status.textContent = '';
+  try {
+    const result = await sendClassInfoAction('roster');
+    select.replaceChildren(new Option('Pilih murid', ''));
+    for (const student of result.students || []) {
+      select.add(new Option(student.name, student.id));
+    }
+    const presidentId = structure.presidentId || president?.studentId || '';
+    select.value = presidentId;
+    if (!select.value && president?.name) {
+      const matchingStudent = [...select.options].find(option => option.textContent === president.name);
+      if (matchingStudent) select.value = matchingStudent.value;
+    }
+  } catch (error) {
+    select.replaceChildren(new Option('Daftar murid gagal dimuat', ''));
+    if (status) status.textContent = error.message || 'Daftar murid gagal dimuat.';
+  }
+  saveButton.onclick = async () => {
+    if (!select.value) {
+      if (status) status.textContent = 'Pilih satu murid sebagai ketua kelas.';
+      return;
+    }
+    saveButton.disabled = true;
+    if (status) status.textContent = 'Menyimpan pilihan…';
+    try {
+      await sendClassInfoAction('set-class-president', { studentId: select.value });
+      await loadClassStructure(classId);
+      if (status) status.textContent = `Ketua kelas ${classId} berhasil disimpan.`;
+    } catch (error) {
+      if (status) status.textContent = error.message || 'Pilihan ketua kelas gagal disimpan.';
+    } finally {
+      saveButton.disabled = false;
+    }
+  };
 }
 
 function renderClassOfficerEditor(officers = []) {
@@ -439,6 +492,82 @@ async function sendClassInfoAction(action, payload) {
   return result;
 }
 
+const pushNotificationControl = document.getElementById('pushNotificationControl');
+const pushNotificationButton = document.getElementById('enablePushNotifications');
+const pushNotificationStatus = document.getElementById('pushNotificationStatus');
+
+function updatePushNotificationControl(session = currentSessionInfo()) {
+  if (!pushNotificationControl) return;
+  const canSubscribe = ['admin', 'guru', 'student'].includes(session?.role);
+  pushNotificationControl.hidden = !canSubscribe;
+  if (!canSubscribe || !pushNotificationButton || !pushNotificationStatus) return;
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+    pushNotificationButton.disabled = true;
+    pushNotificationStatus.textContent = 'Notifikasi tidak didukung browser ini.';
+  } else if (!window.AVENTRA_PUSH_VAPID_KEY) {
+    pushNotificationButton.disabled = false;
+    pushNotificationStatus.textContent = 'Siapkan kunci Web Push publik Firebase untuk mengaktifkan notifikasi.';
+  } else if (Notification.permission === 'denied') {
+    pushNotificationButton.disabled = true;
+    pushNotificationStatus.textContent = 'Izin notifikasi diblokir. Ubah izin situs di pengaturan browser.';
+  } else if (Notification.permission === 'granted') {
+    pushNotificationButton.disabled = false;
+    pushNotificationButton.textContent = 'Perbarui notifikasi kelas';
+    pushNotificationStatus.textContent = 'Notifikasi untuk kelas aktif sudah diizinkan.';
+  } else {
+    pushNotificationButton.disabled = false;
+    pushNotificationButton.textContent = 'Aktifkan notifikasi';
+    pushNotificationStatus.textContent = 'Aktifkan notifikasi pengumuman dan jadwal untuk kelas ini.';
+  }
+}
+
+async function subscribeToClassPush(requestPermission = false) {
+  if (!window.AVENTRA_PUSH_VAPID_KEY) throw new Error('Masukkan kunci Web Push publik Firebase ke js/push-config.js terlebih dahulu.');
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) throw new Error('Browser ini belum mendukung notifikasi aplikasi.');
+  let permission = Notification.permission;
+  if (permission !== 'granted' && requestPermission) permission = await Notification.requestPermission();
+  if (permission !== 'granted') throw new Error('Izin notifikasi belum diberikan.');
+  const classId = getActiveClassId();
+  if (!classId) throw new Error('Pilih kelas terlebih dahulu.');
+  await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+  const messaging = firebase.messaging();
+  const serviceWorkerRegistration = await navigator.serviceWorker.register('push/firebase-messaging-sw.js');
+  const token = await messaging.getToken({
+    vapidKey: window.AVENTRA_PUSH_VAPID_KEY,
+    serviceWorkerRegistration
+  });
+  if (!token) throw new Error('Token notifikasi gagal dibuat.');
+  await sendClassInfoAction('push-subscribe', { token });
+  updatePushNotificationControl();
+}
+
+pushNotificationButton?.addEventListener('click', async () => {
+  pushNotificationButton.disabled = true;
+  if (pushNotificationStatus) pushNotificationStatus.textContent = 'Menyiapkan notifikasi…';
+  try {
+    await subscribeToClassPush(true);
+    if (pushNotificationStatus) pushNotificationStatus.textContent = 'Notifikasi untuk kelas aktif berhasil diaktifkan.';
+  } catch (error) {
+    if (pushNotificationStatus) pushNotificationStatus.textContent = error.message || 'Notifikasi gagal diaktifkan.';
+  } finally {
+    updatePushNotificationControl();
+  }
+});
+
+document.addEventListener('aventra:login', event => {
+  updatePushNotificationControl(event.detail || currentSessionInfo());
+  if (window.AVENTRA_PUSH_VAPID_KEY && window.Notification?.permission === 'granted') {
+    subscribeToClassPush(false).catch(error => console.warn('[push] sinkronisasi kelas gagal:', error));
+  }
+});
+
+document.addEventListener('aventra:class-change', () => {
+  updatePushNotificationControl();
+  if (window.AVENTRA_PUSH_VAPID_KEY && window.Notification?.permission === 'granted') {
+    subscribeToClassPush(false).catch(error => console.warn('[push] pindah langganan kelas gagal:', error));
+  }
+});
+
 function setClassInfoComposerStatus(composerId, message, isError = false) {
   const composer = document.getElementById(composerId);
   if (!composer) return;
@@ -454,10 +583,14 @@ function setClassInfoComposerStatus(composerId, message, isError = false) {
 
 function setupClassInfoComposer(session) {
   const isAdmin = session?.role === 'admin';
+  const canManageClassContent = isAdmin || (
+    session?.role === 'guru' && session.teacherType === 'wali' &&
+    Array.isArray(session.assignedClasses) && session.assignedClasses.includes(getActiveClassId(session))
+  );
   const announcementComposer = document.getElementById('pengumumanComposer');
   const agendaComposer = document.getElementById('agendaComposer');
   const classSelected = Boolean(getActiveClassId(session));
-  if (announcementComposer) announcementComposer.style.display = isAdmin && classSelected ? '' : 'none';
+  if (announcementComposer) announcementComposer.style.display = canManageClassContent && classSelected ? '' : 'none';
   if (agendaComposer) agendaComposer.style.display = isAdmin && classSelected ? '' : 'none';
 
   const announcementButton = document.getElementById('pengumumanSubmit');
@@ -502,11 +635,11 @@ function setupClassInfoComposer(session) {
   }
 }
 
-function startClassInfoListeners(session) {
+function startClassInfoListeners(session, selectedSection = document.body.dataset.activeSection || 'absensi') {
   stopClassInfoListeners();
   setupClassInfoComposer(session);
+  if (!['struktur', 'pengumuman', 'jadwal'].includes(selectedSection)) return;
   const classId = getActiveClassId(session);
-  loadClassStructure(classId);
   if (!classId || !/^[7-9][A-J]$/.test(classId)) {
     const message = session?.role === 'admin'
       ? 'Pilih angkatan dan kelas pada panel Admin untuk melihat data kelas.'
@@ -514,6 +647,10 @@ function startClassInfoListeners(session) {
     showClassInfoState('pengumumanList', message);
     showClassInfoState('agendaList', message);
     showClassInfoState('jadwalGrid', message);
+    return;
+  }
+  if (selectedSection === 'struktur') {
+    loadClassStructure(classId);
     return;
   }
   const bindList = (collectionName, renderer, elementId, label) => {
@@ -526,15 +663,35 @@ function startClassInfoListeners(session) {
       });
     classInfoUnsubscribers.push(unsubscribe);
   };
-  bindList('pengumuman', renderClassAnnouncements, 'pengumumanList', 'pengumuman');
-  bindList('agenda', renderClassAgenda, 'agendaList', 'agenda');
-  const unsubscribeSchedule = db.collection('jadwal').doc(classId)
-    .onSnapshot(snapshot => renderClassSchedule(snapshot, classId), error => {
-      console.error(`[jadwal] gagal dimuat untuk ${classId}:`, error);
-      showClassInfoState('jadwalGrid', `Gagal memuat jadwal kelas ${classId}. Periksa koneksi dan izin Firestore.`);
-    });
-  classInfoUnsubscribers.push(unsubscribeSchedule);
+  if (selectedSection === 'pengumuman') {
+    bindList('pengumuman', renderClassAnnouncements, 'pengumumanList', 'pengumuman');
+  } else if (selectedSection === 'jadwal') {
+    const unsubscribeSchedule = db.collection('jadwal').doc(classId)
+      .onSnapshot(snapshot => renderClassSchedule(snapshot, classId), error => {
+        console.error(`[jadwal] gagal dimuat untuk ${classId}:`, error);
+        showClassInfoState('jadwalGrid', `Gagal memuat jadwal kelas ${classId}. Periksa koneksi dan izin Firestore.`);
+      });
+    classInfoUnsubscribers.push(unsubscribeSchedule);
+  }
 }
+
+const mainFeatureSections = new Set(['absensi', 'struktur', 'pengumuman', 'jadwal']);
+document.addEventListener('click', event => {
+  const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+  if (!link || !document.body.classList.contains('main-attendance-only')) return;
+  const section = link.getAttribute('href').slice(1);
+  if (!mainFeatureSections.has(section)) return;
+  event.preventDefault();
+  document.body.dataset.activeSection = section;
+  history.replaceState(null, '', `#${section}`);
+  startClassInfoListeners(currentSessionInfo(), section);
+  const navLinks = document.querySelectorAll(`#navLinks a[href="#${section}"], #mobileMenu a[href="#${section}"]`);
+  document.querySelectorAll('#navLinks a[aria-current="page"], #mobileMenu a[aria-current="page"]').forEach(item => item.removeAttribute('aria-current'));
+  navLinks.forEach(item => item.setAttribute('aria-current', 'page'));
+  document.querySelectorAll('#navLinks a.active').forEach(item => item.classList.remove('active'));
+  document.querySelector(`#navLinks a[href="#${section}"]`)?.classList.add('active');
+  document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 function startGeofenceSettingsListener() {
   if (geofenceSettingsUnsubscribe) return;
@@ -576,8 +733,9 @@ document.addEventListener(
   'aventra:login',
   event => {
     startGeofenceSettingsListener();
-    startClassInfoListeners(event.detail || currentSessionInfo());
+    startClassInfoListeners(event.detail || currentSessionInfo(), document.body.dataset.activeSection || 'absensi');
     initializeAttendance(event.detail);
+    refreshStudentManagement();
     startAdminLocationMonitor();
     updateNotifPanelVisibility();
   }
@@ -591,8 +749,9 @@ document.addEventListener('aventra:class-change', () => {
   kelasLengkap = [];
   renderRosterGrid([]);
   if (absenList) absenList.replaceChildren();
-  startClassInfoListeners(currentSessionInfo());
+  startClassInfoListeners(currentSessionInfo(), document.body.dataset.activeSection || 'absensi');
   initializeAttendance(currentSessionInfo());
+  refreshStudentManagement();
   updateNotifPanelVisibility();
 });
 
@@ -669,18 +828,6 @@ function hasClassAccess(classId, session) {
   }
 
   return false;
-}
-
-function absenDocRef(dateStr) {
-  const classId = getActiveClassId();
-
-  if (!classId) {
-    return null;
-  }
-
-  return db
-    .collection('absensi')
-    .doc(`${classId}_${dateStr}`);
 }
 
 function buildSafeStudentKey(studentName) {
@@ -972,6 +1119,7 @@ async function tryLoadRosterFromFirestore() {
     if (sequence !== attendanceLoadSequence) return;
 
     kelasLengkap = result.students.map(student => ({
+      id: student.id || null,
       name: student.name,
       jabatan: ''
     }));
@@ -998,6 +1146,105 @@ async function tryLoadRosterFromFirestore() {
   }
 }
 
+async function refreshStudentManagement() {
+  const panel = document.getElementById('studentAdminBox');
+  const form = document.getElementById('studentCreateForm');
+  const list = document.getElementById('studentAdminList');
+  const status = document.getElementById('studentAdminStatus');
+  const session = window.AventraAuth?.getSession?.();
+  if (!panel || !session) return;
+  const canEdit = session.role === 'admin' || (session.role === 'guru' && session.canManageStudents === true);
+  const canReview = session.isPrincipal === true;
+  panel.hidden = !canEdit && !canReview;
+  if (form) form.hidden = !canEdit;
+  if (panel.hidden) return;
+  if (status) status.textContent = '';
+  if (list) list.replaceChildren();
+  if (!getActiveClassId()) {
+    if (status) status.textContent = 'Pilih kelas pada tombol Pantau kelas terlebih dahulu.';
+    return;
+  }
+  try {
+    const result = await sendClassInfoAction('list-student-management');
+    for (const student of result.students || []) {
+      const row = document.createElement('div');
+      row.className = 'student-admin-row';
+      const detail = document.createElement('div');
+      const name = document.createElement('strong');
+      name.textContent = student.name;
+      const state = document.createElement('div');
+      state.className = student.status === 'pending_approval' ? 'pending-label' : '';
+      state.textContent = student.status === 'pending_approval'
+        ? 'Menunggu persetujuan Kepala Sekolah'
+        : student.status === 'active' ? 'Aktif' : 'Nonaktif';
+      detail.append(name, state);
+      row.appendChild(detail);
+
+      if (student.status === 'pending_approval' && canReview) {
+        const approve = document.createElement('button');
+        approve.type = 'button';
+        approve.textContent = 'Setujui dan aktifkan';
+        approve.addEventListener('click', async () => {
+          approve.disabled = true;
+          try {
+            await sendClassInfoAction('approve-student', { studentId: student.id });
+            await refreshStudentManagement();
+          } catch (error) {
+            approve.disabled = false;
+            if (status) status.textContent = error.message;
+          }
+        });
+        row.appendChild(approve);
+      } else if (student.status !== 'inactive' && canEdit) {
+        const deactivate = document.createElement('button');
+        deactivate.type = 'button';
+        deactivate.textContent = 'Nonaktifkan';
+        deactivate.addEventListener('click', async () => {
+          if (!window.confirm(`Nonaktifkan akun ${student.name}? Riwayat absensi tetap disimpan.`)) return;
+          deactivate.disabled = true;
+          try {
+            await sendClassInfoAction('delete-student', { studentId: student.id });
+            await refreshStudentManagement();
+          } catch (error) {
+            deactivate.disabled = false;
+            if (status) status.textContent = error.message;
+          }
+        });
+        row.appendChild(deactivate);
+      }
+      list?.appendChild(row);
+    }
+    if (!(result.students || []).length && status) status.textContent = 'Belum ada data murid di kelas ini.';
+  } catch (error) {
+    if (status) status.textContent = error.message || 'Data murid gagal dimuat.';
+  }
+}
+
+const studentCreateButton = document.getElementById('studentCreateButton');
+studentCreateButton?.addEventListener('click', async () => {
+  const nameInput = document.getElementById('studentNewName');
+  const pinInput = document.getElementById('studentNewPin');
+  const status = document.getElementById('studentAdminStatus');
+  const name = nameInput?.value.trim() || '';
+  const pin = pinInput?.value || '';
+  if (name.length < 2 || !/^\d{6,12}$/.test(pin)) {
+    if (status) status.textContent = 'Isi nama murid dan PIN awal 6–12 angka.';
+    return;
+  }
+  studentCreateButton.disabled = true;
+  try {
+    await sendClassInfoAction('create-student', { name, pin });
+    if (nameInput) nameInput.value = '';
+    if (pinInput) pinInput.value = '';
+    if (status) status.textContent = 'Data diajukan. Akun baru bisa login setelah disetujui Kepala Sekolah.';
+    await refreshStudentManagement();
+  } catch (error) {
+    if (status) status.textContent = error.message || 'Pengajuan data murid gagal.';
+  } finally {
+    studentCreateButton.disabled = false;
+  }
+});
+
 const rosterGrid =
   document.getElementById(
     'rosterGrid'
@@ -1022,21 +1269,36 @@ function stopAttendanceListener() {
 
 function listenAttendanceForDate(date, session = currentSessionInfo()) {
   stopAttendanceListener();
-  const ref = absenDocRef(date);
-  if (!ref) {
+  const classId = getActiveClassId(session);
+  if (!classId) {
     showAttendanceLoadError('Kelas aktif tidak ditemukan.');
     return;
   }
-  attendanceUnsubscribe = ref.onSnapshot(
-    snapshot => {
-      currentDayData = snapshot.exists ? snapshot.data() : {};
+  let active = true;
+  let inFlight = false;
+  const refresh = async () => {
+    if (!active || inFlight) return;
+    inFlight = true;
+    try {
+      const result = await sendClassInfoAction('attendance', { date });
+      if (!active || getActiveClassId() !== classId || absenDateInput.value !== date) return;
+      currentDayData = result.attendance || {};
       paintAbsensi(date, session);
-    },
-    error => {
-      console.error('[absensi] gagal memuat:', error);
-      showAttendanceLoadError('Data absensi tidak dapat dimuat. Periksa koneksi dan akses Firestore.');
+    } catch (error) {
+      if (active) {
+        console.error('[absensi] gagal memuat:', error);
+        showAttendanceLoadError(error.message || 'Data absensi tidak dapat dimuat. Periksa koneksi dan akses.');
+      }
+    } finally {
+      inFlight = false;
     }
-  );
+  };
+  refresh();
+  const timer = setInterval(refresh, 15000);
+  attendanceUnsubscribe = () => {
+    active = false;
+    clearInterval(timer);
+  };
 }
 
 function initializeAttendance() {
@@ -1084,29 +1346,18 @@ async function saveAttendanceWithOfflineQueue({
     );
   }
 
-  const patch =
-    action === 'delete'
-      ? {
-          [studentName]:
-            firebase.firestore.FieldValue.delete()
-        }
-      : {
-          [studentName]: status
-        };
-
   if (!navigator.onLine) {
     throw new Error(
       'Tidak ada koneksi internet. Absensi belum tersimpan; silakan coba lagi saat online.'
     );
   }
 
-  await db
-    .collection('absensi')
-    .doc(`${classId}_${date}`)
-    .set(
-      patch,
-      { merge: true }
-    );
+  await sendClassInfoAction('save-attendance', {
+    date,
+    studentName,
+    status,
+    remove: action === 'delete'
+  });
 
   return {
     queued: false
@@ -2910,15 +3161,8 @@ async function openRekap() {
   }
 
   try {
-    const monthDays = daysInMonth(y, m);
-    const snapshots = await Promise.all(
-      Array.from({ length: monthDays }, (_, index) => {
-        const day = pad2(index + 1);
-        const dateId = `${classId}_${monthVal}-${day}`;
-        return db.collection('absensi').doc(dateId).get();
-      })
-    );
-    const recordedSnapshots = snapshots.filter(snapshot => snapshot.exists);
+    const result = await sendClassInfoAction('attendance-month', { month: monthVal });
+    const recordedSnapshots = Array.isArray(result.days) ? result.days : [];
 
     rekapLoading.style.display =
       'none';
@@ -2952,7 +3196,7 @@ async function openRekap() {
     );
 
     recordedSnapshots.forEach(snapshot => {
-      const dayData = snapshot.data();
+      const dayData = snapshot.data || {};
 
       kelasLengkap.forEach(
         student => {
@@ -3245,11 +3489,15 @@ rekapDownload.addEventListener(
 
 rekapDownloadPdfBtn.addEventListener(
   'click',
-  () => {
-    if (
-      !rekapCurrentData ||
-      !window.jspdf
-    ) {
+  async () => {
+    if (!rekapCurrentData) return;
+    try {
+      if (!window.jspdf) {
+        await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+        await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+      }
+    } catch {
+      alert('Fitur PDF gagal dimuat. Coba lagi setelah koneksi stabil.');
       return;
     }
 
@@ -3400,16 +3648,7 @@ absenResetBtn.addEventListener(
     }
 
     try {
-      const ref =
-        absenDocRef(date);
-
-      if (!ref) {
-        throw new Error(
-          'Kelas aktif belum tersedia.'
-        );
-      }
-
-      await ref.delete();
+      await sendClassInfoAction('reset-attendance', { date });
     } catch (e) {
       console.error(e);
 
@@ -3628,6 +3867,36 @@ function setGeoPoint(lat, lng) {
   }
 }
 
+const deferredAssets = new Map();
+function loadScriptOnce(src) {
+  if (deferredAssets.has(src)) return deferredAssets.get(src);
+  const promise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      deferredAssets.delete(src);
+      reject(new Error('Asset gagal dimuat.'));
+    };
+    document.head.appendChild(script);
+  });
+  deferredAssets.set(src, promise);
+  return promise;
+}
+
+function loadStyleOnce(href) {
+  if (document.querySelector(`link[href="${href}"]`)) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.onload = resolve;
+    link.onerror = () => reject(new Error('Style gagal dimuat.'));
+    document.head.appendChild(link);
+  });
+}
+
 function syncGeofenceForm() {
   if (!geoAdminBox) return;
   if (geofenceSettings && Number.isFinite(Number(geofenceSettings.lat)) &&
@@ -3647,7 +3916,16 @@ function syncGeofenceForm() {
 }
 
 function initGeoMap() {
-  if (geoMap || !window.L) return;
+  if (geoMap) return;
+  if (!window.L) {
+    Promise.all([
+      loadStyleOnce('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'),
+      loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')
+    ]).then(() => initGeoMap()).catch(() => {
+      if (geoAdminStatus) geoAdminStatus.textContent = 'Peta gagal dimuat. Pengaturan lokasi tetap dapat dicoba kembali.';
+    });
+    return;
+  }
   const container = document.getElementById('geoMapContainer');
   if (!container) return;
   const lat = Number(geofenceSettings?.lat);
