@@ -246,7 +246,7 @@
   const IS_LOCAL_DEV = false;
 
   const API_BASE =
-    'https://aventra-x-2026-web-bydandi.netlify.app';
+    'https://spensabcerdas.netlify.app';
 
 
   function getSession() {
@@ -468,11 +468,28 @@
     }
   }
 
+  let failCount = 0;
+  let lockUntil = 0;
 
+  function fetchWithTimeout(url, options, ms = 20000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    return fetch(url, { ...options, signal: controller.signal })
+      .finally(() => clearTimeout(timer));
+  }
   async function doLogin() {
 
     if (mode === 'staff') return;
+    if (loginSubmit.disabled) return;
 
+    const waitMs = lockUntil - Date.now();
+    if (waitMs > 0) {
+      loginError.textContent =
+        'Terlalu banyak percobaan. Coba lagi dalam ' + Math.ceil(waitMs / 1000) + ' detik.';
+      return;
+    }
+
+    let success = false;
     loginError.textContent = '';
 
     loginSubmit.disabled = true;
@@ -713,6 +730,7 @@
       saveSession(data);
 
       showApp(data);
+      success = true;
 
 
     } catch (err) {
@@ -725,7 +743,14 @@
         err
       );
 
-    } finally {
+          } finally {
+
+      if (success) {
+        failCount = 0;
+      } else if (++failCount >= 5) {
+        lockUntil = Date.now() + 30000;
+        failCount = 0;
+      }
 
       loginSubmit.disabled = false;
 

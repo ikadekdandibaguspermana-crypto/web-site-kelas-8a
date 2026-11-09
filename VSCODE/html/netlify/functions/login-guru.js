@@ -2,10 +2,11 @@ const crypto = require('crypto');
 const { promisify } = require('util');
 const admin = require('firebase-admin');
 const { directory } = require('../../js/teacher-directory');
+const { keyFor, checkLock, recordFail, clearFails } = require('./_rate-limit');
 
 const scrypt = promisify(crypto.scrypt);
 const SCRYPT = { N: 16384, r: 8, p: 1, keyLength: 64, maxmem: 64 * 1024 * 1024 };
-const allowedOrigins = ['http://localhost:5500', 'https://aventra-x-2026-web-bydandi.netlify.app'];
+const allowedOrigins = ['http://localhost:5500', 'https://spensabcerdas.netlify.app'];
 
 function headersFor(event) {
   const origin = event.headers?.origin || event.headers?.Origin || '';
@@ -74,11 +75,16 @@ exports.handler = async event => {
 
   try {
     const db = admin.firestore();
+    const guruKey = keyFor('guru', teacherId);
+    const guruWait = await checkLock(guruKey);
+    if (guruWait) return reply(429, headers, { ok: false, error: `Terlalu banyak percobaan. Coba lagi dalam ${guruWait} detik.` });
     const snapshot = await db.collection('teachers').doc(teacherId).get();
     const account = snapshot.exists ? snapshot.data() : null;
     if (!account || account.status !== 'active' || !await verifyPassword(password, account.passwordHash)) {
+      await recordFail(guruKey);
       return reply(401, headers, { ok: false, error: 'Nama atau sandi guru salah, atau akun belum disiapkan Admin.' });
     }
+    await clearFails(guruKey);
 
     const assignedClasses = teacherType === 'piket'
       ? (teacherDirectoryClassIds())

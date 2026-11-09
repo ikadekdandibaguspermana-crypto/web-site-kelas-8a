@@ -7,7 +7,7 @@ const { directory, classIds } = require('../../js/teacher-directory');
 
 const scrypt = promisify(crypto.scrypt);
 const SCRYPT = { N: 16384, r: 8, p: 1, keyLength: 64, maxmem: 64 * 1024 * 1024 };
-const allowedOrigins = ['http://localhost:5500', 'https://aventra-x-2026-web-bydandi.netlify.app'];
+const allowedOrigins = ['http://localhost:5500', 'https://spensabcerdas.netlify.app'];
 
 function headersFor(event) {
   const origin = event.headers?.origin || event.headers?.Origin || '';

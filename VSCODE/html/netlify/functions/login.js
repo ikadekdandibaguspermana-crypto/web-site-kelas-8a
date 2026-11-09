@@ -64,10 +64,22 @@ const {
 const {
   getAuth
 } = require('firebase-admin/auth');
+const { keyFor, checkLock, recordFail, clearFails } = require('./_rate-limit');
+
+function tooMany(corsHeaders, seconds) {
+  return {
+    statusCode: 429,
+    headers: corsHeaders,
+    body: JSON.stringify({
+      ok: false,
+      error: `Terlalu banyak percobaan. Coba lagi dalam ${seconds} detik.`
+    })
+  };
+}
 
 const allowedOrigins = [
   'http://localhost:5500',
-  'https://aventra-x-2026-web-bydandi.netlify.app'
+  'https://spensabcerdas.netlify.app'
 ];
 
 function getCorsHeaders(event) {
@@ -214,11 +226,14 @@ exports.handler = async (event) => {
           body: JSON.stringify({ ok: false, error: 'Akun Admin ini belum dikonfigurasi di Netlify.' })
         };
       }
-
+      const adminKey = keyFor('admin', adminId);
+      const adminWait = await checkLock(adminKey);
+      if (adminWait) return tooMany(corsHeaders, adminWait);
       if (
         !password ||
         !safeStringEqual(password, adminAccount.password)
       ) {
+        await recordFail(adminKey);
         return {
           statusCode: 401,
           headers: corsHeaders,
@@ -229,6 +244,7 @@ exports.handler = async (event) => {
         };
       }
 
+      await clearFails(adminKey);
       role = 'admin';
       displayName = adminAccount.name;
       accountId = `admin:${adminId}`;
@@ -252,7 +268,9 @@ exports.handler = async (event) => {
           })
         };
       }
-
+      const studentKey = keyFor('student', requestedClassId, name.toLowerCase());
+      const studentWait = await checkLock(studentKey);
+      if (studentWait) return tooMany(corsHeaders, studentWait);
       const snap = await db
         .collection('students')
         .where(
@@ -268,13 +286,14 @@ exports.handler = async (event) => {
         .limit(1)
         .get();
 
-      if (snap.empty) {
-        return {
-          statusCode: 401,
-          headers: corsHeaders,
-          body: JSON.stringify({
-            ok: false,
-            error: 'Nama atau kelas tidak ditemukan.'
+        if (snap.empty) {
+          await recordFail(studentKey);
+          return {
+            statusCode: 401,
+            headers: corsHeaders,
+            body: JSON.stringify({
+              ok: false,
+              error: 'Nama, kelas, atau PIN salah.'
           })
         };
       }
@@ -283,15 +302,17 @@ exports.handler = async (event) => {
       const studentData = studentDoc.data();
 
       if (!await verifyStudentPin(pin, studentData.pinHash)) {
+        await recordFail(studentKey);
         return {
           statusCode: 401,
           headers: corsHeaders,
           body: JSON.stringify({
             ok: false,
-            error: 'PIN salah.'
+            error: 'Nama, kelas, atau PIN salah.'
           })
         };
       }
+      await clearFails(studentKey);
 
       if (
         studentData.status &&
@@ -343,6 +364,7 @@ exports.handler = async (event) => {
         role,
         accountId,
         studentId: studentId || '',
+        studentName: role === 'student' ? displayName : '',
         classId: finalClassId || '',
         assignedClasses: []
       }

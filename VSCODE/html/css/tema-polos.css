@@ -153,3 +153,6 @@ body[data-tema="polos"] #classSelection .ds-side{ display:none; }
   #gateLandingPolos .gate-card-grid{ grid-template-columns:1fr; }
   #gateLandingPolos .gate-card{ padding:24px; }
 }
+body.gate-pending .tema-fab{ right:40px; }
+/* sembunyikan avatar dekoratif yang tertimpa tombol palet */
+.ds-avatar{ display:none !important; }
