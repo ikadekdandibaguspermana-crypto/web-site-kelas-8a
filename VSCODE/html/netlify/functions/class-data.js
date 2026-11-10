@@ -177,7 +177,18 @@ exports.handler = async event => {
         return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Murid hanya dapat mengubah absensinya sendiri.' }) };
       }
       const patch = remove ? { [studentName]: FieldValue.delete() } : { [studentName]: status };
-      await db.collection('absensi').doc(`${classId}_${date}`).set(patch, { merge: true });
+      const attendanceRef = db.collection('absensi').doc(`${classId}_${date}`);
+      const liveStatusRef = db.collection('attendanceLive').doc(`${classId}_${date}_${studentDoc.id}`);
+      const writeBatch = db.batch();
+      writeBatch.set(attendanceRef, patch, { merge: true });
+      if (remove) {
+        writeBatch.delete(liveStatusRef);
+      } else {
+        writeBatch.set(liveStatusRef, {
+          classId, date, studentId: studentDoc.id, studentName, status, updatedAtMs: Date.now()
+        });
+      }
+      await writeBatch.commit();
       return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
     }
 
@@ -198,7 +209,12 @@ exports.handler = async event => {
       if (session.role !== 'admin') return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya Admin yang dapat mereset absensi.' }) };
       const date = String(body.date || '');
       if (!validDate(date)) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Tanggal absensi tidak valid.' }) };
-      await db.collection('absensi').doc(`${classId}_${date}`).delete();
+      const liveSnapshot = await db.collection('attendanceLive')
+        .where('classId', '==', classId).where('date', '==', date).get();
+      const resetBatch = db.batch();
+      resetBatch.delete(db.collection('absensi').doc(`${classId}_${date}`));
+      liveSnapshot.docs.forEach(doc => resetBatch.delete(doc.ref));
+      await resetBatch.commit();
       return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
     }
 

@@ -804,6 +804,31 @@ function getActiveClassId(session) {
   return null;
 }
 
+function updateNavClassBadge(session, forceHide = false) {
+  const badge = document.getElementById('navClassBadge');
+  if (!badge) return;
+  const activeSession = session || window.AventraAuth?.getSession?.() || {};
+  if (forceHide || !activeSession.role) {
+    badge.hidden = true;
+    badge.textContent = '';
+    return;
+  }
+  const classId = ['admin', 'guru'].includes(activeSession.role)
+    ? window.AventraAuth?.getSelectedClassId?.()
+    : activeSession.classId;
+  if (!/^[7-9][A-J]$/.test(String(classId || ''))) {
+    badge.hidden = true;
+    badge.textContent = '';
+    return;
+  }
+  badge.textContent = classId;
+  badge.setAttribute('aria-label', `Kelas aktif ${classId}`);
+  badge.hidden = false;
+}
+
+document.addEventListener('aventra:login', event => updateNavClassBadge(event.detail));
+document.addEventListener('aventra:class-change', () => updateNavClassBadge());
+document.addEventListener('aventra:logout', () => updateNavClassBadge(null, true));
 function hasClassAccess(classId, session) {
   const s = session || currentSessionInfo();
 
@@ -1410,6 +1435,8 @@ function listenAttendanceForDate(date, session = currentSessionInfo()) {
   }
   let active = true;
   let inFlight = false;
+  let pollTimer = null;
+  let liveUnsubscribe = null;
   const refresh = async () => {
     if (!active || inFlight) return;
     inFlight = true;
@@ -1427,12 +1454,47 @@ function listenAttendanceForDate(date, session = currentSessionInfo()) {
       inFlight = false;
     }
   };
-  refresh();
-  const timer = setInterval(refresh, 15000);
+  const startPolling = (interval = 15000) => {
+    if (!pollTimer) pollTimer = setInterval(refresh, interval);
+  };
+  const startRealtimeUpdates = () => {
+    if (['admin', 'guru'].includes(session.role) && firebase.auth().currentUser) {
+      try {
+        liveUnsubscribe = db.collection('attendanceLive')
+          .where('classId', '==', classId)
+          .where('date', '==', date)
+          .onSnapshot(snapshot => {
+            if (!active || getActiveClassId() !== classId || absenDateInput.value !== date) return;
+            snapshot.docChanges().forEach(change => {
+              const item = change.doc.data();
+              if (!item || typeof item.studentName !== 'string') return;
+              if (change.type === 'removed') delete currentDayData[item.studentName];
+              else if (['H', 'S', 'I', 'A'].includes(item.status)) currentDayData[item.studentName] = item.status;
+            });
+            paintAbsensi(date, session);
+          }, error => {
+            console.error('[absensi] realtime tidak tersedia; memakai pembaruan berkala:', error);
+            startPolling(5000);
+          });
+      } catch (error) {
+        console.error('[absensi] realtime gagal dimulai:', error);
+        startPolling(5000);
+      }
+    } else {
+      // Murid hanya menerima status miliknya melalui API; dokumen kelas tidak dibuka langsung.
+      startPolling(15000);
+    }
+  };
+
   attendanceUnsubscribe = () => {
     active = false;
-    clearInterval(timer);
+    if (pollTimer) clearInterval(pollTimer);
+    if (liveUnsubscribe) liveUnsubscribe();
   };
+  refresh().finally(() => {
+    // Tunggu data awal API sebelum mendengar perubahan agar snapshot awal tidak menimpa update terbaru.
+    if (active) startRealtimeUpdates();
+  });
 }
 
 function initializeAttendance() {
@@ -4263,7 +4325,7 @@ if (adminLocationToggle) {
     const list = document.getElementById('geoLiveLocationList');
     if (list) list.textContent = 'Memuat laporan lokasi yang masih baru…';
     refreshAdminLocations();
-    adminLocationTimer = setInterval(refreshAdminLocations, 60000);
+    adminLocationTimer = setInterval(refreshAdminLocations, 10000);
   });
 }
 
@@ -4453,7 +4515,7 @@ function broadcastLiveLocation(
 
   if (
     now - geoLastLiveWriteTs <
-    60000
+    15000
   ) {
     return;
   }
@@ -4553,6 +4615,8 @@ function stopGeoWatch(
     geoCountdownTimer =
       null;
   }
+
+  geoActivateBtn.disabled = false;
 
   geoActivateBtn.style.display =
     'inline-flex';
@@ -4930,85 +4994,53 @@ function handleGeoError(
   stopGeoWatch(false);
 }
 
-geoActivateBtn.addEventListener(
-  'click',
-  () => {
-    if (
-      isWeekendDate(
-        todayStr()
-      )
-    ) {
-      alert(
-        'Absensi GPS tidak tersedia pada hari Minggu.'
-      );
-      return;
-    }
-
-    if (
-      !navigator.geolocation
-    ) {
-      alert(
-        'Perangkat/browser ini tidak mendukung deteksi lokasi.'
-      );
-      return;
-    }
-
-    if (
-      !geofenceSettings ||
-      geofenceSettings.lat ==
-        null
-    ) {
-      alert(
-        'Lokasi sekolah belum diatur oleh admin. Minta admin mengatur lokasi dulu di halaman Absensi.'
-      );
-      return;
-    }
-
-    geoActivateBtn.style.display =
-      'none';
-
-    geoStopBtn.style.display =
-      'inline-block';
-
-    setGeoStatus(
-      'Meminta izin lokasi...',
-      'warn'
-    );
-
-    geoFirstFixTimer =
-      setTimeout(
-        () => {
-          setGeoStatus(
-            'Masih mencari sinyal GPS... ini wajar sampai 30 detik. Coba pindah lebih dekat jendela/luar ruangan kalau terlalu lama.',
-            'warn'
-          );
-        },
-        6000
-      );
-
-    geoLastFixAt = null;
-
-    geoWatchId =
-      navigator.geolocation.watchPosition(
-        handleGeoPosition,
-        handleGeoError,
-        {
-          enableHighAccuracy:
-            true,
-          maximumAge:
-            5000,
-          timeout:
-            30000
-        }
-      );
-
-    geoCountdownTimer =
-      setInterval(
-        tickCountdown,
-        1000
-      );
+geoActivateBtn.addEventListener('click', async () => {
+  if (geoWatchId !== null || geoActivateBtn.disabled) return;
+  if (isWeekendDate(todayStr())) {
+    alert('Absensi GPS tidak tersedia pada hari Minggu.');
+    return;
   }
-);
+  if (!navigator.geolocation) {
+    alert('Perangkat/browser ini tidak mendukung deteksi lokasi.');
+    return;
+  }
+
+  geoActivateBtn.disabled = true;
+  setGeoStatus('Memeriksa pengaturan lokasi sekolah…', 'warn');
+  try {
+    const result = await sendClassInfoAction('geofence');
+    geofenceSettings = result.geofence || null;
+  } catch (error) {
+    setGeoStatus(`Pengaturan lokasi sekolah gagal dimuat: ${error.message || 'periksa koneksi lalu coba lagi.'}`, 'err');
+    geoActivateBtn.disabled = false;
+    return;
+  }
+  if (!geofenceSettings || geofenceSettings.lat == null) {
+    setGeoStatus('Lokasi sekolah belum diatur Admin. Minta Admin menyimpan titik dan radius sekolah.', 'err');
+    geoActivateBtn.disabled = false;
+    return;
+  }
+
+  geoActivateBtn.style.display = 'none';
+  geoStopBtn.style.display = 'inline-block';
+  setGeoStatus(`GPS aktif. Izinkan Lokasi Tepat dan biarkan halaman terbuka. Radius ${Math.round(geofenceSettings.radius || 120)} m; waktu tunggu ${geofenceSettings.minutes || 3} menit.`, 'warn');
+  geoFirstFixTimer = setTimeout(() => {
+    setGeoStatus('Masih menunggu sinyal GPS. Pastikan Lokasi HP menyala dan Chrome diizinkan mengakses lokasi.', 'warn');
+  }, 6000);
+  geoLastFixAt = null;
+
+  try {
+    geoWatchId = navigator.geolocation.watchPosition(handleGeoPosition, handleGeoError, {
+      enableHighAccuracy: true,
+      maximumAge: 5000,
+      timeout: 30000
+    });
+    geoCountdownTimer = setInterval(tickCountdown, 1000);
+  } catch (error) {
+    setGeoStatus(`Browser gagal memulai GPS: ${error.message || 'periksa izin lokasi.'}`, 'err');
+    stopGeoWatch(false);
+  }
+});
 
 geoStopBtn.addEventListener(
   'click',

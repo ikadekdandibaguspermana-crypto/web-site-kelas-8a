@@ -17,6 +17,10 @@ Use Firebase Rules Playground or the Emulator Suite with the draft in `firestore
 | --- | --- |
 | Unauthenticated read/write `absensi/8A_2026-10-20` | Deny |
 | Any browser client reads or writes `absensi` directly | Deny; all attendance access uses the session-checked Netlify Function |
+| Admin reads `attendanceLive` constrained to one class and date | Allow; used for live attendance display |
+| Wali 8A reads `attendanceLive` for 8A | Allow |
+| Wali 8A reads `attendanceLive` for 8B | Deny |
+| Murid reads any `attendanceLive` document | Deny; status changes are returned only through the own-status API |
 | Admin requests attendance for any valid class through `class-data` | Allow; full class response |
 | Wali 8A requests attendance for 8A through `class-data` | Allow; read-only full class response |
 | Wali 8A requests attendance for 8B through `class-data` | Deny |

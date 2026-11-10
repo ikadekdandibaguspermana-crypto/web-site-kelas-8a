@@ -111,6 +111,13 @@ service cloud.firestore {
     // Firestore tidak dapat menyaring field saat read, jadi seluruh akses
     // browser ke koleksi ini ditutup. Netlify Functions memeriksa sesi dan
     // hanya mengembalikan status milik murid atau seluruh kelas untuk staf.
+    // Status realtime dipisah per murid. Murid tidak mendapat akses ke koleksi ini;
+    // hanya Admin dan guru dengan kelas tugas yang cocok yang dapat membacanya.
+    match /attendanceLive/{docId} {
+      allow read: if isAdmin() ||
+        (isGuru() && resource.data.classId is string && canAccessClass(resource.data.classId));
+      allow write: if false;
+    }
     match /absensi/{docId} {
       allow read, write: if false;
     }
