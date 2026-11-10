@@ -1492,3 +1492,17 @@ body[data-tema="polos"] #studentCreateForm{border-color:#e0e7f1;background:#f6f8
 body[data-tema="polos"] #studentCreateForm input{border-color:#d3dce9;background:#fff;color:#17263d}
 body[data-tema="polos"] #studentCreateForm input::placeholder{color:#8592a4}
 @media(max-width:640px){#studentAdminBox{padding:14px}#studentCreateForm{padding:14px}}
+.student-import-box{display:grid;gap:8px;margin-top:12px;padding:14px;border:1px solid rgba(169,190,239,.16);border-radius:12px;background:rgba(255,255,255,.035)}
+.student-import-box h4{margin:0;color:inherit;font-size:.98rem}
+.student-import-box p{margin:0;color:#c5d0eb;font-size:.88rem;line-height:1.55}
+.student-import-box label{margin:4px 0 0!important}
+.student-import-box input[type="file"]{padding:9px;background:rgba(7,14,33,.52);font-size:.84rem}
+.student-import-box .btn-add{justify-self:start}
+.student-template-btn{justify-self:start;padding:9px 13px;border:1px solid rgba(160,185,235,.26);border-radius:9px;background:rgba(255,255,255,.06);color:#eaf0ff;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer}
+.student-template-btn:hover{background:rgba(255,255,255,.12)}
+.student-template-btn:disabled,.student-import-box .btn-add:disabled{opacity:.6;cursor:wait}
+#studentImportStatus{min-height:1.4em;white-space:pre-line;overflow-wrap:anywhere}
+body[data-tema="polos"] .student-import-box{border-color:#e0e7f1;background:#f6f8fc}
+body[data-tema="polos"] .student-import-box p{color:#53647d}
+body[data-tema="polos"] .student-import-box input[type="file"]{background:#fff;color:#17263d}
+body[data-tema="polos"] .student-template-btn{border-color:#d3dce9;background:#fff;color:#20334f}

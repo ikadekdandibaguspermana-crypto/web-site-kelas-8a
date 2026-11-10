@@ -227,6 +227,73 @@ exports.handler = async event => {
       return { statusCode: 201, headers, body: JSON.stringify({ ok: true, studentId: studentRef.id, status: 'pending_approval' }) };
     }
 
+    if (action === 'bulk-create-students') {
+      if (!await canManageStudents(db, session)) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Izin tambah murid belum diberikan oleh Admin.' }) };
+      if (!Array.isArray(body.rows) || body.rows.length < 1 || body.rows.length > 300) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'File harus berisi 1–300 murid per impor.' }) };
+      }
+      const rows = [];
+      const errors = [];
+      const seen = new Set();
+      body.rows.forEach((item, index) => {
+        const line = index + 2;
+        const name = typeof item?.name === 'string' ? item.name.trim().replace(/\s+/g, ' ') : '';
+        const pin = typeof item?.pin === 'string' ? item.pin.trim() : '';
+        const studentClass = typeof item?.classId === 'string' ? item.classId.trim().toUpperCase() : '';
+        if (name.length < 2 || name.length > 120) errors.push(`Baris ${line}: nama harus 2–120 karakter.`);
+        if (!/^\d{6,12}$/.test(pin)) errors.push(`Baris ${line}: PIN harus 6–12 angka.`);
+        if (!validClassId(studentClass)) errors.push(`Baris ${line}: kelas tidak valid.`);
+        if (session.role === 'guru' && (!Array.isArray(session.assignedClasses) || !session.assignedClasses.includes(studentClass))) {
+          errors.push(`Baris ${line}: guru tidak ditugaskan di kelas ${studentClass || 'tersebut'}.`);
+        }
+        const key = `${studentClass}|${name.normalize('NFKC').toLocaleLowerCase('id-ID')}`;
+        if (seen.has(key)) errors.push(`Baris ${line}: nama yang sama berulang di kelas tersebut.`);
+        seen.add(key);
+        rows.push({ name, pin, classId: studentClass, key, line });
+      });
+      if (errors.length) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: errors.slice(0, 15).join(' '), errorCount: errors.length }) };
+
+      const classes = [...new Set(rows.map(row => row.classId))];
+      const existingSnapshots = await Promise.all(classes.map(studentClass =>
+        db.collection('students').where('classId', '==', studentClass).get()
+      ));
+      const existingNames = new Set();
+      existingSnapshots.forEach(snapshot => snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (typeof data.name === 'string') {
+          existingNames.add(`${data.classId}|${data.name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id-ID')}`);
+        }
+      }));
+      const duplicates = rows.filter(row => existingNames.has(row.key));
+      if (duplicates.length) {
+        return { statusCode: 409, headers, body: JSON.stringify({
+          ok: false,
+          error: `Ada ${duplicates.length} nama yang sudah terdaftar. Tidak ada data dari file ini yang disimpan. Periksa baris: ${duplicates.slice(0, 15).map(row => row.line).join(', ')}${duplicates.length > 15 ? ', …' : ''}.`
+        }) };
+      }
+
+      const prepared = await Promise.all(rows.map(async row => ({
+        ...row,
+        pinHash: await hashStudentPin(row.pin)
+      })));
+      const batch = db.batch();
+      const classCounts = {};
+      prepared.forEach(row => {
+        const studentRef = db.collection('students').doc();
+        batch.set(studentRef, {
+          name: row.name,
+          classId: row.classId,
+          role: 'student',
+          status: 'pending_approval',
+          pinHash: row.pinHash,
+          createdAt: FieldValue.serverTimestamp(),
+          createdBy: session.accountId
+        });
+        classCounts[row.classId] = (classCounts[row.classId] || 0) + 1;
+      });
+      await batch.commit();
+      return { statusCode: 201, headers, body: JSON.stringify({ ok: true, created: prepared.length, classCounts, status: 'pending_approval' }) };
+    }
     if (action === 'delete-student') {
       if (!await canManageStudents(db, session)) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Izin menghapus data murid belum diberikan oleh Admin.' }) };
       const studentId = String(body.studentId || '').trim();

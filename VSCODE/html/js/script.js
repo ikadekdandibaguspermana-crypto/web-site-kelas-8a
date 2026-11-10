@@ -1036,6 +1036,140 @@ function canManageJurnal() {
   return false;
 }
 
+
+  const studentImportFile = document.getElementById('studentImportFile');
+const studentImportButton = document.getElementById('studentImportButton');
+const studentImportStatus = document.getElementById('studentImportStatus');
+const studentTemplateButton = document.getElementById('studentTemplateButton');
+
+function loadStudentSpreadsheetLibrary() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (window.studentSpreadsheetLibraryPromise) return window.studentSpreadsheetLibraryPromise;
+  window.studentSpreadsheetLibraryPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    script.async = true;
+    script.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error('Pembaca Excel gagal dimuat.'));
+    script.onerror = () => reject(new Error('Pembaca Excel gagal dimuat. Periksa koneksi internet lalu coba lagi.'));
+    document.head.appendChild(script);
+  });
+  return window.studentSpreadsheetLibraryPromise;
+}
+
+function downloadStudentImportTemplate() {
+  const XLSX = window.XLSX;
+  const workbook = XLSX.utils.book_new();
+  const dataSheet = XLSX.utils.aoa_to_sheet([['nama', 'pin', 'kelas']]);
+  dataSheet['!cols'] = [{ wch: 32 }, { wch: 16 }, { wch: 12 }];
+  XLSX.utils.book_append_sheet(workbook, dataSheet, 'Daftar Murid');
+  const guideSheet = XLSX.utils.aoa_to_sheet([
+    ['Petunjuk impor data murid'],
+    ['Isi satu murid per baris pada sheet Daftar Murid.'],
+    ['Kolom wajib: nama, pin, kelas. Contoh kelas: 7A, 8B, 9J.'],
+    ['Kelas menentukan rombel dan tingkat murid.'],
+    ['PIN 6–12 angka. Atur kolom PIN sebagai Teks sebelum mengisi agar angka 0 di depan tidak hilang.'],
+    ['Maksimal 300 murid per file. Akun akan berstatus menunggu persetujuan Kepala Sekolah.'],
+    ['File dibaca di browser. Isi file tidak dikirim ke layanan pembaca Excel.']
+  ]);
+  guideSheet['!cols'] = [{ wch: 105 }];
+  XLSX.utils.book_append_sheet(workbook, guideSheet, 'Petunjuk');
+  XLSX.writeFile(workbook, 'template-impor-murid.xlsx');
+}
+
+studentTemplateButton?.addEventListener('click', async () => {
+  studentTemplateButton.disabled = true;
+  if (studentImportStatus) studentImportStatus.textContent = 'Menyiapkan template…';
+  try {
+    await loadStudentSpreadsheetLibrary();
+    downloadStudentImportTemplate();
+    if (studentImportStatus) studentImportStatus.textContent = 'Template berhasil diunduh.';
+  } catch (error) {
+    if (studentImportStatus) studentImportStatus.textContent = error.message;
+  } finally {
+    studentTemplateButton.disabled = false;
+  }
+});
+
+studentImportButton?.addEventListener('click', async () => {
+  const file = studentImportFile?.files?.[0];
+  if (!file) {
+    if (studentImportStatus) studentImportStatus.textContent = 'Pilih file Excel terlebih dahulu.';
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    if (studentImportStatus) studentImportStatus.textContent = 'Ukuran file maksimal 5 MB.';
+    return;
+  }
+  if (!/\.(xlsx|xls|csv)$/i.test(file.name)) {
+    if (studentImportStatus) studentImportStatus.textContent = 'Gunakan file .xlsx, .xls, atau .csv.';
+    return;
+  }
+
+  studentImportButton.disabled = true;
+  if (studentImportStatus) studentImportStatus.textContent = 'Membaca dan memeriksa file…';
+  try {
+    const XLSX = await loadStudentSpreadsheetLibrary();
+    const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: false });
+    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+    if (!firstSheet) throw new Error('Sheet pertama tidak ditemukan.');
+    const table = XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: false, defval: '' });
+    if (table.length < 2) throw new Error('File harus memiliki baris judul dan minimal satu murid.');
+    const normalizeHeader = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s_-]+/g, '');
+    const headers = table[0].map(normalizeHeader);
+    const findColumn = aliases => headers.findIndex(value => aliases.includes(value));
+    const nameColumn = findColumn(['nama', 'namamurid', 'namasiswa', 'namalengkap']);
+    const pinColumn = findColumn(['pin', 'pinawal']);
+    const classColumn = findColumn(['kelas', 'rombel', 'class', 'classid']);
+    if ([nameColumn, pinColumn, classColumn].some(index => index < 0)) {
+      throw new Error('Kolom wajib tidak lengkap. Gunakan judul kolom: nama, pin, kelas.');
+    }
+
+    const rows = [];
+    const errors = [];
+    const seen = new Set();
+    table.slice(1).forEach((row, index) => {
+      const name = String(row[nameColumn] || '').trim().replace(/\s+/g, ' ');
+      const pin = String(row[pinColumn] ?? '').trim();
+      const classId = String(row[classColumn] || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (!name && !pin && !classId) return;
+      const excelRow = index + 2;
+      if (name.length < 2 || name.length > 120) errors.push(`Baris ${excelRow}: nama harus 2–120 karakter.`);
+      if (!/^\d{6,12}$/.test(pin)) errors.push(`Baris ${excelRow}: PIN harus 6–12 angka; jadikan kolom PIN sebagai Teks.`);
+      if (!/^[7-9][A-J]$/.test(classId)) errors.push(`Baris ${excelRow}: kelas harus seperti 7A, 8B, atau 9J.`);
+      const key = `${classId}|${name.normalize('NFKC').toLocaleLowerCase('id-ID')}`;
+      if (seen.has(key)) errors.push(`Baris ${excelRow}: nama yang sama muncul dua kali di kelas ${classId}.`);
+      seen.add(key);
+      rows.push({ name, pin, classId, excelRow });
+    });
+    if (!rows.length) throw new Error('Tidak ada baris murid untuk diajukan.');
+    if (rows.length > 300) throw new Error(`File berisi ${rows.length} baris. Batas impor adalah 300 murid per file.`);
+    if (errors.length) throw new Error(`Periksa isi Excel:\n${errors.slice(0, 12).join('\n')}${errors.length > 12 ? `\nDan ${errors.length - 12} kesalahan lainnya.` : ''}`);
+
+    const session = window.AventraAuth?.getSession?.() || {};
+    if (session.role === 'guru') {
+      const allowed = new Set(Array.isArray(session.assignedClasses) ? session.assignedClasses : []);
+      const denied = [...new Set(rows.map(row => row.classId).filter(classId => !allowed.has(classId)))];
+      if (denied.length) throw new Error(`Akun guru tidak ditugaskan ke kelas: ${denied.join(', ')}.`);
+    }
+    const classCounts = rows.reduce((counts, row) => {
+      counts[row.classId] = (counts[row.classId] || 0) + 1;
+      return counts;
+    }, {});
+    const summary = Object.entries(classCounts).sort(([a], [b]) => a.localeCompare(b)).map(([classId, count]) => `${classId}: ${count}`).join(', ');
+    if (!window.confirm(`Ajukan ${rows.length} murid dari file ini?\nKelas: ${summary}\nAkun baru akan menunggu persetujuan Kepala Sekolah.`)) return;
+
+    if (studentImportStatus) studentImportStatus.textContent = `Mengirim pengajuan ${rows.length} murid…`;
+    const result = await sendClassInfoAction('bulk-create-students', { rows: rows.map(({ name, pin, classId }) => ({ name, pin, classId })) });
+    if (studentImportFile) studentImportFile.value = '';
+    if (studentImportStatus) studentImportStatus.textContent = `${result.created} murid berhasil diajukan (${Object.entries(result.classCounts || {}).map(([classId, count]) => `${classId}: ${count}`).join(', ')}). Semua menunggu persetujuan Kepala Sekolah.`;
+    await refreshStudentManagement();
+  } catch (error) {
+    if (studentImportStatus) studentImportStatus.textContent = error.message || 'Impor gagal diproses.';
+  } finally {
+    studentImportButton.disabled = false;
+  }
+});
+
 function renderRosterGrid(list) {
   const rosterGrid =
     document.getElementById(
@@ -1692,10 +1826,9 @@ function paintAbsensi(date, session) {
               }
 
               try {
-                paintAbsensi(
-                  date,
-                  currentSessionInfo()
-                );
+                if (turningOn) currentDayData[student.name] = status;
+                else delete currentDayData[student.name];
+                paintAbsensi(date, currentSessionInfo());
 
                 if (
                   status === 'I' &&
@@ -2237,6 +2370,8 @@ izinSubmitBtn.addEventListener(
           }
         );
 
+      currentDayData[student.name] = 'I';
+      paintAbsensi(date, session);
       if (!result.queued) {
         await izinDetailDocRef(
           date,
@@ -2595,6 +2730,8 @@ sakitSubmitBtn.addEventListener(
           detail
         });
 
+      currentDayData[student.name] = 'S';
+      paintAbsensi(date, session);
       if (!result.queued) {
         await sakitDetailDocRef(
           date,

@@ -628,6 +628,15 @@
       <input id="studentNewPin" type="password" inputmode="numeric" minlength="6" maxlength="12" autocomplete="new-password" placeholder="PIN awal murid">
       <button class="btn-add" type="button" id="studentCreateButton">Ajukan data murid</button>
     </div>
+          <div class="student-import-box">
+        <h4>Ajukan banyak murid dari Excel</h4>
+        <p>Pilih file .xlsx, .xls, atau .csv. Kolom wajib: <b>nama</b>, <b>pin</b>, <b>kelas</b> (contoh 7A atau 8B). Kelas menentukan rombel dan tingkat. PIN dengan angka nol di depan harus disimpan sebagai teks di Excel. File dibaca di browser; server hanya menerima data tiap murid untuk membuat hash PIN, bukan file Excel mentah.</p>
+        <button class="student-template-btn" type="button" id="studentTemplateButton">Unduh template Excel</button>
+        <label for="studentImportFile">File daftar murid</label>
+        <input id="studentImportFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
+        <button class="btn-add" type="button" id="studentImportButton">Periksa dan ajukan file</button>
+        <p id="studentImportStatus" aria-live="polite"></p>
+      </div>
     <p id="studentAdminStatus" aria-live="polite"></p>
     <div id="studentAdminList" aria-live="polite"></div>
   </details>

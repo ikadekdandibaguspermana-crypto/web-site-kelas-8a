@@ -1508,3 +1508,9 @@ body.light-mode .wp-panel p{ color:#4b4f5c; }
 .wp-name{ font-size:13px; font-weight:700; }
 .wp-desc{ font-size:11px; color:#aab8dd; line-height:1.35; }
 body.light-mode .wp-desc{ color:#4b4f5c; }
+/* Selalu tampilkan status absensi yang sudah dipilih, di semua tema. */
+body .absen-btn[data-s="H"].active { background:#0b9f7a !important; border-color:#0b9f7a !important; color:#fff !important; box-shadow:0 0 0 2px rgba(11,159,122,.22),0 4px 12px rgba(11,159,122,.24) !important; font-weight:700; }
+body .absen-btn[data-s="S"].active { background:#c47a09 !important; border-color:#c47a09 !important; color:#fff !important; box-shadow:0 0 0 2px rgba(196,122,9,.22),0 4px 12px rgba(196,122,9,.24) !important; font-weight:700; }
+body .absen-btn[data-s="I"].active { background:#526ed6 !important; border-color:#526ed6 !important; color:#fff !important; box-shadow:0 0 0 2px rgba(82,110,214,.22),0 4px 12px rgba(82,110,214,.24) !important; font-weight:700; }
+body .absen-btn[data-s="A"].active { background:#c43d4a !important; border-color:#c43d4a !important; color:#fff !important; box-shadow:0 0 0 2px rgba(196,61,74,.22),0 4px 12px rgba(196,61,74,.24) !important; font-weight:700; }
+
