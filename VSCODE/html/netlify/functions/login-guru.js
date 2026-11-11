@@ -1,6 +1,8 @@
 const crypto = require('crypto');
 const { promisify } = require('util');
-const admin = require('firebase-admin');
+const { initializeApp, getApps, cert } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
+const { getAuth } = require('firebase-admin/auth');
 const { directory } = require('../../js/teacher-directory');
 const { keyFor, checkLock, recordFail, clearFails } = require('./_rate-limit');
 
@@ -21,10 +23,10 @@ function headersFor(event) {
   return headers;
 }
 
-if (!admin.apps.length) {
+if (!getApps().length) {
   try {
     const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY || '');
-    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+    initializeApp({ credential: cert(serviceAccount) });
   } catch { /* Handler reports missing Firebase configuration. */ }
 }
 
@@ -56,7 +58,7 @@ exports.handler = async event => {
   const headers = headersFor(event);
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers, body: '' };
   if (event.httpMethod !== 'POST') return reply(405, headers, { ok: false, error: 'Method tidak diizinkan.' });
-  if (!admin.apps.length) return reply(503, headers, { ok: false, error: 'Firebase Admin belum terkonfigurasi.' });
+  if (!getApps().length) return reply(503, headers, { ok: false, error: 'Firebase Admin belum terkonfigurasi.' });
 
   let body;
   try { body = JSON.parse(event.body || '{}'); }
@@ -74,7 +76,7 @@ exports.handler = async event => {
   if (!sessionSecret) return reply(503, headers, { ok: false, error: 'SESSION_SECRET belum dikonfigurasi di Netlify.' });
 
   try {
-    const db = admin.firestore();
+    const db = getFirestore();
     const guruKey = keyFor('guru', teacherId);
     const guruWait = await checkLock(guruKey);
     if (guruWait) return reply(429, headers, { ok: false, error: `Terlalu banyak percobaan. Coba lagi dalam ${guruWait} detik.` });
@@ -94,7 +96,7 @@ exports.handler = async event => {
     const firebaseUid = `aventra-guru-${crypto.createHash('sha256').update(teacherId).digest('hex')}`;
     const expiry = Date.now() + 12 * 60 * 60 * 1000;
     const canManageStudents = account.canManageStudents === true;
-    const firebaseCustomToken = await admin.auth().createCustomToken(firebaseUid, {
+    const firebaseCustomToken = await getAuth().createCustomToken(firebaseUid, {
       role: 'guru', accountId: teacherId, teacherId, teacherType, assignedClasses, canManageStudents
     });
     const payload = { accountId: teacherId, firebaseUid, name: teacher.name, role: 'guru', teacherId, teacherType, classId, assignedClasses, canManageStudents, expiry };
