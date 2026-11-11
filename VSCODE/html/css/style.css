@@ -1514,3 +1514,23 @@ body[data-tema="polos"] .student-import-box input[type="file"]{background:#09152
 body[data-tema="polos"] .student-template-btn{border-color:#8f702b;background:#1a2d57;color:#f7e2a3}
 body[data-tema="polos"] .student-template-btn:hover{background:#f2b705;color:#101a35}
 body[data-tema="polos"] #studentAdminList:not(:empty){border-color:rgba(174,192,232,.18)}
+
+
+/* Keep native choice lists readable in the Polos theme. */
+body[data-tema="polos"] select,
+body[data-tema="polos"] .teacher-account-admin select,
+body[data-tema="polos"] #loginTeacherType,
+body[data-tema="polos"] #loginTeacherId {
+  color: #f2f5ff;
+  color-scheme: dark;
+  background-color: #14264f;
+  border-color: #465d94;
+}
+body[data-tema="polos"] select option {
+  color: #f2f5ff;
+  background-color: #14264f;
+}
+body[data-tema="polos"] select:focus {
+  border-color: #f2b705;
+  outline-color: #f2b705;
+}
