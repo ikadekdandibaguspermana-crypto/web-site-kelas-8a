@@ -4478,6 +4478,20 @@ geoSaveSettingsBtn.addEventListener(
   }
 );
 
+function haversineMeters(lat1, lng1, lat2, lng2) {
+  const values = [lat1, lng1, lat2, lng2].map(Number);
+  if (!values.every(Number.isFinite)) return Infinity;
+
+  const [latitude1, longitude1, latitude2, longitude2] = values;
+  const radians = value => value * Math.PI / 180;
+  const deltaLatitude = radians(latitude2 - latitude1);
+  const deltaLongitude = radians(longitude2 - longitude1);
+  const a = Math.sin(deltaLatitude / 2) ** 2 +
+    Math.cos(radians(latitude1)) * Math.cos(radians(latitude2)) *
+    Math.sin(deltaLongitude / 2) ** 2;
+  const boundedA = Math.min(1, Math.max(0, a));
+  return 6371000 * 2 * Math.atan2(Math.sqrt(boundedA), Math.sqrt(1 - boundedA));
+}
 function setGeoStatus(
   msg,
   type

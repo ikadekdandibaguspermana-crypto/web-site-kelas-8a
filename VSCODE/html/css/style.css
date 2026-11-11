@@ -1499,11 +1499,11 @@ body.main-attendance-only[data-active-section="jadwal"] #jadwal {
 .student-admin-row button{min-height:38px;border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:8px 12px;background:rgba(74,126,239,.92);color:#fff;font:inherit;font-weight:650;cursor:pointer}
 .student-admin-row button:hover{background:#5c8df2}
 .student-admin-row button:disabled{opacity:.6;cursor:wait}
-body[data-tema="polos"] #studentAdminBox{border-color:rgba(34,58,101,.18);background:#fff;box-shadow:0 12px 34px rgba(21,39,72,.1)}
+body[data-tema="polos"] #studentAdminBox{border-color:#cbd5e3;background:#e9eef6;box-shadow:0 12px 34px rgba(21,39,72,.1)}
 body[data-tema="polos"] #studentAdminBox summary,body[data-tema="polos"] #studentCreateForm label{color:#152642}
 body[data-tema="polos"] #studentAdminBox .student-admin-note,body[data-tema="polos"] #studentAdminStatus{color:#53647d}
-body[data-tema="polos"] #studentCreateForm{border-color:#e0e7f1;background:#f6f8fc}
-body[data-tema="polos"] #studentCreateForm input{border-color:#d3dce9;background:#fff;color:#17263d}
+body[data-tema="polos"] #studentCreateForm{border-color:#d2dbe8;background:#e3eaf3}
+body[data-tema="polos"] #studentCreateForm input{border-color:#c4cfde;background:#f0f3f8;color:#17263d}
 body[data-tema="polos"] #studentCreateForm input::placeholder{color:#8592a4}
 @media(max-width:640px){#studentAdminBox{padding:14px}#studentCreateForm{padding:14px}}
 .student-import-box{display:grid;gap:8px;margin-top:12px;padding:14px;border:1px solid rgba(169,190,239,.16);border-radius:12px;background:rgba(255,255,255,.035)}
@@ -1516,7 +1516,7 @@ body[data-tema="polos"] #studentCreateForm input::placeholder{color:#8592a4}
 .student-template-btn:hover{background:rgba(255,255,255,.12)}
 .student-template-btn:disabled,.student-import-box .btn-add:disabled{opacity:.6;cursor:wait}
 #studentImportStatus{min-height:1.4em;white-space:pre-line;overflow-wrap:anywhere}
-body[data-tema="polos"] .student-import-box{border-color:#e0e7f1;background:#f6f8fc}
+body[data-tema="polos"] .student-import-box{border-color:#d2dbe8;background:#e3eaf3}
 body[data-tema="polos"] .student-import-box p{color:#53647d}
-body[data-tema="polos"] .student-import-box input[type="file"]{background:#fff;color:#17263d}
-body[data-tema="polos"] .student-template-btn{border-color:#d3dce9;background:#fff;color:#20334f}
+body[data-tema="polos"] .student-import-box input[type="file"]{background:#f0f3f8;color:#17263d}
+body[data-tema="polos"] .student-template-btn{border-color:#c4cfde;background:#e9eef6;color:#20334f}

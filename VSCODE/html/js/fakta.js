@@ -3,7 +3,13 @@
   var FAKTA = [
     { judul: 'Fakta unik pertama', isi: 'Tulis penjelasan fakta unik sekolah di sini.', img: '' },
     { judul: 'Fakta unik kedua',   isi: 'Tulis penjelasan fakta unik sekolah di sini.', img: '' },
-    { judul: 'Fakta unik ketiga',  isi: 'Tulis penjelasan fakta unik sekolah di sini.', img: '' }
+    { judul: 'Fakta unik ketiga',  isi: 'Tulis penjelasan fakta unik sekolah di sini.', img: '' },
+    { judul: 'Fakta unik pertama', isi: 'Tulis penjelasan fakta unik sekolah di sini.', img: '' },
+    { judul: 'Fakta unik kedua',   isi: 'Tulis penjelasan fakta unik sekolah di sini.', img: '' },
+    { judul: 'Fakta unik pertama', isi: 'Tulis penjelasan fakta unik sekolah di sini.', img: '' },
+    { judul: 'Fakta unik kedua',   isi: 'Tulis penjelasan fakta unik sekolah di sini.', img: '' },
+    { judul: 'Fakta unik pertama', isi: 'Tulis penjelasan fakta unik sekolah di sini.', img: '' },
+    { judul: 'Fakta unik kedua',   isi: 'Tulis penjelasan fakta unik sekolah di sini.', img: '' }
   ];
   var grid = document.getElementById('faktaGrid');
   if (!grid) return;
