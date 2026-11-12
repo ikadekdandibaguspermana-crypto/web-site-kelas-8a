@@ -156,3 +156,15 @@ body[data-tema="polos"] #classSelection .ds-side{ display:none; }
 body.gate-pending .tema-fab{ right:40px; }
 /* sembunyikan avatar dekoratif yang tertimpa tombol palet */
 .ds-avatar{ display:none !important; }
+
+/* Jaga tulisan pilihan pada semua dropdown agar kontras dengan menu native browser. */
+body:not(.light-mode) select{ color-scheme:dark; }
+body:not(.light-mode) select option{
+  color:#f2f5ff !important;
+  background-color:#14264f !important;
+}
+body.light-mode select{ color-scheme:light; }
+body.light-mode select option{
+  color:#1b2940 !important;
+  background-color:#fff !important;
+}

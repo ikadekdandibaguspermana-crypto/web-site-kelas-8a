@@ -450,6 +450,15 @@
     if (adminClassControls) adminClassControls.hidden = true;
     if (teacherAccountAdmin) teacherAccountAdmin.hidden = true;
 
+    [loginName, loginPin, loginAdminPass, loginGuruPass].forEach((input) => {
+      if (input) input.value = '';
+    });
+    loginError.textContent = '';
+    loginSubmit.disabled = false;
+    loginSubmit.textContent = 'Masuk';
+    failCount = 0;
+    lockUntil = 0;
+
     setMode('student');
     showLanding();
   }
@@ -669,7 +678,7 @@
 
       else if (mode === 'guru') {
 
-        const res = await fetch(
+        const res = await fetchWithTimeout(
           `${API_BASE}/.netlify/functions/login-guru`,
           {
             method: 'POST',
@@ -743,7 +752,7 @@
               };
 
 
-        const res = await fetch(
+        const res = await fetchWithTimeout(
           `${API_BASE}/.netlify/functions/login`,
           {
             method: 'POST',
