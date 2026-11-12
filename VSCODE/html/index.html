@@ -552,7 +552,7 @@
   <div class="absen-controls reveal">
     <input type="date" class="absen-date" id="absenDate">
     <button class="absen-reset" id="absenReset">Reset Tanggal Ini</button>
-    <button class="rekap-btn" id="rekapBtn">Rekap Bulanan</button>
+    <button class="rekap-btn" id="rekapBtn">Rekap Absensi</button>
     <div class="absen-summary" id="absenSummary">
       <span class="absen-chip hadir"><span class="dot"></span>Hadir <b id="cntH">0</b></span>
       <span class="absen-chip sakit"><span class="dot"></span>Sakit <b id="cntS">0</b></span>
@@ -836,13 +836,41 @@
         <button class="rekap-download rekap-download-pdf" id="rekapDownloadPdf" disabled>Unduh PDF</button>
       </div>
     </div>
+    <div class="rekap-filters" aria-label="Pilihan rekap absensi">
+      <label>Cakupan
+        <select id="rekapScope">
+          <option value="class">Satu kelas</option>
+          <option value="grade">Satu angkatan</option>
+        </select>
+      </label>
+      <label id="rekapClassField">Kelas
+        <select id="rekapClass"></select>
+      </label>
+      <label id="rekapGradeField" hidden>Angkatan
+        <select id="rekapGrade"><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select>
+      </label>
+      <label>Periode
+        <select id="rekapPeriod">
+          <option value="day">Hari ini</option>
+          <option value="month">Satu bulan</option>
+          <option value="semester">Satu semester</option>
+        </select>
+      </label>
+      <label id="rekapMonthField" hidden>Bulan
+        <input type="month" id="rekapMonth">
+      </label>
+      <label id="rekapSemesterField" hidden>Semester
+        <select id="rekapSemester"></select>
+      </label>
+      <button class="rekap-apply" id="rekapApply" type="button">Tampilkan rekap</button>
+    </div>
     <div id="rekapBody">
       <p class="rekap-loading" id="rekapLoading">Memuat data...</p>
       <div class="rekap-table-wrap" id="rekapTableWrap" style="display:none;">
         <table class="rekap-table">
           <thead>
           <tr>
-            <th>No</th><th>Nama</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Belum Tercatat</th><th>% Hadir</th>
+            <th>No</th><th>Kelas</th><th>Nama</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Belum Tercatat</th><th>% Hadir</th>
           </tr>
           </thead>
           <tbody id="rekapTbody"></tbody>

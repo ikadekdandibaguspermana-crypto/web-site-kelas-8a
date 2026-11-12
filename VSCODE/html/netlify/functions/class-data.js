@@ -1,5 +1,5 @@
 const { initializeApp, getApps, cert } = require('firebase-admin/app');
-const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+const { getFirestore, FieldValue, FieldPath } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
 const { verifySession } = require('./_verify-session');
 const crypto = require('crypto');
@@ -215,6 +215,78 @@ exports.handler = async event => {
       }));
       const days = snapshots.filter(item => item.exists).map(item => ({ id: item.id, data: item.data() }));
       return { statusCode: 200, headers, body: JSON.stringify({ ok: true, days }) };
+    }
+
+    if (action === 'attendance-recap') {
+      if (!['admin', 'guru'].includes(session.role)) {
+        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Rekap hanya dapat dilihat oleh guru dan admin.' }) };
+      }
+      const scope = String(body.scope || 'class');
+      const period = String(body.period || 'day');
+      const selectedClass = String(body.selectedClass || '').trim().toUpperCase();
+      const grade = String(body.grade || '');
+      const classes = scope === 'grade'
+        ? Array.from({ length: 10 }, (_, index) => `${grade}${String.fromCharCode(65 + index)}`)
+        : [selectedClass];
+      if (!['class', 'grade'].includes(scope) || (scope === 'class' && !validClassId(selectedClass)) || (scope === 'grade' && !['7', '8', '9'].includes(grade))) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Pilihan kelas atau angkatan tidak valid.' }) };
+      }
+
+      let fromDate = '';
+      let toDate = '';
+      let periodLabel = '';
+      if (period === 'day') {
+        fromDate = toDate = String(body.date || '');
+        if (!validDate(fromDate)) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Tanggal rekap tidak valid.' }) };
+        periodLabel = fromDate;
+      } else if (period === 'month') {
+        const month = String(body.month || '');
+        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Bulan rekap tidak valid.' }) };
+        fromDate = `${month}-01`;
+        toDate = `${month}-${String(new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate()).padStart(2, '0')}`;
+        periodLabel = month;
+      } else if (period === 'semester') {
+        const semester = String(body.semester || '');
+        const match = semester.match(/^(\d{4})-([12])$/);
+        if (!match) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Semester rekap tidak valid.' }) };
+        const [, year, term] = match;
+        fromDate = term === '1' ? `${year}-01-01` : `${year}-07-01`;
+        toDate = term === '1' ? `${year}-06-30` : `${year}-12-31`;
+        periodLabel = `Semester ${term} ${year}`;
+      } else {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Periode rekap tidak valid.' }) };
+      }
+
+      const [studentSnapshot, attendanceSnapshots] = await Promise.all([
+        db.collection('students').where('classId', 'in', classes).get(),
+        Promise.all(classes.map(classKey => db.collection('absensi')
+          .where(FieldPath.documentId(), '>=', `${classKey}_${fromDate}`)
+          .where(FieldPath.documentId(), '<=', `${classKey}_${toDate}`)
+          .get()))
+      ]);
+      const students = studentSnapshot.docs.map(doc => {
+        const data = doc.data();
+        return { name: typeof data.name === 'string' ? data.name : '', classId: data.classId, role: data.role, status: data.status };
+      }).filter(student => student.name && classes.includes(student.classId) && student.role === 'student' && student.status === 'active')
+        .sort((a, b) => a.classId.localeCompare(b.classId) || a.name.localeCompare(b.name, 'id'));
+
+      const counts = new Map(students.map(student => [`${student.classId}|${student.name}`, { H: 0, S: 0, I: 0, A: 0 }]));
+      let recordedDays = 0;
+      const recordedDaysByClass = Object.fromEntries(classes.map(classKey => [classKey, 0]));
+      attendanceSnapshots.flatMap(snapshot => snapshot.docs).forEach(doc => {
+        recordedDays++;
+        const classKey = doc.id.slice(0, doc.id.indexOf('_'));
+        recordedDaysByClass[classKey] = (recordedDaysByClass[classKey] || 0) + 1;
+        const attendance = doc.data();
+        for (const [name, status] of Object.entries(attendance)) {
+          const count = counts.get(`${classKey}|${name}`);
+          if (count && Object.hasOwn(count, status)) count[status]++;
+        }
+      });
+      return { statusCode: 200, headers, body: JSON.stringify({
+        ok: true, scope, classes, fromDate, toDate, periodLabel, recordedDays, recordedDaysByClass,
+        students: students.map(({ role, status, ...student }) => ({ ...student, ...counts.get(`${student.classId}|${student.name}`) }))
+      }) };
     }
 
     if (action === 'reset-attendance') {

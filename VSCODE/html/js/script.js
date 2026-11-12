@@ -1635,7 +1635,7 @@ function paintAbsensi(date, session) {
           : `Kamu masuk sebagai ${session.name}. Kamu hanya bisa menandai kehadiranmu sendiri — status tersimpan otomatis ke server.`;
 
   rekapBtn.style.display =
-    isAdmin
+    ['admin', 'guru'].includes(session.role)
       ? 'inline-flex'
       : 'none';
 
@@ -3315,7 +3315,7 @@ function daysInMonth(y, m) {
   ).getDate();
 }
 
-async function openRekap() {
+async function openRekapLegacy() {
   const session =
     currentSessionInfo();
 
@@ -3588,6 +3588,128 @@ async function openRekap() {
   }
 }
 
+const rekapScope = document.getElementById('rekapScope');
+const rekapClass = document.getElementById('rekapClass');
+const rekapGrade = document.getElementById('rekapGrade');
+const rekapPeriod = document.getElementById('rekapPeriod');
+const rekapMonth = document.getElementById('rekapMonth');
+const rekapSemester = document.getElementById('rekapSemester');
+const rekapClassField = document.getElementById('rekapClassField');
+const rekapGradeField = document.getElementById('rekapGradeField');
+const rekapMonthField = document.getElementById('rekapMonthField');
+const rekapSemesterField = document.getElementById('rekapSemesterField');
+const rekapApply = document.getElementById('rekapApply');
+
+function updateRekapFilters() {
+  const gradeScope = rekapScope.value === 'grade';
+  rekapClassField.hidden = gradeScope;
+  rekapGradeField.hidden = !gradeScope;
+  rekapMonthField.hidden = rekapPeriod.value !== 'month';
+  rekapSemesterField.hidden = rekapPeriod.value !== 'semester';
+}
+
+function initializeRekapFilters() {
+  const classes = [];
+  for (let grade = 7; grade <= 9; grade++) {
+    for (let letter = 0; letter < 10; letter++) classes.push(`${grade}${String.fromCharCode(65 + letter)}`);
+  }
+  rekapClass.innerHTML = classes.map(classId => `<option value="${classId}">Kelas ${classId}</option>`).join('');
+  const activeClass = getActiveClassId(currentSessionInfo());
+  if (classes.includes(activeClass)) rekapClass.value = activeClass;
+  const now = new Date();
+  rekapMonth.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  rekapSemester.innerHTML = [now.getFullYear(), now.getFullYear() - 1]
+    .flatMap(year => [1, 2].map(term => `<option value="${year}-${term}">Semester ${term} · ${year}</option>`)).join('');
+  rekapSemester.value = `${now.getFullYear()}-${now.getMonth() < 6 ? 1 : 2}`;
+  updateRekapFilters();
+}
+
+async function loadRekap() {
+  if (!['admin', 'guru'].includes(currentSessionInfo().role)) return;
+  const scope = rekapScope.value;
+  const period = rekapPeriod.value;
+  const selectedClass = rekapClass.value;
+  const grade = rekapGrade.value;
+  const date = absenDateInput.value || todayStr();
+  const month = rekapMonth.value;
+  const semester = rekapSemester.value;
+  rekapCurrentData = null;
+  rekapModal.classList.add('open');
+  rekapLoading.style.display = 'block';
+  rekapLoading.textContent = 'Memuat data rekap…';
+  rekapTableWrap.style.display = 'none';
+  rekapEmpty.style.display = 'none';
+  rekapDownload.disabled = true;
+  rekapDownloadPdfBtn.disabled = true;
+  try {
+    const token = window.AventraAuth?.getToken?.();
+    if (!token) throw new Error('Sesi login tidak ditemukan. Masuk kembali.');
+    const response = await fetch(`${window.AventraAuth.getApiBase()}/.netlify/functions/class-data`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: 'attendance-recap', scope, period, selectedClass, grade, date, month, semester })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Rekap gagal dimuat.');
+    const students = Array.isArray(result.students) ? result.students : [];
+    const dayCounts = result.recordedDaysByClass || {};
+    const scopeName = scope === 'grade' ? `Angkatan kelas ${grade}` : `Kelas ${selectedClass}`;
+    const periodName = period === 'day' ? `Tanggal ${date}` : period === 'month'
+      ? new Date(`${month}-01T00:00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+      : `Semester ${semester.endsWith('-1') ? '1' : '2'} · ${semester.slice(0, 4)}`;
+    rekapTitle.textContent = `Rekap ${scopeName} · ${periodName}`;
+    rekapLoading.style.display = 'none';
+    if (!students.length) {
+      rekapEmpty.textContent = 'Belum ada data murid aktif pada pilihan ini.';
+      rekapEmpty.style.display = 'block';
+      return;
+    }
+    rekapTbody.innerHTML = '';
+    const rows = [];
+    students.forEach((student, index) => {
+      const counts = { H: Number(student.H) || 0, S: Number(student.S) || 0, I: Number(student.I) || 0, A: Number(student.A) || 0 };
+      const days = Number(dayCounts[student.classId]) || 0;
+      const recorded = counts.H + counts.S + counts.I + counts.A;
+      const belum = Math.max(days - recorded, 0);
+      const pct = days ? Math.round(counts.H / days * 100) : 0;
+      const tr = document.createElement('tr');
+      const cells = [String(index + 1).padStart(2, '0'), student.classId, student.name, counts.H, counts.S, counts.I, counts.A, belum, `${pct}%`];
+      cells.forEach((value, cellIndex) => {
+        const td = document.createElement('td');
+        td.textContent = String(value);
+        if (cellIndex >= 3 && cellIndex <= 6) td.className = ['c-h', 'c-s', 'c-i', 'c-a'][cellIndex - 3];
+        tr.appendChild(td);
+      });
+      rekapTbody.appendChild(tr);
+      rows.push({ no: index + 1, kelas: student.classId, nama: student.name, ...counts, belum, pct });
+    });
+    rekapTableWrap.style.display = 'block';
+    rekapDaysNote.textContent = scope === 'grade'
+      ? `${result.recordedDays || 0} catatan kelas-hari; jumlah hari dihitung per kelas.`
+      : `${result.recordedDays || 0} hari absensi tercatat.`;
+    rekapDownload.disabled = false;
+    rekapDownloadPdfBtn.disabled = false;
+    rekapCurrentData = {
+      monthLabel: `${scope === 'grade' ? `angkatan-${grade}` : `kelas-${selectedClass}`}-${period}-${period === 'day' ? date : period === 'month' ? month : semester}`,
+      rows
+    };
+  } catch (error) {
+    console.error(error);
+    rekapLoading.style.display = 'none';
+    rekapEmpty.textContent = error.message || 'Gagal memuat rekap. Cek koneksi lalu coba lagi.';
+    rekapEmpty.style.display = 'block';
+  }
+}
+
+function openRekap() {
+  initializeRekapFilters();
+  loadRekap();
+}
+
+rekapScope.addEventListener('change', updateRekapFilters);
+rekapPeriod.addEventListener('change', updateRekapFilters);
+rekapApply.addEventListener('click', loadRekap);
+
 rekapBtn.addEventListener(
   'click',
   openRekap
@@ -3636,6 +3758,7 @@ rekapDownload.addEventListener(
 
     const header = [
       'No',
+      'Kelas',
       'Nama',
       'Hadir',
       'Sakit',
@@ -3654,7 +3777,8 @@ rekapDownload.addEventListener(
         lines.push(
           [
             row.no,
-            `"${row.nama}"`,
+            row.kelas,
+            `"${String(row.nama).replace(/"/g, '""')}"`,
             row.H,
             row.S,
             row.I,
@@ -3754,6 +3878,7 @@ rekapDownloadPdfBtn.addEventListener(
 
       head: [[
         'No',
+        'Kelas',
         'Nama',
         'Hadir',
         'Sakit',
@@ -3767,6 +3892,7 @@ rekapDownloadPdfBtn.addEventListener(
         rekapCurrentData.rows.map(
           row => [
             row.no,
+            row.kelas,
             row.nama,
             row.H,
             row.S,
