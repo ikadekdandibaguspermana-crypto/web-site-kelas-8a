@@ -1084,17 +1084,17 @@ function loadStudentSpreadsheetLibrary() {
 function downloadStudentImportTemplate() {
   const XLSX = window.XLSX;
   const workbook = XLSX.utils.book_new();
-  const dataSheet = XLSX.utils.aoa_to_sheet([['nama', 'pin', 'kelas']]);
-  dataSheet['!cols'] = [{ wch: 32 }, { wch: 16 }, { wch: 12 }];
+  const dataSheet = XLSX.utils.aoa_to_sheet([['nama', 'nis', 'kelas']]);
+  dataSheet['!cols'] = [{ wch: 32 }, { wch: 20 }, { wch: 12 }];
   XLSX.utils.book_append_sheet(workbook, dataSheet, 'Daftar Murid');
   const guideSheet = XLSX.utils.aoa_to_sheet([
-    ['Petunjuk impor data murid'],
+    ['Petunjuk pembaruan sandi murid'],
     ['Isi satu murid per baris pada sheet Daftar Murid.'],
-    ['Kolom wajib: nama, pin, kelas. Contoh kelas: 7A, 8B, 9J.'],
-    ['Kelas menentukan rombel dan tingkat murid.'],
-    ['PIN 6–12 angka. Atur kolom PIN sebagai Teks sebelum mengisi agar angka 0 di depan tidak hilang.'],
-    ['Maksimal 300 murid per file. Akun akan berstatus menunggu persetujuan Kepala Sekolah.'],
-    ['File dibaca di browser. Isi file tidak dikirim ke layanan pembaca Excel.']
+    ['Kolom wajib: nama, nis, kelas. Contoh kelas: 7A, 8B, 9J.'],
+    ['NIS menjadi sandi murid dan harus disimpan sebagai teks agar angka nol di depan tidak hilang.'],
+    ['Pembaruan hanya mengubah akun yang cocok berdasarkan nama dan kelas. Akun yang tidak cocok tetap tidak berubah.'],
+    ['Hanya Kepala Sekolah yang dapat menjalankan pembaruan ini.'],
+    ['File dibaca di browser. Server menerima data tiap murid lewat HTTPS untuk membuat hash NIS, bukan file Excel mentah.']
   ]);
   guideSheet['!cols'] = [{ wch: 105 }];
   XLSX.utils.book_append_sheet(workbook, guideSheet, 'Petunjuk');
@@ -1116,6 +1116,11 @@ studentTemplateButton?.addEventListener('click', async () => {
 });
 
 studentImportButton?.addEventListener('click', async () => {
+  const session = window.AventraAuth?.getSession?.() || {};
+  if (session.isPrincipal !== true) {
+    if (studentImportStatus) studentImportStatus.textContent = 'Pembaruan sandi NIS hanya dapat dijalankan oleh Kepala Sekolah.';
+    return;
+  }
   const file = studentImportFile?.files?.[0];
   if (!file) {
     if (studentImportStatus) studentImportStatus.textContent = 'Pilih file Excel terlebih dahulu.';
@@ -1132,6 +1137,11 @@ studentImportButton?.addEventListener('click', async () => {
 
   studentImportButton.disabled = true;
   if (studentImportStatus) studentImportStatus.textContent = 'Membaca dan memeriksa file…';
+  let rows = [];
+  let updated = 0;
+  let notFound = 0;
+  let ambiguous = 0;
+  let importFinished = false;
   try {
     const XLSX = await loadStudentSpreadsheetLibrary();
     const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: false });
@@ -1143,54 +1153,70 @@ studentImportButton?.addEventListener('click', async () => {
     const headers = table[0].map(normalizeHeader);
     const findColumn = aliases => headers.findIndex(value => aliases.includes(value));
     const nameColumn = findColumn(['nama', 'namamurid', 'namasiswa', 'namalengkap']);
-    const pinColumn = findColumn(['pin', 'pinawal']);
+    const nisColumn = findColumn(['nis', 'nomorinduksiswa', 'nomorindukmurid', 'nomorinduk']);
     const classColumn = findColumn(['kelas', 'rombel', 'class', 'classid']);
-    if ([nameColumn, pinColumn, classColumn].some(index => index < 0)) {
-      throw new Error('Kolom wajib tidak lengkap. Gunakan judul kolom: nama, pin, kelas.');
+    if ([nameColumn, nisColumn, classColumn].some(index => index < 0)) {
+      throw new Error('Kolom wajib tidak lengkap. Gunakan judul kolom: nama, NIS, kelas.');
     }
 
-    const rows = [];
     const errors = [];
     const seen = new Set();
+    const seenNis = new Set();
+    let numericNisCells = 0;
     table.slice(1).forEach((row, index) => {
       const name = String(row[nameColumn] || '').trim().replace(/\s+/g, ' ');
-      const pin = String(row[pinColumn] ?? '').trim();
+      const nis = String(row[nisColumn] ?? '').trim().replace(/\s+/g, '');
       const classId = String(row[classColumn] || '').trim().toUpperCase().replace(/\s+/g, '');
-      if (!name && !pin && !classId) return;
+      if (!name && !nis && !classId) return;
       const excelRow = index + 2;
       if (name.length < 2 || name.length > 120) errors.push(`Baris ${excelRow}: nama harus 2–120 karakter.`);
-      if (!/^\d{6,12}$/.test(pin)) errors.push(`Baris ${excelRow}: PIN harus 6–12 angka; jadikan kolom PIN sebagai Teks.`);
+      if (!/^\d{4,24}$/.test(nis)) errors.push(`Baris ${excelRow}: NIS harus berupa 4–24 angka.`);
       if (!/^[7-9][A-J]$/.test(classId)) errors.push(`Baris ${excelRow}: kelas harus seperti 7A, 8B, atau 9J.`);
       const key = `${classId}|${name.normalize('NFKC').toLocaleLowerCase('id-ID')}`;
       if (seen.has(key)) errors.push(`Baris ${excelRow}: nama yang sama muncul dua kali di kelas ${classId}.`);
+      if (seenNis.has(nis)) errors.push(`Baris ${excelRow}: NIS yang sama muncul lebih dari sekali.`);
       seen.add(key);
-      rows.push({ name, pin, classId, excelRow });
+      seenNis.add(nis);
+      const cellAddress = XLSX.utils.encode_cell({ r: index + 1, c: nisColumn });
+      if (firstSheet[cellAddress]?.t === 'n') numericNisCells++;
+      rows.push({ name, nis, classId, excelRow });
     });
-    if (!rows.length) throw new Error('Tidak ada baris murid untuk diajukan.');
-    if (rows.length > 300) throw new Error(`File berisi ${rows.length} baris. Batas impor adalah 300 murid per file.`);
+    if (!rows.length) throw new Error('Tidak ada baris murid untuk diperbarui.');
+    if (rows.length > 2000) throw new Error('File melebihi batas 2.000 murid. Pisahkan file terlebih dahulu.');
     if (errors.length) throw new Error(`Periksa isi Excel:\n${errors.slice(0, 12).join('\n')}${errors.length > 12 ? `\nDan ${errors.length - 12} kesalahan lainnya.` : ''}`);
 
-    const session = window.AventraAuth?.getSession?.() || {};
-    if (session.role === 'guru') {
-      const allowed = new Set(Array.isArray(session.assignedClasses) ? session.assignedClasses : []);
-      const denied = [...new Set(rows.map(row => row.classId).filter(classId => !allowed.has(classId)))];
-      if (denied.length) throw new Error(`Akun guru tidak ditugaskan ke kelas: ${denied.join(', ')}.`);
-    }
     const classCounts = rows.reduce((counts, row) => {
       counts[row.classId] = (counts[row.classId] || 0) + 1;
       return counts;
     }, {});
     const summary = Object.entries(classCounts).sort(([a], [b]) => a.localeCompare(b)).map(([classId, count]) => `${classId}: ${count}`).join(', ');
-    if (!window.confirm(`Ajukan ${rows.length} murid dari file ini?\nKelas: ${summary}\nAkun baru akan menunggu persetujuan Kepala Sekolah.`)) return;
+    const numericWarning = numericNisCells
+      ? `\nPERHATIAN: ${numericNisCells} NIS tersimpan sebagai angka. Jika ada NIS yang diawali 0, Excel mungkin sudah menghilangkan angka tersebut. Pastikan datanya benar sebelum lanjut.`
+      : '';
+    if (!window.confirm(`Perbarui sandi NIS untuk akun yang cocok dari ${rows.length} baris?\nKelas: ${summary}\nNIS tiap murid akan dikirim melalui HTTPS ke server untuk di-hash. File Excel mentah tidak dikirim.${numericWarning}`)) return;
 
-    if (studentImportStatus) studentImportStatus.textContent = `Mengirim pengajuan ${rows.length} murid…`;
-    const result = await sendClassInfoAction('bulk-create-students', { rows: rows.map(({ name, pin, classId }) => ({ name, pin, classId })) });
     if (studentImportFile) studentImportFile.value = '';
-    if (studentImportStatus) studentImportStatus.textContent = `${result.created} murid berhasil diajukan (${Object.entries(result.classCounts || {}).map(([classId, count]) => `${classId}: ${count}`).join(', ')}). Semua menunggu persetujuan Kepala Sekolah.`;
-    await refreshStudentManagement();
+    if (studentImportStatus) studentImportStatus.textContent = `Memperbarui sandi 0 dari ${rows.length} akun…`;
+    for (let offset = 0; offset < rows.length; offset += 75) {
+      const result = await sendClassInfoAction('bulk-update-student-nis', {
+        rows: rows.slice(offset, offset + 75).map(({ name, nis, classId }) => ({ name, nis, classId }))
+      });
+      updated += Number(result.updated) || 0;
+      notFound += Number(result.notFound) || 0;
+      ambiguous += Number(result.ambiguous) || 0;
+      if (studentImportStatus) studentImportStatus.textContent = `Memperbarui bagian ${Math.min(offset + 75, rows.length)} dari ${rows.length}…`;
+    }
+    importFinished = true;
+    if (studentImportFile) studentImportFile.value = '';
+    if (studentImportStatus) studentImportStatus.textContent = `Selesai. Sandi diperbarui untuk ${updated} akun. Tidak cocok: ${notFound}. Nama-kelas ganda: ${ambiguous}. Akun yang tidak cocok tidak berubah.`;
   } catch (error) {
-    if (studentImportStatus) studentImportStatus.textContent = error.message || 'Impor gagal diproses.';
+    if (studentImportStatus) studentImportStatus.textContent = importFinished
+      ? 'Pembaruan selesai.'
+      : updated
+        ? `Pembaruan terhenti setelah ${updated} akun. Jalankan ulang file untuk melanjutkan; pembaruan ini aman diulang. (${error.message || 'Kesalahan server.'})`
+        : error.message || 'Impor gagal diproses.';
   } finally {
+    rows.length = 0;
     studentImportButton.disabled = false;
   }
 });
@@ -1382,19 +1408,19 @@ async function refreshStudentManagement() {
 const studentCreateButton = document.getElementById('studentCreateButton');
 studentCreateButton?.addEventListener('click', async () => {
   const nameInput = document.getElementById('studentNewName');
-  const pinInput = document.getElementById('studentNewPin');
+  const nisInput = document.getElementById('studentNewPin');
   const status = document.getElementById('studentAdminStatus');
   const name = nameInput?.value.trim() || '';
-  const pin = pinInput?.value || '';
-  if (name.length < 2 || !/^\d{6,12}$/.test(pin)) {
-    if (status) status.textContent = 'Isi nama murid dan PIN awal 6–12 angka.';
+  const nis = nisInput?.value.trim() || '';
+  if (name.length < 2 || !/^\d{4,24}$/.test(nis)) {
+    if (status) status.textContent = 'Isi nama murid dan NIS 4–24 angka.';
     return;
   }
   studentCreateButton.disabled = true;
   try {
-    await sendClassInfoAction('create-student', { name, pin });
+    await sendClassInfoAction('create-student', { name, nis });
     if (nameInput) nameInput.value = '';
-    if (pinInput) pinInput.value = '';
+    if (nisInput) nisInput.value = '';
     if (status) status.textContent = 'Data diajukan. Akun baru bisa login setelah disetujui Kepala Sekolah.';
     await refreshStudentManagement();
   } catch (error) {

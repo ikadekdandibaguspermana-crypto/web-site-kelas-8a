@@ -528,7 +528,7 @@
         'Masuk ke Aventra Class';
 
       loginSub.textContent =
-        'Masukkan nama dan PIN kamu persis seperti pada daftar absensi.';
+        'Masukkan nama dan NIS. Akun lama tetap memakai PIN sampai datanya diperbarui.';
     }
   }
 
@@ -644,7 +644,7 @@
           ) {
 
             loginError.textContent =
-              '[Mode lokal] Isi nama & PIN apa saja untuk masuk.';
+              '[Mode lokal] Isi nama dan NIS untuk masuk.';
 
             return;
           }
@@ -744,7 +744,7 @@
                 name:
                   loginName.value,
 
-                pin:
+            nis:
                   loginPin.value,
 
                 classId:

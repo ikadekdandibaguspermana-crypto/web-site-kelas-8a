@@ -334,7 +334,7 @@
     <button type="button" class="gate-back-btn" id="gateBackBtn">← Kembali ke Menu</button>
     <div class="login-class-chip" id="loginClassChip" hidden></div>
     <h2 id="loginTitle">Masuk ke MySpensab</h2>
-    <p class="sub" id="loginSub">Masukkan nama dan PIN kamu persis seperti pada daftar absensi.</p>
+    <p class="sub" id="loginSub">Masukkan nama dan NIS. Akun lama tetap memakai PIN sampai datanya diperbarui.</p>
 
     <div class="login-tabs">
       <button type="button" class="login-tab active" data-mode="student">Murid</button>
@@ -353,8 +353,8 @@
         <input type="text" id="loginName" autocomplete="off" placeholder="Contoh: David">
       </div>
       <div class="login-field">
-        <label for="loginPin">PIN Kamu</label>
-        <input type="password" id="loginPin" autocomplete="off" inputmode="numeric" minlength="6" maxlength="12" pattern="[0-9]{6,12}" placeholder="6 sampai 12 angka">
+        <label for="loginPin">NIS sebagai sandi</label>
+        <input type="password" id="loginPin" autocomplete="off" inputmode="numeric" minlength="4" maxlength="24" pattern="[0-9]{4,24}" placeholder="Masukkan NIS kamu">
       </div>
     </div>
 
@@ -621,17 +621,17 @@
     <div id="studentCreateForm" hidden>
       <label for="studentNewName">Nama murid</label>
       <input id="studentNewName" type="text" maxlength="120" autocomplete="off" placeholder="Nama lengkap murid">
-      <label for="studentNewPin">PIN awal (6–12 angka)</label>
-      <input id="studentNewPin" type="password" inputmode="numeric" minlength="6" maxlength="12" autocomplete="new-password" placeholder="PIN awal murid">
+      <label for="studentNewPin">NIS sebagai sandi murid</label>
+      <input id="studentNewPin" type="password" inputmode="numeric" minlength="4" maxlength="24" pattern="[0-9]{4,24}" autocomplete="new-password" placeholder="NIS murid">
       <button class="btn-add" type="button" id="studentCreateButton">Ajukan data murid</button>
     </div>
           <div class="student-import-box">
-        <h4>Ajukan banyak murid dari Excel</h4>
-        <p>Pilih file .xlsx, .xls, atau .csv. Kolom wajib: <b>nama</b>, <b>pin</b>, <b>kelas</b> (contoh 7A atau 8B). Kelas menentukan rombel dan tingkat. PIN dengan angka nol di depan harus disimpan sebagai teks di Excel. File dibaca di browser; server hanya menerima data tiap murid untuk membuat hash PIN, bukan file Excel mentah.</p>
+        <h4>Perbarui sandi murid dari Excel</h4>
+        <p>Impor ini mencocokkan akun yang sudah ada berdasarkan nama dan kelas, lalu mengganti sandi akun yang cocok dengan hash NIS. Kolom wajib: <b>nama</b>, <b>NIS</b>, <b>kelas</b>. Simpan kolom NIS sebagai teks agar angka nol di depan tidak hilang. File dibaca di browser; server menerima NIS per murid lewat koneksi aman untuk membuat hash, bukan file Excel mentah. Hanya Kepala Sekolah yang dapat menjalankan pembaruan ini.</p>
         <button class="student-template-btn" type="button" id="studentTemplateButton">Unduh template Excel</button>
         <label for="studentImportFile">File daftar murid</label>
         <input id="studentImportFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
-        <button class="btn-add" type="button" id="studentImportButton">Periksa dan ajukan file</button>
+        <button class="btn-add" type="button" id="studentImportButton">Periksa dan perbarui sandi</button>
         <p id="studentImportStatus" aria-live="polite"></p>
       </div>
     <p id="studentAdminStatus" aria-live="polite"></p>

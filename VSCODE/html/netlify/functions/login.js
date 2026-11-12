@@ -168,7 +168,7 @@ exports.handler = async (event) => {
 
     const type = String(payload.type || '').trim();
     const name = String(payload.name || '').trim();
-    const pin = String(payload.pin || '');
+    const nis = String(payload.nis || '').trim();
     const password = String(payload.password || '');
     const requestedClassId =
       String(payload.classId || '').trim();
@@ -259,15 +259,22 @@ exports.handler = async (event) => {
       if (
         !name ||
         !requestedClassId ||
-        !pin
+        !nis
       ) {
         return {
           statusCode: 400,
           headers: corsHeaders,
           body: JSON.stringify({
             ok: false,
-            error: 'Nama, PIN, dan kelas wajib diisi.'
+            error: 'Nama, NIS, dan kelas wajib diisi.'
           })
+        };
+      }
+      if (!/^\d{4,24}$/.test(nis)) {
+        return {
+          statusCode: 400,
+          headers: corsHeaders,
+          body: JSON.stringify({ ok: false, error: 'NIS harus berupa 4–24 angka.' })
         };
       }
       const studentKey = keyFor('student', requestedClassId, name.toLowerCase());
@@ -295,7 +302,7 @@ exports.handler = async (event) => {
             headers: corsHeaders,
             body: JSON.stringify({
               ok: false,
-              error: 'Nama, kelas, atau PIN salah.'
+              error: 'Nama, kelas, atau sandi salah.'
           })
         };
       }
@@ -303,14 +310,17 @@ exports.handler = async (event) => {
       const studentDoc = snap.docs[0];
       const studentData = studentDoc.data();
 
-      if (!await verifyStudentPin(pin, studentData.pinHash)) {
+      const credentialHash = typeof studentData.nisHash === 'string'
+        ? studentData.nisHash
+        : studentData.pinHash;
+      if (!await verifyStudentPin(nis, credentialHash)) {
         await recordFail(studentKey);
         return {
           statusCode: 401,
           headers: corsHeaders,
           body: JSON.stringify({
             ok: false,
-            error: 'Nama, kelas, atau PIN salah.'
+            error: 'Nama, kelas, atau sandi salah.'
           })
         };
       }

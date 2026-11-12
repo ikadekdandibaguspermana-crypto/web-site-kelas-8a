@@ -29,6 +29,18 @@ async function hashStudentPin(pin) {
   return `scrypt$${STUDENT_PIN_SCRYPT.N}$${STUDENT_PIN_SCRYPT.r}$${STUDENT_PIN_SCRYPT.p}$${salt.toString('base64url')}$${hash.toString('base64url')}`;
 }
 
+async function mapWithConcurrency(items, limit, mapper) {
+  const results = new Array(items.length);
+  let nextIndex = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (nextIndex < items.length) {
+      const index = nextIndex++;
+      results[index] = await mapper(items[index], index);
+    }
+  }));
+  return results;
+}
+
 function pushTokenId(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
@@ -231,16 +243,87 @@ exports.handler = async event => {
     if (action === 'create-student') {
       if (!await canManageStudents(db, session)) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Izin tambah murid belum diberikan oleh Admin.' }) };
       const name = typeof body.name === 'string' ? body.name.trim().replace(/\s+/g, ' ') : '';
-      const pin = typeof body.pin === 'string' ? body.pin : '';
-      if (name.length < 2 || name.length > 120 || !/^\d{6,12}$/.test(pin)) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Nama wajib diisi dan PIN harus berisi 6–12 angka.' }) };
+      const nis = typeof body.nis === 'string' ? body.nis.trim() : '';
+      if (name.length < 2 || name.length > 120 || !/^\d{4,24}$/.test(nis)) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Nama wajib diisi dan NIS harus berisi 4–24 angka.' }) };
       const existing = await db.collection('students').where('classId', '==', classId).where('name', '==', name).limit(1).get();
       if (!existing.empty) return { statusCode: 409, headers, body: JSON.stringify({ ok: false, error: 'Nama murid sudah tercatat di kelas ini.' }) };
       const studentRef = db.collection('students').doc();
       await studentRef.set({
-        name, classId, role: 'student', status: 'pending_approval', pinHash: await hashStudentPin(pin),
+        name, classId, role: 'student', status: 'pending_approval', nisHash: await hashStudentPin(nis),
         createdAt: FieldValue.serverTimestamp(), createdBy: session.accountId
       });
       return { statusCode: 201, headers, body: JSON.stringify({ ok: true, studentId: studentRef.id, status: 'pending_approval' }) };
+    }
+
+    if (action === 'bulk-update-student-nis') {
+      if (!session.isPrincipal) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Pembaruan sandi NIS hanya dapat dijalankan oleh Kepala Sekolah.' }) };
+      if (!Array.isArray(body.rows) || body.rows.length < 1 || body.rows.length > 75) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Kirim 1–75 data murid per bagian.' }) };
+      }
+
+      const rows = [];
+      const errors = [];
+      const seenNames = new Set();
+      const seenNis = new Set();
+      body.rows.forEach((item, index) => {
+        const name = typeof item?.name === 'string' ? item.name.trim().replace(/\s+/g, ' ') : '';
+        const nis = typeof item?.nis === 'string' ? item.nis.trim() : '';
+        const studentClass = typeof item?.classId === 'string' ? item.classId.trim().toUpperCase() : '';
+        const normalizedName = name.normalize('NFKC').toLocaleLowerCase('id-ID');
+        const key = `${studentClass}|${normalizedName}`;
+        if (name.length < 2 || name.length > 120) errors.push(`Baris ${index + 1}: nama tidak valid.`);
+        if (!/^\d{4,24}$/.test(nis)) errors.push(`Baris ${index + 1}: NIS harus berupa 4–24 angka dan tersimpan sebagai teks.`);
+        if (!validClassId(studentClass)) errors.push(`Baris ${index + 1}: kelas tidak valid.`);
+        if (seenNames.has(key)) errors.push(`Baris ${index + 1}: nama dan kelas yang sama muncul lebih dari sekali.`);
+        if (seenNis.has(nis)) errors.push(`Baris ${index + 1}: NIS yang sama muncul lebih dari sekali.`);
+        seenNames.add(key);
+        seenNis.add(nis);
+        rows.push({ name, nis, classId: studentClass, key });
+      });
+      if (errors.length) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: errors.slice(0, 12).join(' '), errorCount: errors.length }) };
+
+      const classes = [...new Set(rows.map(row => row.classId))];
+      const snapshots = await Promise.all(classes.map(studentClass =>
+        db.collection('students').where('classId', '==', studentClass).get()
+      ));
+      const studentsByKey = new Map();
+      snapshots.forEach(snapshot => snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (data.role !== 'student' || typeof data.name !== 'string') return;
+        const key = `${data.classId}|${data.name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id-ID')}`;
+        const matches = studentsByKey.get(key) || [];
+        matches.push(doc);
+        studentsByKey.set(key, matches);
+      }));
+
+      const matched = [];
+      let notFound = 0;
+      let ambiguous = 0;
+      rows.forEach(row => {
+        const matches = studentsByKey.get(row.key) || [];
+        if (matches.length === 1) matched.push({ ...row, ref: matches[0].ref });
+        else if (matches.length === 0) notFound++;
+        else ambiguous++;
+      });
+
+      const prepared = await mapWithConcurrency(matched, 4, async row => ({
+        ref: row.ref,
+        nisHash: await hashStudentPin(row.nis)
+      }));
+      for (let start = 0; start < prepared.length; start += 400) {
+        const batch = db.batch();
+        prepared.slice(start, start + 400).forEach(row => {
+          batch.update(row.ref, {
+            nisHash: row.nisHash,
+            pinHash: FieldValue.delete(),
+            passwordUpdatedAt: FieldValue.serverTimestamp(),
+            passwordUpdatedBy: session.accountId
+          });
+        });
+        await batch.commit();
+      }
+
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, updated: prepared.length, notFound, ambiguous }) };
     }
 
     if (action === 'bulk-create-students') {
