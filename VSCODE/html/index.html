@@ -334,7 +334,7 @@
     <button type="button" class="gate-back-btn" id="gateBackBtn">← Kembali ke Menu</button>
     <div class="login-class-chip" id="loginClassChip" hidden></div>
     <h2 id="loginTitle">Masuk ke MySpensab</h2>
-    <p class="sub" id="loginSub">Masukkan nama dan NIS. Akun lama tetap memakai PIN sampai datanya diperbarui.</p>
+    <p class="sub" id="loginSub">Masukkan nama, NIS, dan kelas yang terdaftar.</p>
 
     <div class="login-tabs">
       <button type="button" class="login-tab active" data-mode="student">Murid</button>
@@ -353,8 +353,8 @@
         <input type="text" id="loginName" autocomplete="off" placeholder="Contoh: David">
       </div>
       <div class="login-field">
-        <label for="loginPin">NIS sebagai sandi</label>
-        <input type="password" id="loginPin" autocomplete="off" inputmode="numeric" minlength="4" maxlength="24" pattern="[0-9]{4,24}" placeholder="Masukkan NIS kamu">
+        <label for="loginNis">NIS (digunakan sebagai sandi)</label>
+        <input type="password" id="loginNis" autocomplete="off" inputmode="numeric" minlength="4" maxlength="24" pattern="[0-9]{4,24}" placeholder="Masukkan NIS kamu">
       </div>
     </div>
 
@@ -621,8 +621,8 @@
     <div id="studentCreateForm" hidden>
       <label for="studentNewName">Nama murid</label>
       <input id="studentNewName" type="text" maxlength="120" autocomplete="off" placeholder="Nama lengkap murid">
-      <label for="studentNewPin">NIS sebagai sandi murid</label>
-      <input id="studentNewPin" type="password" inputmode="numeric" minlength="4" maxlength="24" pattern="[0-9]{4,24}" autocomplete="new-password" placeholder="NIS murid">
+      <label for="studentNewNis">NIS murid (digunakan sebagai sandi)</label>
+      <input id="studentNewNis" type="password" inputmode="numeric" minlength="4" maxlength="24" pattern="[0-9]{4,24}" autocomplete="new-password" placeholder="NIS murid">
       <button class="btn-add" type="button" id="studentCreateButton">Ajukan data murid</button>
     </div>
           <div class="student-import-box">

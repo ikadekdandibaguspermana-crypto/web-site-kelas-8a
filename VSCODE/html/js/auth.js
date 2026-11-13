@@ -31,7 +31,7 @@
   const loginStaffChoices = document.getElementById('loginStaffChoices');
 
   const loginName = document.getElementById('loginName');
-  const loginPin = document.getElementById('loginPin');
+  const loginNis = document.getElementById('loginNis');
   const loginAdminAccount = document.getElementById('loginAdminAccount');
   const loginAdminPass = document.getElementById('loginAdminPass');
   const loginGuruPass = document.getElementById('loginGuruPass');
@@ -383,14 +383,6 @@
     sessionStorage.removeItem(SESSION_KEY);
   }
 
-  function expectedFirebaseUid(session) {
-    if (!session || !session.role || !session.accountId) {
-      return null;
-    }
-
-    return session.firebaseUid || null;
-  }
-
   function showApp(session) {
     document.body.classList.remove('gate-pending');
     document.body.classList.add('main-attendance-only');
@@ -450,7 +442,7 @@
     if (adminClassControls) adminClassControls.hidden = true;
     if (teacherAccountAdmin) teacherAccountAdmin.hidden = true;
 
-    [loginName, loginPin, loginAdminPass, loginGuruPass].forEach((input) => {
+    [loginName, loginNis, loginAdminPass, loginGuruPass].forEach((input) => {
       if (input) input.value = '';
     });
     loginError.textContent = '';
@@ -528,7 +520,7 @@
         'Masuk ke Aventra Class';
 
       loginSub.textContent =
-        'Masukkan nama dan NIS. Akun lama tetap memakai PIN sampai datanya diperbarui.';
+        'Masukkan nama, NIS, dan kelas yang terdaftar.';
     }
   }
 
@@ -640,7 +632,7 @@
 
           if (
             !loginName.value.trim() ||
-            !loginPin.value.trim()
+            !loginNis.value.trim()
           ) {
 
             loginError.textContent =
@@ -745,7 +737,7 @@
                   loginName.value,
 
             nis:
-                  loginPin.value,
+                  loginNis.value,
 
                 classId:
                   selectedClassId
@@ -785,6 +777,7 @@
         throw new Error('Token Firebase tidak diterima dari server.');
       }
 
+      await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       await firebaseAuth.signInWithCustomToken(
         data.firebaseCustomToken
       );
@@ -830,7 +823,7 @@
 
   [
     loginName,
-    loginPin,
+    loginNis,
     loginAdminAccount,
     loginAdminPass,
     loginGuruPass,
@@ -922,39 +915,43 @@
     }
   );
 
-  const existing = getSession();
-  if (existing) {
-    const unsubscribeRestore = firebaseAuth.onAuthStateChanged((user) => {
-      unsubscribeRestore();
-      if (
-        user &&
-        user.uid === expectedFirebaseUid(existing)
-      ) {
-        showApp(existing);
-        return;
+  async function restoreAppSession(user) {
+    try {
+      const idToken = await user.getIdToken();
+      const response = await fetchWithTimeout(
+        `${API_BASE}/.netlify/functions/session`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken })
+        }
+      );
+      const data = await response.json();
+      if (!response.ok || !data.ok || data.firebaseUid !== user.uid || !data.token) {
+        throw new Error(data.error || 'Sesi tidak dapat dipulihkan.');
       }
-
-      clearSession();
-      if (user) {
-        firebaseAuth.signOut().catch((err) =>
-          console.error('[auth] pembersihan sesi tidak cocok gagal:', err)
-        );
-      }
-      showLoginGate();
-    }, (err) => {
+      saveSession(data);
+      showApp(data);
+    } catch (err) {
       console.error('[auth] pemulihan sesi Firebase gagal:', err);
       clearSession();
       showLoginGate();
-    });
-  } else {
-    if (firebaseAuth.currentUser) {
-      firebaseAuth.signOut().catch((err) =>
-        console.error('[auth] pembersihan sesi Firebase gagal:', err)
-      );
     }
-
-    showLoginGate();
   }
+
+  const unsubscribeRestore = firebaseAuth.onAuthStateChanged((user) => {
+    unsubscribeRestore();
+    if (!user) {
+      clearSession();
+      showLoginGate();
+      return;
+    }
+    restoreAppSession(user);
+  }, (err) => {
+    console.error('[auth] pemulihan sesi Firebase gagal:', err);
+    clearSession();
+    showLoginGate();
+  });
 
   window.AventraAuth = {
 

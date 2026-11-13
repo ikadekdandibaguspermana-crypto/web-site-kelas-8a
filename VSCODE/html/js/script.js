@@ -1408,7 +1408,7 @@ async function refreshStudentManagement() {
 const studentCreateButton = document.getElementById('studentCreateButton');
 studentCreateButton?.addEventListener('click', async () => {
   const nameInput = document.getElementById('studentNewName');
-  const nisInput = document.getElementById('studentNewPin');
+  const nisInput = document.getElementById('studentNewNis');
   const status = document.getElementById('studentAdminStatus');
   const name = nameInput?.value.trim() || '';
   const nis = nisInput?.value.trim() || '';

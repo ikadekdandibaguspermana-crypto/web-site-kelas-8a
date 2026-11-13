@@ -30,7 +30,8 @@ tersedia ketika formulir login disiapkan.
 
 Password Admin disimpan sebagai variabel rahasia Netlify dan diperiksa pada
 Netlify Function. Password guru disimpan sebagai hash scrypt di Firestore dan
-tidak dikirim kembali ke browser. PIN siswa diverifikasi oleh fungsi login.
+tidak dikirim kembali ke browser. NIS siswa diverifikasi dari hash scrypt oleh
+fungsi login.
 Jangan menaruh password atau kunci akun layanan Firebase di kode sumber.
 
 ---
@@ -162,8 +163,7 @@ Ketiganya punya pola yang sama:
   lewat tombol 🌙/☀️ di navbar. Diterapkan lewat class `body.light-mode` yang
   meng-override CSS variables di `:root`.
 - **Roster grid & kartu pengurus** — di-generate otomatis dari array
-  `roster` dan `pengurus` di `script.js` (bukan hardcode di HTML), termasuk
-  PIN yang ditampilkan di tiap kartu.
+  `roster` dan `pengurus` di `script.js` (bukan hardcode di HTML).
 - **Galeri kegiatan & lightbox** — masih placeholder (`svg` ikon), siap
   diganti dengan foto asli.
 - **Animasi**: parallax orb, stagger reveal on scroll, tilt hover pada kartu,
@@ -177,16 +177,15 @@ Ketiganya punya pola yang sama:
 1. Push kode ke GitHub (tanpa `js/config.js`, sudah di-`.gitignore`).
 2. Di Netlify dashboard → **Project configuration → Environment variables**,
    isi sandi Admin (`ADMIN_PASSWORD_WIARSAYANA`, `ADMIN_PASSWORD_DANDI`,
-   `ADMIN_PASSWORD_AKSHA`), `SESSION_SECRET`, dan
-   `FIREBASE_SERVICE_ACCOUNT_KEY`. PIN siswa dikelola lewat data akun siswa di
-   Firestore, bukan variabel `STUDENT_PINS`.
+    `ADMIN_PASSWORD_AKSHA`), `SESSION_SECRET`, dan
+    `FIREBASE_SERVICE_ACCOUNT_KEY`. Hash NIS siswa dikelola di Firestore.
 3. Setelah kode dipush ke GitHub, Netlify akan membangun ulang situs. Untuk
    menyiapkan login guru, Admin masuk ke situs yang sudah diperbarui, pilih nama
    pada panel **Kelola sandi login guru**, lalu simpan sandi awal yang akan
    diberikan langsung kepada guru.
 
-**Kalau butuh update password/PIN:** cukup ubah di Netlify Environment
-Variables, lalu trigger re-deploy (tidak perlu ubah kode).
+**Sandi murid:** login memakai NIS yang diverifikasi dari hash scrypt di
+Firestore. PIN lama tidak lagi diterima.
 
 ---
 
@@ -198,6 +197,6 @@ Variables, lalu trigger re-deploy (tidak perlu ubah kode).
   untuk admin) — ini disengaja supaya sesi lebih terkunci per orang.
 - Jangan pernah commit `js/config.js` ke git — sudah ada di `.gitignore`,
   tapi tetap cek ulang sebelum push kalau menambah file config baru.
-- Kalau menambah anggota kelas baru: tambahkan namanya ke array `roster`
-  (atau `pengurus` kalau pengurus inti) di `script.js`, DAN tambahkan
-  PIN-nya di `studentPins` / environment variable `STUDENT_PINS`.
+- Sesi Firebase Auth tetap tersimpan di browser. Saat halaman dibuka lagi,
+  Netlify memverifikasi akun aktif dan menerbitkan sesi aplikasi baru. Logout
+  menghapus sesi pada browser tersebut.

@@ -4,7 +4,7 @@ Folder ini berisi skrip lokal untuk memeriksa dan, bila memang sudah siap, membu
 
 ## Keamanan
 
-- Data impor harus file JSON hash PIN. Jangan gunakan spreadsheet PIN asli sebagai input.
+- Data impor harus file JSON hash NIS. Jangan gunakan spreadsheet berisi NIS asli sebagai input.
 - Simpan file hash dan kredensial admin di folder privat di PC, di luar folder proyek dan di luar Git.
 - Jangan menyalin kredensial ke chat, mengirimnya lewat email, atau memasukkannya ke kode.
 - Admin SDK melewati Firestore Security Rules. Skrip ini tidak mengubah Rules, menghapus dokumen, atau menimpa dokumen yang berbeda.

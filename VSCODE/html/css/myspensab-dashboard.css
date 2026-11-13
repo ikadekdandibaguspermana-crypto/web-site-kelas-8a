@@ -721,7 +721,7 @@ body:not([data-tema="polos"]) #loginGate #loginBox .login-field input{
 body:not([data-tema="polos"]) #loginGate #loginBox #loginName{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c9d6f2'%3E%3Ccircle cx='12' cy='8' r='4.5'/%3E%3Cpath d='M3.5 21c0-4.4 3.8-7 8.5-7s8.5 2.6 8.5 7z'/%3E%3C/svg%3E");
 }
-body:not([data-tema="polos"]) #loginGate #loginBox #loginPin,
+body:not([data-tema="polos"]) #loginGate #loginBox #loginNis,
 body:not([data-tema="polos"]) #loginGate #loginBox #loginAdminPass,
 body:not([data-tema="polos"]) #loginGate #loginBox #loginGuruPass{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c9d6f2'%3E%3Cpath d='M7 10V7a5 5 0 0110 0v3h1a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2zm2 0h6V7a3 3 0 00-6 0z'/%3E%3C/svg%3E");
@@ -885,11 +885,11 @@ body:not([data-tema="polos"]) #loginGate #loginFormAdmin{
 }
 /* perbaikan: ikon di kolom isian jangan berulang saat fokus */
 body:not([data-tema="polos"]) #loginGate #loginBox #loginName,
-body:not([data-tema="polos"]) #loginGate #loginBox #loginPin,
+body:not([data-tema="polos"]) #loginGate #loginBox #loginNis,
 body:not([data-tema="polos"]) #loginGate #loginBox #loginAdminPass,
 body:not([data-tema="polos"]) #loginGate #loginBox #loginGuruPass,
 body:not([data-tema="polos"]) #loginGate #loginBox #loginName:focus,
-body:not([data-tema="polos"]) #loginGate #loginBox #loginPin:focus,
+body:not([data-tema="polos"]) #loginGate #loginBox #loginNis:focus,
 body:not([data-tema="polos"]) #loginGate #loginBox #loginAdminPass:focus,
 body:not([data-tema="polos"]) #loginGate #loginBox #loginGuruPass:focus{
   background-repeat:no-repeat;
@@ -900,11 +900,11 @@ body:not([data-tema="polos"]) #loginGate #loginBox #loginGuruPass:focus{
 
 @media (max-width:640px){
   body:not([data-tema="polos"]) #loginGate #loginBox #loginName,
-  body:not([data-tema="polos"]) #loginGate #loginBox #loginPin,
+  body:not([data-tema="polos"]) #loginGate #loginBox #loginNis,
   body:not([data-tema="polos"]) #loginGate #loginBox #loginAdminPass,
   body:not([data-tema="polos"]) #loginGate #loginBox #loginGuruPass,
   body:not([data-tema="polos"]) #loginGate #loginBox #loginName:focus,
-  body:not([data-tema="polos"]) #loginGate #loginBox #loginPin:focus,
+  body:not([data-tema="polos"]) #loginGate #loginBox #loginNis:focus,
   body:not([data-tema="polos"]) #loginGate #loginBox #loginAdminPass:focus,
   body:not([data-tema="polos"]) #loginGate #loginBox #loginGuruPass:focus{
     background-position:14px center;

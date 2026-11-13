@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const { promisify } = require('util');
 
 const scrypt = promisify(crypto.scrypt);
-const STUDENT_PIN_SCRYPT = { N: 16384, r: 8, p: 1, keyLength: 64, maxmem: 64 * 1024 * 1024 };
+const STUDENT_NIS_SCRYPT = { N: 16384, r: 8, p: 1, keyLength: 64, maxmem: 64 * 1024 * 1024 };
 
 const allowedOrigins = [
   'http://localhost:5500',
@@ -23,10 +23,10 @@ function validDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-async function hashStudentPin(pin) {
+async function hashStudentNis(nis) {
   const salt = crypto.randomBytes(16);
-  const hash = await scrypt(pin, salt, STUDENT_PIN_SCRYPT.keyLength, STUDENT_PIN_SCRYPT);
-  return `scrypt$${STUDENT_PIN_SCRYPT.N}$${STUDENT_PIN_SCRYPT.r}$${STUDENT_PIN_SCRYPT.p}$${salt.toString('base64url')}$${hash.toString('base64url')}`;
+  const hash = await scrypt(nis, salt, STUDENT_NIS_SCRYPT.keyLength, STUDENT_NIS_SCRYPT);
+  return `scrypt$${STUDENT_NIS_SCRYPT.N}$${STUDENT_NIS_SCRYPT.r}$${STUDENT_NIS_SCRYPT.p}$${salt.toString('base64url')}$${hash.toString('base64url')}`;
 }
 
 async function mapWithConcurrency(items, limit, mapper) {
@@ -321,7 +321,7 @@ exports.handler = async event => {
       if (!existing.empty) return { statusCode: 409, headers, body: JSON.stringify({ ok: false, error: 'Nama murid sudah tercatat di kelas ini.' }) };
       const studentRef = db.collection('students').doc();
       await studentRef.set({
-        name, classId, role: 'student', status: 'pending_approval', nisHash: await hashStudentPin(nis),
+        name, classId, role: 'student', status: 'pending_approval', nisHash: await hashStudentNis(nis),
         createdAt: FieldValue.serverTimestamp(), createdBy: session.accountId
       });
       return { statusCode: 201, headers, body: JSON.stringify({ ok: true, studentId: studentRef.id, status: 'pending_approval' }) };
@@ -380,7 +380,7 @@ exports.handler = async event => {
 
       const prepared = await mapWithConcurrency(matched, 4, async row => ({
         ref: row.ref,
-        nisHash: await hashStudentPin(row.nis)
+        nisHash: await hashStudentNis(row.nis)
       }));
       for (let start = 0; start < prepared.length; start += 400) {
         const batch = db.batch();
@@ -409,10 +409,10 @@ exports.handler = async event => {
       body.rows.forEach((item, index) => {
         const line = index + 2;
         const name = typeof item?.name === 'string' ? item.name.trim().replace(/\s+/g, ' ') : '';
-        const pin = typeof item?.pin === 'string' ? item.pin.trim() : '';
+        const nis = typeof item?.nis === 'string' ? item.nis.trim() : '';
         const studentClass = typeof item?.classId === 'string' ? item.classId.trim().toUpperCase() : '';
         if (name.length < 2 || name.length > 120) errors.push(`Baris ${line}: nama harus 2–120 karakter.`);
-        if (!/^\d{6,12}$/.test(pin)) errors.push(`Baris ${line}: PIN harus 6–12 angka.`);
+        if (!/^\d{4,24}$/.test(nis)) errors.push(`Baris ${line}: NIS harus 4–24 angka.`);
         if (!validClassId(studentClass)) errors.push(`Baris ${line}: kelas tidak valid.`);
         if (session.role === 'guru' && (!Array.isArray(session.assignedClasses) || !session.assignedClasses.includes(studentClass))) {
           errors.push(`Baris ${line}: guru tidak ditugaskan di kelas ${studentClass || 'tersebut'}.`);
@@ -420,7 +420,7 @@ exports.handler = async event => {
         const key = `${studentClass}|${name.normalize('NFKC').toLocaleLowerCase('id-ID')}`;
         if (seen.has(key)) errors.push(`Baris ${line}: nama yang sama berulang di kelas tersebut.`);
         seen.add(key);
-        rows.push({ name, pin, classId: studentClass, key, line });
+        rows.push({ name, nis, classId: studentClass, key, line });
       });
       if (errors.length) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: errors.slice(0, 15).join(' '), errorCount: errors.length }) };
 
@@ -445,7 +445,7 @@ exports.handler = async event => {
 
       const prepared = await Promise.all(rows.map(async row => ({
         ...row,
-        pinHash: await hashStudentPin(row.pin)
+        nisHash: await hashStudentNis(row.nis)
       })));
       const batch = db.batch();
       const classCounts = {};
@@ -456,7 +456,7 @@ exports.handler = async event => {
           classId: row.classId,
           role: 'student',
           status: 'pending_approval',
-          pinHash: row.pinHash,
+          nisHash: row.nisHash,
           createdAt: FieldValue.serverTimestamp(),
           createdBy: session.accountId
         });

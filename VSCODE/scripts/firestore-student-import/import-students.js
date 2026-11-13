@@ -51,33 +51,34 @@ function loadAndValidate(inputPath) {
   const students = parsed.students.map((row, index) => {
     const line = index + 1;
     if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error(`Data akun ke-${line} bukan objek yang valid.`);
-    if (Object.prototype.hasOwnProperty.call(row, 'pin')) throw new Error(`Data akun ke-${line} masih berisi PIN asli; impor dibatalkan.`);
+    if (Object.prototype.hasOwnProperty.call(row, 'pin') || Object.prototype.hasOwnProperty.call(row, 'nis')) throw new Error(`Data akun ke-${line} masih berisi sandi asli; impor dibatalkan.`);
+    if (Object.prototype.hasOwnProperty.call(row, 'pinHash')) throw new Error(`Data akun ke-${line} masih memakai hash sandi lama; gunakan nisHash.`);
 
     const id = String(row.id || '').trim();
     const name = String(row.name || '').trim();
     const classId = String(row.classId || '').trim().toUpperCase();
     const status = String(row.status || 'active');
     const role = String(row.role || 'student');
-    const pinHash = row.pinHash;
+    const nisHash = row.nisHash;
 
     if (!id || id.includes('/') || id.length > 128 || ids.has(id)) throw new Error(`ID akun ke-${line} kosong, tidak valid, atau ganda.`);
     if (!name || name.length > 120) throw new Error(`Nama akun ke-${line} kosong atau terlalu panjang.`);
     if (!/^[7-9][A-J]$/.test(classId)) throw new Error(`Kelas akun ke-${line} tidak sesuai format, misalnya 7A.`);
     if (role !== 'student' || status !== 'active') throw new Error(`Role/status akun ke-${line} tidak sesuai kebijakan impor murid.`);
-    if (!validHash(pinHash)) throw new Error(`Hash PIN akun ke-${line} tidak valid.`);
+    if (!validHash(nisHash)) throw new Error(`Hash NIS akun ke-${line} tidak valid.`);
 
     const identity = `${classId}:${name.toLocaleLowerCase('id-ID')}`;
     if (identities.has(identity)) throw new Error(`Ada nama ganda di kelas yang sama pada data akun ke-${line}.`);
     ids.add(id);
     identities.add(identity);
-    return { id, name, classId, status, role, pinHash };
+    return { id, name, classId, status, role, nisHash };
   });
 
   return { resolved, students };
 }
 
 function sameDocument(existing, expected) {
-  const keys = ['id', 'name', 'classId', 'status', 'role', 'pinHash'];
+  const keys = ['id', 'name', 'classId', 'status', 'role', 'nisHash'];
   const actualKeys = Object.keys(existing).sort();
   if (actualKeys.length !== keys.length || !keys.every((key) => actualKeys.includes(key))) return false;
   return keys.every((key) => existing[key] === expected[key]);

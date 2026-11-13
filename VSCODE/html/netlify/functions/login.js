@@ -9,7 +9,7 @@ function safeStringEqual(left, right) {
     crypto.timingSafeEqual(leftBuffer, rightBuffer);
 }
 
-const STUDENT_PIN_SCRYPT = {
+const STUDENT_NIS_SCRYPT = {
   N: 16384,
   r: 8,
   p: 1,
@@ -17,16 +17,16 @@ const STUDENT_PIN_SCRYPT = {
   maxmem: 64 * 1024 * 1024
 };
 
-async function verifyStudentPin(pin, storedHash) {
+async function verifyStudentNis(nis, storedHash) {
   if (typeof storedHash !== 'string') return false;
 
   const parts = storedHash.split('$');
   if (
     parts.length !== 6 ||
     parts[0] !== 'scrypt' ||
-    Number(parts[1]) !== STUDENT_PIN_SCRYPT.N ||
-    Number(parts[2]) !== STUDENT_PIN_SCRYPT.r ||
-    Number(parts[3]) !== STUDENT_PIN_SCRYPT.p
+    Number(parts[1]) !== STUDENT_NIS_SCRYPT.N ||
+    Number(parts[2]) !== STUDENT_NIS_SCRYPT.r ||
+    Number(parts[3]) !== STUDENT_NIS_SCRYPT.p
   ) {
     return false;
   }
@@ -34,15 +34,15 @@ async function verifyStudentPin(pin, storedHash) {
   try {
     const salt = Buffer.from(parts[4], 'base64url');
     const expected = Buffer.from(parts[5], 'base64url');
-    if (salt.length < 16 || expected.length !== STUDENT_PIN_SCRYPT.keyLength) {
+    if (salt.length < 16 || expected.length !== STUDENT_NIS_SCRYPT.keyLength) {
       return false;
     }
 
     const actual = await scrypt(
-      pin,
+      nis,
       salt,
       expected.length,
-      STUDENT_PIN_SCRYPT
+      STUDENT_NIS_SCRYPT
     );
 
     return crypto.timingSafeEqual(actual, expected);
@@ -92,6 +92,8 @@ function getCorsHeaders(event) {
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Content-Type': 'application/json',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
     'Vary': 'Origin'
   };
 
@@ -310,10 +312,7 @@ exports.handler = async (event) => {
       const studentDoc = snap.docs[0];
       const studentData = studentDoc.data();
 
-      const credentialHash = typeof studentData.nisHash === 'string'
-        ? studentData.nisHash
-        : studentData.pinHash;
-      if (!await verifyStudentPin(nis, credentialHash)) {
+      if (!await verifyStudentNis(nis, studentData.nisHash)) {
         await recordFail(studentKey);
         return {
           statusCode: 401,
