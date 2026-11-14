@@ -845,8 +845,32 @@
 <script src="pasang.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {
+    let hasActiveController = Boolean(navigator.serviceWorker.controller);
+    let reloadingForUpdate = false;
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      // Abaikan kontrol pertama saat aplikasi baru dipasang; muat ulang hanya
+      // ketika versi service worker yang sudah aktif benar-benar berganti.
+      if (!hasActiveController) {
+        hasActiveController = true;
+        return;
+      }
+      if (reloadingForUpdate) return;
+      reloadingForUpdate = true;
+      window.location.reload();
+    });
+
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js')
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+        .then(registration => {
+          const checkForUpdate = () => registration.update()
+            .catch(err => console.warn('Pemeriksaan update MySpensab gagal:', err));
+
+          checkForUpdate();
+          window.addEventListener('focus', checkForUpdate);
+          window.addEventListener('online', checkForUpdate);
+          window.setInterval(checkForUpdate, 60 * 60 * 1000);
+        })
         .catch(err => console.error('SW register gagal:', err));
     });
   }
