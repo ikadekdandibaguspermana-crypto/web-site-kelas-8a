@@ -23,6 +23,23 @@ function validDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+function isWeekendDate(value) {
+  return validDate(value) && [0, 6].includes(new Date(`${value}T00:00:00.000Z`).getUTCDay());
+}
+
+function isWithinSchoolClosure(date, closure) {
+  return Boolean(closure?.active && validDate(closure.startDate) && validDate(closure.endDate) &&
+    closure.startDate <= date && date <= closure.endDate);
+}
+
+async function getSchoolClosure(db) {
+  const snapshot = await db.collection('settings').doc('attendanceClosure').get();
+  if (!snapshot.exists) return null;
+  const data = snapshot.data() || {};
+  if (!data.active || !validDate(data.startDate) || !validDate(data.endDate)) return null;
+  return { startDate: data.startDate, endDate: data.endDate, reason: typeof data.reason === 'string' ? data.reason : 'Libur sekolah' };
+}
+
 async function hashStudentNis(nis) {
   const salt = crypto.randomBytes(16);
   const hash = await scrypt(nis, salt, STUDENT_NIS_SCRYPT.keyLength, STUDENT_NIS_SCRYPT);
@@ -131,7 +148,8 @@ exports.handler = async event => {
     'roster', 'class-structure', 'save-class-structure', 'attendance',
     'save-attendance', 'attendance-month', 'reset-attendance',
     'list-student-management', 'create-student', 'delete-student', 'approve-student',
-    'set-class-president', 'push-subscribe'
+    'set-class-president', 'push-subscribe', 'school-closure',
+    'save-school-closure', 'clear-school-closure'
   ]);
   const canManageClassContent = session.role === 'admin' || (
     session.role === 'guru' && session.teacherType === 'wali' &&
@@ -147,6 +165,32 @@ exports.handler = async event => {
   try {
     const db = getFirestore();
 
+    if (action === 'school-closure') {
+      if (!['admin', 'guru', 'student'].includes(session.role)) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Tidak diizinkan melihat kalender sekolah.' }) };
+      const closure = await getSchoolClosure(db);
+      const date = String(body.date || '');
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, closure, closed: validDate(date) && isWithinSchoolClosure(date, closure) }) };
+    }
+
+    if (action === 'save-school-closure') {
+      if (session.role !== 'admin') return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya Admin yang dapat menetapkan hari libur.' }) };
+      const startDate = String(body.startDate || '');
+      const endDate = String(body.endDate || '');
+      if (!validDate(startDate) || !validDate(endDate) || endDate < startDate ||
+          (Date.parse(`${endDate}T00:00:00.000Z`) - Date.parse(`${startDate}T00:00:00.000Z`)) / 86400000 > 365) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Rentang libur tidak valid atau melebihi satu tahun.' }) };
+      }
+      const closure = { active: true, startDate, endDate, reason: 'Libur sekolah', updatedAt: Date.now(), updatedBy: session.accountId };
+      await db.collection('settings').doc('attendanceClosure').set(closure);
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, closure: { startDate, endDate, reason: closure.reason } }) };
+    }
+
+    if (action === 'clear-school-closure') {
+      if (session.role !== 'admin') return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya Admin yang dapat menghapus hari libur.' }) };
+      await db.collection('settings').doc('attendanceClosure').set({ active: false, updatedAt: Date.now(), updatedBy: session.accountId }, { merge: true });
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+    }
+
     if (action === 'attendance') {
       if (!['admin', 'guru', 'student'].includes(session.role)) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Tidak diizinkan membaca absensi.' }) };
       const date = String(body.date || '');
@@ -157,12 +201,15 @@ exports.handler = async event => {
           return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Akun murid tidak aktif atau tidak sesuai kelas.' }) };
         }
       }
-      const snapshot = await db.collection('absensi').doc(`${classId}_${date}`).get();
+      const [snapshot, closure] = await Promise.all([
+        db.collection('absensi').doc(`${classId}_${date}`).get(),
+        getSchoolClosure(db)
+      ]);
       const allStatuses = snapshot.exists ? snapshot.data() : {};
       const attendance = session.role === 'student'
         ? (Object.prototype.hasOwnProperty.call(allStatuses, session.name) ? { [session.name]: allStatuses[session.name] } : {})
         : allStatuses;
-      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, date, attendance }) };
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, date, attendance, closure }) };
     }
 
     if (action === 'save-attendance') {
@@ -175,6 +222,13 @@ exports.handler = async event => {
       const remove = body.remove === true;
       if (!validDate(date) || !studentName || studentName.length > 120 || (!remove && !['H', 'S', 'I', 'A'].includes(status))) {
         return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Data absensi tidak valid.' }) };
+      }
+      if (isWeekendDate(date)) {
+        return { statusCode: 409, headers, body: JSON.stringify({ ok: false, error: 'Absensi ditutup setiap hari Sabtu dan Minggu.' }) };
+      }
+      const closure = await getSchoolClosure(db);
+      if (isWithinSchoolClosure(date, closure)) {
+        return { statusCode: 409, headers, body: JSON.stringify({ ok: false, error: `Absensi ditutup karena libur sekolah ${closure.startDate} sampai ${closure.endDate}.` }) };
       }
       let studentDoc;
       if (session.role === 'student') {

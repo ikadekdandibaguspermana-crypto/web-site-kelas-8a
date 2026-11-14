@@ -1540,3 +1540,6 @@ body[data-tema="polos"] select:focus {
   border-color: #f2b705;
   outline-color: #f2b705;
 }
+
+/* Keep hidden states for school holiday controls despite component display styles. */
+#schoolHolidayEndField[hidden], #schoolHolidayClear[hidden] { display: none !important; }

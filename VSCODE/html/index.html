@@ -563,6 +563,29 @@
     </div>
   </div>
 
+  <details class="student-admin-box" id="schoolHolidayAdmin" hidden>
+    <summary>Atur hari libur murid</summary>
+    <p>Selama rentang ini murid tidak dapat mengirim status Hadir, Sakit, Izin, atau Alpa. Aturan juga diperiksa oleh server.</p>
+    <div class="geo-admin-row">
+      <label class="geo-admin-field" for="schoolHolidayStart">Mulai tanggal
+        <input class="absen-date" type="date" id="schoolHolidayStart">
+      </label>
+      <label class="geo-admin-field" for="schoolHolidayDuration">Durasi
+        <select class="absen-date" id="schoolHolidayDuration">
+          <option value="day">Sehari</option><option value="week">Satu minggu</option><option value="month">Satu bulan</option><option value="custom">Tanggal khusus</option>
+        </select>
+      </label>
+      <label class="geo-admin-field" id="schoolHolidayEndField" for="schoolHolidayEnd" hidden>Sampai tanggal
+        <input class="absen-date" type="date" id="schoolHolidayEnd">
+      </label>
+    </div>
+    <div class="geo-admin-actions">
+      <button class="btn-add geo-save" type="button" id="schoolHolidaySave">Tetapkan libur</button>
+      <button class="absen-reset" type="button" id="schoolHolidayClear" hidden>Hapus libur</button>
+      <span class="geo-admin-status" id="schoolHolidayStatus" aria-live="polite"></span>
+    </div>
+  </details>
+
   <div class="geo-admin-box reveal" id="geoAdminBox" style="display:none;">
     <h4>📍 Pengaturan Lokasi Sekolah (Absen Otomatis GPS)</h4>
     <p>Cari alamat, klik di peta, atau drag marker untuk menentukan titik sekolah. Siswa yang berada dalam radius ini selama waktu yang ditentukan akan otomatis tercatat Hadir.</p>

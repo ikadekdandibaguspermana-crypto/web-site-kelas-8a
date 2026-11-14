@@ -908,6 +908,7 @@ function legacySakitDetailDocRef(dateStr, studentName) {
 let kelasLengkap = [];
 
 let currentDayData = {};
+let currentSchoolClosure = null;
 let attendanceUnsubscribe = null;
 let attendanceLoadSequence = 0;
 let adminLocationTimer = null;
@@ -1470,6 +1471,7 @@ function listenAttendanceForDate(date, session = currentSessionInfo()) {
       const result = await sendClassInfoAction('attendance', { date });
       if (!active || getActiveClassId() !== classId || absenDateInput.value !== date) return;
       currentDayData = result.attendance || {};
+      currentSchoolClosure = result.closure || null;
       paintAbsensi(date, session);
     } catch (error) {
       if (active) {
@@ -1567,6 +1569,10 @@ async function saveAttendanceWithOfflineQueue({
       'Kelas aktif belum tersedia.'
     );
   }
+  if (isWeekendDate(date)) throw new Error('Absensi ditutup setiap hari Sabtu dan Minggu.');
+  if (currentSchoolClosure && currentSchoolClosure.startDate <= date && date <= currentSchoolClosure.endDate) {
+    throw new Error('Absensi sedang ditutup karena libur sekolah.');
+  }
 
   if (!navigator.onLine) {
     throw new Error(
@@ -1606,28 +1612,31 @@ function paintAbsensi(date, session) {
 
   const weekend =
     isWeekendDate(date);
+  const schoolHoliday = Boolean(currentSchoolClosure &&
+    currentSchoolClosure.startDate <= date && date <= currentSchoolClosure.endDate);
+  const attendanceClosed = weekend || schoolHoliday;
 
   const readOnly =
-    weekend ||
+    attendanceClosed ||
     isGuest ||
     isGuru;
 
   const banner =
     ensureWeekendBanner();
 
-  if (weekend) {
-    banner.textContent =
-      '🚫 Minggu libur — absensi tidak tersedia untuk tanggal ini.';
-    banner.style.display =
-      'block';
+  if (attendanceClosed) {
+    banner.textContent = weekend
+      ? '🚫 Sabtu dan Minggu libur — absensi tidak tersedia.'
+      : `🚫 Libur sekolah ${currentSchoolClosure.startDate} sampai ${currentSchoolClosure.endDate} — absensi ditutup.`;
+    banner.style.display = 'block';
   } else {
-    banner.style.display =
-      'none';
+    banner.style.display = 'none';
   }
+  updateSchoolHolidayAdmin(session, date);
 
   absenSubText.textContent =
-    weekend
-      ? 'Hari Minggu libur. Kehadiran hanya bisa ditandai pada hari sekolah (Senin–Sabtu).'
+    attendanceClosed
+      ? (weekend ? 'Absensi tidak dapat diisi pada hari Sabtu dan Minggu.' : 'Absensi ditutup selama libur sekolah.')
       : isGuest
         ? 'Kamu login sebagai Tamu — bisa melihat kehadiran seluruh murid secara real-time, tapi tidak bisa mengubah apa pun.'
         : isAdmin
@@ -1907,7 +1916,7 @@ function paintAbsensi(date, session) {
               } catch (e) {
                 console.error('Gagal menyimpan absensi:', e);
                 alert(
-                  'Gagal menyimpan absensi. Data tidak diubah menjadi Alpa. Coba lagi saat koneksi tersedia.'
+                  e.message || 'Gagal menyimpan absensi. Data tidak diubah menjadi Alpa. Coba lagi saat koneksi tersedia.'
                 );
                 btnGroup.forEach(b => b.disabled = readOnly);
                 return;
@@ -3934,6 +3943,92 @@ const absenResetBtn =
 const absenDateInput =
   document.getElementById('absenDate');
 
+const schoolHolidayDuration = document.getElementById('schoolHolidayDuration');
+const schoolHolidayEndField = document.getElementById('schoolHolidayEndField');
+const schoolHolidayStart = document.getElementById('schoolHolidayStart');
+const schoolHolidayEnd = document.getElementById('schoolHolidayEnd');
+const schoolHolidayStatus = document.getElementById('schoolHolidayStatus');
+const schoolHolidayClear = document.getElementById('schoolHolidayClear');
+
+function updateSchoolHolidayAdmin(session, date) {
+  const panel = document.getElementById('schoolHolidayAdmin');
+  if (!panel) return;
+  panel.hidden = session?.role !== 'admin';
+  if (panel.hidden) return;
+  if (schoolHolidayStart && !schoolHolidayStart.value) schoolHolidayStart.value = date || todayStr();
+  const closure = currentSchoolClosure;
+  const applies = Boolean(closure && closure.startDate <= date && date <= closure.endDate);
+  if (schoolHolidayStatus) {
+    schoolHolidayStatus.textContent = closure
+      ? `Jadwal libur tersimpan: ${closure.startDate} sampai ${closure.endDate}${applies ? ' (tanggal ini libur)' : ''}.`
+      : 'Belum ada jadwal libur aktif.';
+  }
+  if (schoolHolidayClear) schoolHolidayClear.hidden = !closure;
+}
+
+schoolHolidayDuration?.addEventListener('change', () => {
+  if (schoolHolidayEndField) schoolHolidayEndField.hidden = schoolHolidayDuration.value !== 'custom';
+});
+
+function addDaysToDate(value, days) {
+  const date = new Date(`${value}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+document.getElementById('schoolHolidaySave')?.addEventListener('click', async event => {
+  if (currentSessionInfo().role !== 'admin') return;
+  const button = event.currentTarget;
+  const startDate = schoolHolidayStart?.value || absenDateInput.value || todayStr();
+  if (schoolHolidayStart && !schoolHolidayStart.value) schoolHolidayStart.value = startDate;
+  let endDate = startDate;
+  if (schoolHolidayDuration?.value === 'week') endDate = addDaysToDate(startDate, 6);
+  if (schoolHolidayDuration?.value === 'month') {
+    const start = new Date(`${startDate}T00:00:00.000Z`);
+    const year = start.getUTCFullYear();
+    const month = start.getUTCMonth();
+    const day = start.getUTCDate();
+    const nextMonth = new Date(Date.UTC(year, month + 1, 1));
+    const targetDay = Math.min(day, new Date(Date.UTC(nextMonth.getUTCFullYear(), nextMonth.getUTCMonth() + 1, 0)).getUTCDate());
+    const nextDate = new Date(Date.UTC(nextMonth.getUTCFullYear(), nextMonth.getUTCMonth(), targetDay));
+    nextDate.setUTCDate(nextDate.getUTCDate() - 1);
+    endDate = nextDate.toISOString().slice(0, 10);
+  }
+  if (schoolHolidayDuration?.value === 'custom') endDate = schoolHolidayEnd?.value || '';
+  if (!startDate || !endDate || endDate < startDate) {
+    if (schoolHolidayStatus) schoolHolidayStatus.textContent = 'Pilih tanggal mulai dan tanggal akhir yang benar.';
+    return;
+  }
+  button.disabled = true;
+  if (schoolHolidayStatus) schoolHolidayStatus.textContent = 'Menyimpan jadwal libur…';
+  try {
+    const result = await sendClassInfoAction('save-school-closure', { startDate, endDate });
+    currentSchoolClosure = result.closure;
+    if (schoolHolidayStatus) schoolHolidayStatus.textContent = `Libur disimpan: ${startDate} sampai ${endDate}. Absensi ditutup pada tanggal tersebut.`;
+    listenAttendanceForDate(absenDateInput.value || todayStr(), currentSessionInfo());
+  } catch (error) {
+    if (schoolHolidayStatus) schoolHolidayStatus.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+schoolHolidayClear?.addEventListener('click', async () => {
+  if (currentSessionInfo().role !== 'admin' || !window.confirm('Hapus jadwal libur sekolah yang aktif?')) return;
+  schoolHolidayClear.disabled = true;
+  try {
+    await sendClassInfoAction('clear-school-closure');
+    currentSchoolClosure = null;
+    if (schoolHolidayStatus) schoolHolidayStatus.textContent = 'Jadwal libur dihapus.';
+    schoolHolidayClear.hidden = true;
+    listenAttendanceForDate(absenDateInput.value || todayStr(), currentSessionInfo());
+  } catch (error) {
+    if (schoolHolidayStatus) schoolHolidayStatus.textContent = error.message;
+  } finally {
+    schoolHolidayClear.disabled = false;
+  }
+});
+
 absenDateInput.addEventListener('change', () => {
   const session = currentSessionInfo();
   if (!session.role) return;
@@ -3968,7 +4063,7 @@ function isWeekendDate(dateStr) {
     return false;
   }
 
-  return date.getDay() === 0;
+  return date.getDay() === 0 || date.getDay() === 6;
 }
 
 absenResetBtn.addEventListener(
