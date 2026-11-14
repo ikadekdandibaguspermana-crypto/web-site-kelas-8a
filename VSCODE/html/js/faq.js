@@ -18,7 +18,7 @@
     { t: 'Siapa saja yang bisa melihat data saya?',
       j: 'Murid hanya dapat menandai kehadirannya sendiri. Guru dan admin dapat melihat data kelas yang menjadi tugas mereka.' },
     { t: 'Bagaimana cara mengganti tampilan?',
-      j: 'Ada dua pilihan: Modern dan Polos. Setelah masuk, klik ikon palet di navbar. Sebelum masuk, klik ikon palet di pojok kanan atas. Pilihan tersimpan di perangkatmu.' },
+      j: 'Tampilan terang atau gelap dapat diubah lewat tombol tema di navbar beranda.' },
     { t: 'Bisakah MySpensab dipasang seperti aplikasi?',
       j: 'Bisa. Di Chrome atau Edge pilih menu Instal atau Tambahkan ke layar utama. MySpensab akan muncul seperti aplikasi di perangkatmu.' },
     { t: 'Ke mana saya melapor jika ada masalah?',

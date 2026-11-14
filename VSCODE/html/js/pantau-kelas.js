@@ -80,8 +80,7 @@
     });
   }
   link('mmPantau', 'pantauBtn');
-  link('mmWp', 'wpBtn');
-  link('mmTheme', 'themeToggle');
+link('mmTheme', 'themeToggle');
   link('mmLogout', 'logoutBtn');
 
   // tombol Pantau kelas hanya untuk admin/guru
