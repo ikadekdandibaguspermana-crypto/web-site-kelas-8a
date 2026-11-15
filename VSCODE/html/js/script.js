@@ -13,6 +13,12 @@ if (!firebase.apps.length) {
 }
 const db = firebase.firestore();
 
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
 let geofenceSettings = null;
 let availableGeofences = {};
 let geofenceSettingsUnsubscribe = null;
@@ -1729,10 +1735,10 @@ function paintAbsensi(date, session) {
         <div class="absen-num">${num}</div>
 
         <div class="absen-name">
-          <b>${student.name}</b>
+          <b>${escapeHtml(student.name)}</b>
           ${
             student.jabatan
-              ? `<span>${student.jabatan}</span>`
+              ? `<span>${escapeHtml(student.jabatan)}</span>`
               : ''
           }
         </div>
@@ -3519,12 +3525,12 @@ async function openRekapLegacy() {
           </td>
 
           <td>
-            ${student.name}
+            ${escapeHtml(student.name)}
             ${
               student.jabatan
                 ? `
                   <span class="rekap-jab">
-                    ${student.jabatan}
+                    ${escapeHtml(student.jabatan)}
                   </span>
                 `
                 : ''

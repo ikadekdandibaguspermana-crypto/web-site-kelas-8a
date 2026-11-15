@@ -119,9 +119,9 @@ exports.handler = async event => {
     } else {
       const adminId = accountId.startsWith('admin:') ? accountId.slice(6) : '';
       const admins = {
-        wiarsayana: 'I Putu Wiarsayana, S.Pd.B., M.Pd.',
-        dandi: 'I Kadek Dandi Bagus Permana',
-        aksha: 'Putu Aksha Raka'
+        wiarsayana: 'Admin Pengelola',
+        dandi: 'Admin Timur',
+        aksha: 'Admin Barat'
       };
       if (!admins[adminId] || claims.uid !== expectedUid('admin', accountId)) {
         return reply(403, headers, { ok: false, error: 'Akun Admin tidak valid.' });

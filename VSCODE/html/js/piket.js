@@ -75,6 +75,12 @@ const piketAddBtn = document.getElementById('piketAddBtn');
 const hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 let piketCurrentData = {};
 
+function escapePiketHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
 function flashPiketNote(text) {
   piketNote.textContent = text;
   piketNote.classList.add('show');
@@ -100,7 +106,7 @@ function renderPiket() {
       ? '<div class="piket-empty-day">Belum ada yang dijadwalkan.</div>'
       : entries.map((item, i) => `
           <div class="piket-row ${item.selesai ? 'selesai' : ''}">
-            <div class="piket-name">${item.nama}</div>
+            <div class="piket-name">${escapePiketHtml(item.nama)}</div>
             ${isAdmin ? `
               <div class="piket-actions">
                 <button class="piket-btn done" data-hari="${hari}" data-idx="${i}" data-action="toggle">${item.selesai ? '✓ Selesai' : 'Tandai Selesai'}</button>
