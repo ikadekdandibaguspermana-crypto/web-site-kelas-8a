@@ -663,3 +663,4 @@ body.main-attendance-only[data-active-section="absensi"] #absensi, body.main-att
 .student-admin-row button:disabled { opacity:.6; cursor:wait }
 /* Keep hidden states for school holiday controls despite component display styles. */
 #schoolHolidayEndField[hidden], #schoolHolidayClear[hidden] { display: none !important }
+

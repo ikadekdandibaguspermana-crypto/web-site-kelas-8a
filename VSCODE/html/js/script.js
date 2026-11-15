@@ -14,6 +14,7 @@ if (!firebase.apps.length) {
 const db = firebase.firestore();
 
 let geofenceSettings = null;
+let availableGeofences = {};
 let geofenceSettingsUnsubscribe = null;
 let classInfoUnsubscribers = [];
 let classStructureRequestSequence = 0;
@@ -708,12 +709,13 @@ function startGeofenceSettingsListener() {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`
           },
-          body: JSON.stringify({ action: 'geofence' })
+          body: JSON.stringify({ action: 'geofence', building: document.getElementById('geoBuilding')?.value || 'west' })
         }
       );
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || 'Pengaturan GPS gagal dimuat.');
       geofenceSettings = result.geofence || null;
+      availableGeofences = result.geofences || {};
       syncGeofenceForm();
       const session = currentSessionInfo();
       if (session.role && absenDateInput.value) {
@@ -1592,6 +1594,11 @@ async function saveAttendanceWithOfflineQueue({
   };
 }
 
+function makassarAttendanceClock() {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Makassar', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  return Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
+}
+
 function paintAbsensi(date, session) {
   const dayData =
     currentDayData || {};
@@ -1615,6 +1622,12 @@ function paintAbsensi(date, session) {
   const schoolHoliday = Boolean(currentSchoolClosure &&
     currentSchoolClosure.startDate <= date && date <= currentSchoolClosure.endDate);
   const attendanceClosed = weekend || schoolHoliday;
+  const localClock = makassarAttendanceClock();
+  const isToday = date === `${localClock.year}-${localClock.month}-${localClock.day}`;
+  const currentMinutes = Number(localClock.hour) * 60 + Number(localClock.minute);
+  const studentDateLocked = session.role === 'student' && !isToday;
+  const beforeAttendanceOpens = session.role === 'student' && isToday && currentMinutes < 390;
+  const afterHadirCloses = session.role === 'student' && isToday && currentMinutes >= 480;
 
   const readOnly =
     attendanceClosed ||
@@ -1637,7 +1650,11 @@ function paintAbsensi(date, session) {
   absenSubText.textContent =
     attendanceClosed
       ? (weekend ? 'Absensi tidak dapat diisi pada hari Sabtu dan Minggu.' : 'Absensi ditutup selama libur sekolah.')
-      : isGuest
+      : beforeAttendanceOpens
+        ? 'Absensi dibuka pukul 06.30 WITA. Setelah pukul 08.00, hanya Sakit dan Izin yang dapat dikirim.'
+        : studentDateLocked
+          ? 'Murid hanya dapat mengisi absensi untuk tanggal hari ini.'
+        : isGuest
         ? 'Kamu login sebagai Tamu — bisa melihat kehadiran seluruh murid secara real-time, tapi tidak bisa mengubah apa pun.'
         : isAdmin
           ? 'Admin dapat melihat & mengubah kehadiran seluruh murid secara real-time. Status tersimpan otomatis ke server setiap kali ditandai.'
@@ -1700,10 +1717,7 @@ function paintAbsensi(date, session) {
           student.name
         ] || '';
 
-      const disabledAttr =
-        readOnly
-          ? 'disabled'
-          : '';
+      const disabledAttr = status => (readOnly || studentDateLocked || beforeAttendanceOpens || (afterHadirCloses && !['S', 'I'].includes(status))) ? 'disabled' : '';
 
       const hasIzinNote =
         current === 'I';
@@ -1731,7 +1745,7 @@ function paintAbsensi(date, session) {
                 : ''
             }"
             data-s="H"
-            ${disabledAttr}
+            ${disabledAttr('H')}
           >
             Hadir
           </button>
@@ -1743,7 +1757,7 @@ function paintAbsensi(date, session) {
                 : ''
             }"
             data-s="S"
-            ${disabledAttr}
+            ${disabledAttr('S')}
           >
             Sakit
           </button>
@@ -1755,7 +1769,7 @@ function paintAbsensi(date, session) {
                 : ''
             }"
             data-s="I"
-            ${disabledAttr}
+            ${disabledAttr('I')}
           >
             Izin
           </button>
@@ -1767,7 +1781,7 @@ function paintAbsensi(date, session) {
                 : ''
             }"
             data-s="A"
-            ${disabledAttr}
+            ${disabledAttr('A')}
           >
             Alpa
           </button>
@@ -1918,7 +1932,7 @@ function paintAbsensi(date, session) {
                 alert(
                   e.message || 'Gagal menyimpan absensi. Data tidak diubah menjadi Alpa. Coba lagi saat koneksi tersedia.'
                 );
-                btnGroup.forEach(b => b.disabled = readOnly);
+                paintAbsensi(date, currentSessionInfo());
                 return;
               }
 
@@ -4361,6 +4375,33 @@ function syncGeofenceForm() {
   }
 }
 
+function closestConfiguredGeofence(lat, lng) {
+  const candidates = Object.values(availableGeofences);
+  if (!candidates.length) return geofenceSettings;
+  return candidates.reduce((closest, candidate) => {
+    const dist = haversineMeters(lat, lng, candidate.lat, candidate.lng);
+    return !closest || dist < closest.dist ? { geofence: candidate, dist } : closest;
+  }, null)?.geofence || geofenceSettings;
+}
+
+document.getElementById('geoBuilding')?.addEventListener('change', async event => {
+  const token = window.AventraAuth?.getToken?.();
+  if (!token) return;
+  try {
+    const response = await fetch(`${window.AventraAuth.getApiBase()}/.netlify/functions/class-data`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: 'geofence', building: event.target.value })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Lokasi gedung gagal dimuat.');
+    geofenceSettings = result.geofence || null;
+    availableGeofences = result.geofences || {};
+    syncGeofenceForm();
+  } catch (error) {
+    if (geoAdminStatus) geoAdminStatus.textContent = error.message;
+  }
+});
+
 function initGeoMap() {
   if (geoMap) return;
   if (!window.L) {
@@ -4685,6 +4726,7 @@ geoSaveSettingsBtn.addEventListener(
           },
           body: JSON.stringify({
             action: 'save-geofence',
+            building: document.getElementById('geoBuilding')?.value || 'west',
             lat,
             lng,
             radius,
@@ -4697,6 +4739,8 @@ geoSaveSettingsBtn.addEventListener(
         throw new Error(result.error || 'Pengaturan lokasi gagal disimpan.');
       }
       geofenceSettings = { lat, lng, radius, minutes };
+      const building = document.getElementById('geoBuilding')?.value || 'west';
+      availableGeofences[building] = geofenceSettings;
       if (geoCircle) geoCircle.setRadius(radius);
       updateGeoPanels(absenDateInput.value || todayStr(), currentSessionInfo());
 
@@ -4960,6 +5004,7 @@ function handlePostAbsenPosition(
   pos,
   session
 ) {
+  geofenceSettings = closestConfiguredGeofence(pos.coords.latitude, pos.coords.longitude);
   const now =
     new Date();
 
@@ -5129,6 +5174,7 @@ function tickCountdown() {
 function handleGeoPosition(
   pos
 ) {
+  geofenceSettings = closestConfiguredGeofence(pos.coords.latitude, pos.coords.longitude);
   geoLastFixAt = Date.now();
 
   if (
@@ -5270,7 +5316,8 @@ geoActivateBtn.addEventListener('click', async () => {
   setGeoStatus('Memeriksa pengaturan lokasi sekolah…', 'warn');
   try {
     const result = await sendClassInfoAction('geofence');
-    geofenceSettings = result.geofence || null;
+    availableGeofences = result.geofences || {};
+    geofenceSettings = result.geofence || Object.values(availableGeofences)[0] || null;
   } catch (error) {
     setGeoStatus(`Pengaturan lokasi sekolah gagal dimuat: ${error.message || 'periksa koneksi lalu coba lagi.'}`, 'err');
     geoActivateBtn.disabled = false;
@@ -5323,6 +5370,18 @@ function updateGeoPanels(
       : 'none';
 
   if (isAdmin) {
+    const buildingSelect = document.getElementById('geoBuilding');
+    if (buildingSelect) {
+      if (session.accountId === 'admin:aksha') {
+        buildingSelect.value = 'west';
+        buildingSelect.disabled = true;
+      } else if (session.accountId === 'admin:dandi') {
+        buildingSelect.value = 'east';
+        buildingSelect.disabled = true;
+      } else {
+        buildingSelect.disabled = false;
+      }
+    }
     initGeoMap();
     setTimeout(() => geoMap?.invalidateSize(), 100);
     geoStudentBox.style.display =

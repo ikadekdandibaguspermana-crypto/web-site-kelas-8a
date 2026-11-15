@@ -87,16 +87,26 @@ exports.handler = async event => {
       return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Koordinat lokasi tidak valid.' }) };
     }
 
-    const settings = await db.collection('geofenceConfig').doc('school').get();
-    if (!settings.exists) {
+    const configs = await Promise.all(['west', 'east'].map(building => db.collection('geofenceConfig').doc(building).get()));
+    const geofences = configs.flatMap((snapshot, index) => snapshot.exists ? [{ building: index === 0 ? 'west' : 'east', ...snapshot.data() }] : []);
+    const legacy = await db.collection('geofenceConfig').doc('school').get();
+    if (legacy.exists) {
+      for (const building of ['west', 'east']) {
+        if (!geofences.some(item => item.building === building)) geofences.push({ building, ...legacy.data() });
+      }
+    }
+    if (!geofences.length) {
       return { statusCode: 409, headers, body: JSON.stringify({ ok: false, error: 'Lokasi sekolah belum diatur Admin.' }) };
     }
     const previous = await locationRef.get();
     if (previous.exists && Date.now() - Number(previous.data().updatedAt || 0) < 10000) {
       return { statusCode: 429, headers, body: JSON.stringify({ ok: false, error: 'Pembaruan lokasi terlalu sering. Tunggu sebentar.' }) };
     }
-    const geofence = settings.data();
-    const dist = distanceMeters(lat, lng, Number(geofence.lat), Number(geofence.lng));
+    const geofence = geofences.map(item => ({
+      ...item,
+      dist: distanceMeters(lat, lng, Number(item.lat), Number(item.lng))
+    })).sort((a, b) => a.dist - b.dist)[0];
+    const dist = geofence.dist;
     const updatedAt = Date.now();
     await locationRef.set({
       name: session.name,
@@ -104,6 +114,7 @@ exports.handler = async event => {
       lat,
       lng,
       dist: Math.round(dist),
+      building: geofence.building,
       acc: Math.round(acc),
       updatedAt
     });
@@ -111,6 +122,7 @@ exports.handler = async event => {
       ok: true,
       dist: Math.round(dist),
       inside: dist <= (Number(geofence.radius) || 120),
+      building: geofence.building,
       updatedAt
     }) };
   } catch (error) {

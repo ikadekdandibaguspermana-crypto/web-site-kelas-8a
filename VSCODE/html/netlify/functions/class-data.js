@@ -32,6 +32,14 @@ function isWithinSchoolClosure(date, closure) {
     closure.startDate <= date && date <= closure.endDate);
 }
 
+function makassarDateTime() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Makassar', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date());
+  return Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
+}
+
 async function getSchoolClosure(db) {
   const snapshot = await db.collection('settings').doc('attendanceClosure').get();
   if (!snapshot.exists) return null;
@@ -241,6 +249,27 @@ exports.handler = async event => {
       if (!studentDoc) return { statusCode: 404, headers, body: JSON.stringify({ ok: false, error: 'Murid aktif tidak ditemukan di kelas ini.' }) };
       if (session.role === 'student' && (studentDoc.id !== session.accountId || studentName !== session.name)) {
         return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Murid hanya dapat mengubah absensinya sendiri.' }) };
+      }
+      if (session.role === 'student') {
+        const local = makassarDateTime();
+        const today = `${local.year}-${local.month}-${local.day}`;
+        const minutesNow = Number(local.hour) * 60 + Number(local.minute);
+        if (date !== today) {
+          return { statusCode: 409, headers, body: JSON.stringify({ ok: false, error: 'Murid hanya dapat mengisi absensi untuk tanggal hari ini.' }) };
+        }
+        if (date === today && minutesNow < 6 * 60 + 30) {
+          return { statusCode: 409, headers, body: JSON.stringify({ ok: false, error: 'Absensi dibuka pukul 06.30 WITA.' }) };
+        }
+        if (date === today && minutesNow >= 8 * 60 && !remove && !['S', 'I'].includes(status)) {
+          return { statusCode: 409, headers, body: JSON.stringify({ ok: false, error: 'Tombol Hadir terkunci setelah pukul 08.00 WITA. Sakit dan Izin tetap dapat dikirim.' }) };
+        }
+        if (date === today && minutesNow >= 8 * 60 && remove) {
+          const existing = await db.collection('absensi').doc(`${classId}_${date}`).get();
+          const existingStatus = existing.exists ? existing.data()?.[studentName] : null;
+          if (!['S', 'I'].includes(existingStatus)) {
+            return { statusCode: 409, headers, body: JSON.stringify({ ok: false, error: 'Setelah pukul 08.00 WITA, hanya status Sakit dan Izin yang dapat diubah.' }) };
+          }
+        }
       }
       const patch = remove ? { [studentName]: FieldValue.delete() } : { [studentName]: status };
       const attendanceRef = db.collection('absensi').doc(`${classId}_${date}`);
@@ -794,24 +823,33 @@ exports.handler = async event => {
     }
 
     if (body.action === 'geofence') {
-      const snapshot = await db.collection('geofenceConfig').doc('school').get();
-      const data = snapshot.exists ? snapshot.data() : null;
-      const geofence = data && Number.isFinite(Number(data.lat)) &&
-        Number.isFinite(Number(data.lng))
-        ? {
-            lat: Number(data.lat),
-            lng: Number(data.lng),
-            radius: Number(data.radius) || 120,
-            minutes: Number(data.minutes) || 3
-          }
-        : null;
-      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, geofence }) };
+      const keys = ['west', 'east'];
+      const snapshots = await Promise.all(keys.map(key => db.collection('geofenceConfig').doc(key).get()));
+      const geofences = {};
+      snapshots.forEach((snapshot, index) => {
+        const data = snapshot.exists ? snapshot.data() : null;
+        if (data && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lng))) {
+          geofences[keys[index]] = { lat: Number(data.lat), lng: Number(data.lng), radius: Number(data.radius) || 120, minutes: Number(data.minutes) || 3 };
+        }
+      });
+      const legacy = await db.collection('geofenceConfig').doc('school').get();
+      const oldData = legacy.exists ? legacy.data() : null;
+      if (oldData && Number.isFinite(Number(oldData.lat)) && Number.isFinite(Number(oldData.lng))) {
+        const oldFence = { lat: Number(oldData.lat), lng: Number(oldData.lng), radius: Number(oldData.radius) || 120, minutes: Number(oldData.minutes) || 3 };
+        if (!geofences.west) geofences.west = oldFence;
+        if (!geofences.east) geofences.east = oldFence;
+      }
+      const assigned = session.accountId === 'admin:dandi' ? 'east' : session.accountId === 'admin:aksha' ? 'west' : String(body.building || 'west');
+      const visibleGeofences = session.role === 'student' || session.accountId === 'admin:wiarsayana'
+        ? geofences
+        : (geofences[assigned] ? { [assigned]: geofences[assigned] } : {});
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, geofence: session.role === 'student' ? null : (geofences[assigned] || null), geofences: visibleGeofences }) };
     }
 
     if (body.action === 'save-geofence') {
-      if (session.role !== 'admin') {
-        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya Admin yang dapat mengubah lokasi sekolah.' }) };
-      }
+      if (session.role !== 'admin') return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Hanya Admin yang dapat mengubah lokasi sekolah.' }) };
+      const allowedBuilding = session.accountId === 'admin:dandi' ? 'east' : session.accountId === 'admin:aksha' ? 'west' : null;
+      const building = allowedBuilding || (body.building === 'east' ? 'east' : 'west');
       const lat = Number(body.lat);
       const lng = Number(body.lng);
       const radius = Number(body.radius);
@@ -822,10 +860,10 @@ exports.handler = async event => {
           !Number.isInteger(minutes) || minutes < 1 || minutes > 30) {
         return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Koordinat, radius, atau waktu di luar batas yang diizinkan.' }) };
       }
-      await db.collection('geofenceConfig').doc('school').set({
-        lat, lng, radius, minutes, updatedAt: Date.now(), updatedBy: session.accountId
+      await db.collection('geofenceConfig').doc(building).set({
+        building, lat, lng, radius, minutes, updatedAt: Date.now(), updatedBy: session.accountId
       });
-      return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, building }) };
     }
 
     return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Jenis data tidak dikenal.' }) };

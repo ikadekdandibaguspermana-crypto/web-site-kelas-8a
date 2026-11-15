@@ -199,15 +199,15 @@ exports.handler = async (event) => {
     if (type === 'admin') {
       const adminAccounts = {
         wiarsayana: {
-          name: 'I Putu Wiarsayana, S.Pd.B., M.Pd.',
+          name: 'Admin Pengelola',
           password: process.env.ADMIN_PASSWORD_WIARSAYANA || ''
         },
         dandi: {
-          name: 'I Kadek Dandi Bagus Permana',
+          name: 'Admin Timur',
           password: process.env.ADMIN_PASSWORD_DANDI || ''
         },
         aksha: {
-          name: 'Putu Aksha Raka',
+          name: 'Admin Barat',
           password: process.env.ADMIN_PASSWORD_AKSHA || ''
         }
       };

@@ -32,6 +32,23 @@
 
   const loginName = document.getElementById('loginName');
   const loginNis = document.getElementById('loginNis');
+  // Student NIS is numeric only. Keep this scoped to the student field so staff
+  // passwords and other login fields remain unchanged.
+  if (loginNis) {
+    loginNis.addEventListener('beforeinput', event => {
+      if (event.inputType.startsWith('insert') && event.data && /[^0-9]/.test(event.data)) {
+        event.preventDefault();
+      }
+    });
+    loginNis.addEventListener('input', () => {
+      const start = loginNis.selectionStart;
+      const cleaned = loginNis.value.replace(/[^0-9]/g, '').slice(0, 24);
+      if (cleaned !== loginNis.value) {
+        loginNis.value = cleaned;
+        if (start !== null) loginNis.setSelectionRange(Math.min(start, cleaned.length), Math.min(start, cleaned.length));
+      }
+    });
+  }
   const loginAdminAccount = document.getElementById('loginAdminAccount');
   const loginAdminPass = document.getElementById('loginAdminPass');
   const loginGuruPass = document.getElementById('loginGuruPass');
