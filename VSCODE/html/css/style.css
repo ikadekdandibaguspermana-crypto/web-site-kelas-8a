@@ -41,7 +41,13 @@ body {
   inset:0;
   z-index:0;
   pointer-events:none;
-  background: radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.5), transparent), radial-gradient(1.5px 1.5px at 70% 12%, rgba(255,255,255,0.4), transparent), radial-gradient(1px 1px at 85% 60%, rgba(255,255,255,0.35), transparent), radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,255,255,0.3), transparent), radial-gradient(1px 1px at 10% 65%, rgba(255,255,255,0.4), transparent), radial-gradient(1.5px 1.5px at 55% 45%, rgba(255,255,255,0.3), transparent), radial-gradient(1px 1px at 95% 90%, rgba(255,255,255,0.3), transparent);
+  background: radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1.5px 1.5px at 70% 12%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(1px 1px at 85% 60%, rgba(255,255,255,0.35), transparent),
+    radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,255,255,0.3), transparent),
+    radial-gradient(1px 1px at 10% 65%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(1.5px 1.5px at 55% 45%, rgba(255,255,255,0.3), transparent),
+    radial-gradient(1px 1px at 95% 90%, rgba(255,255,255,0.3), transparent);
   background-repeat:repeat;
   background-size:600px 600px;
   opacity:0.5
@@ -67,7 +73,9 @@ body {
   right:-140px;
   background:radial-gradient(circle, rgba(47,212,196,0.14), transparent 70%)
 }
-section, header, footer {
+section,
+  header,
+  footer {
   position:relative;
   z-index:1
 }
@@ -310,7 +318,9 @@ nav {
   transform:translateY(-6px) rotate(-45deg)
 }
 @media (max-width:1180px) {
-  .nav-links, .nav-cta, .pantau-btn {
+  .nav-links,
+    .nav-cta,
+    .pantau-btn {
     display:none
   }
   .nav-burger {
@@ -396,7 +406,8 @@ nav {
   align-items:center;
   gap:10px
 }
-.eyebrow::before, .eyebrow::after {
+.eyebrow::before,
+  .eyebrow::after {
   content:'';
   width:26px;
   height:1px;
@@ -456,7 +467,8 @@ nav {
   box-shadow:0 0 0 2px rgba(10,13,26,0.35) inset
 }
 @keyframes patchPulse {
-  0%,100% {
+  0%,
+    100% {
     filter:drop-shadow(0 0 0 rgba(242,183,5,0))
   }
   50% {
@@ -509,7 +521,8 @@ nav {
   animation:floaty 2.4s ease-in-out infinite
 }
 @keyframes floaty {
-  0%,100% {
+  0%,
+    100% {
     transform:translateY(0)
   }
   50% {
@@ -725,7 +738,8 @@ nav {
   gap:10px;
   margin-top:14px
 }
-.class-structure-actions button,.class-officer-editor-row button {
+.class-structure-actions button,
+  .class-officer-editor-row button {
   padding:10px 14px;
   border:1px solid var(--line-soft);
   border-radius:10px;
@@ -1106,7 +1120,8 @@ nav {
 .rekap-filters [hidden] {
   display:none !important
 }
-.rekap-filters select,.rekap-filters input {
+.rekap-filters select,
+  .rekap-filters input {
   min-width:135px;
   padding:10px 12px;
   border:1px solid var(--line-soft);
@@ -1149,7 +1164,8 @@ nav {
   opacity:0.35;
   cursor:not-allowed
 }
-.rekap-loading, .rekap-empty {
+.rekap-loading,
+  .rekap-empty {
   color:var(--text-mid);
   font-size:13.5px;
   text-align:center;
@@ -1165,7 +1181,8 @@ nav {
   border-collapse:collapse;
   min-width:760px
 }
-.rekap-table th, .rekap-table td {
+.rekap-table th,
+  .rekap-table td {
   padding:12px 14px;
   text-align:left;
   font-size:12.5px;
@@ -1366,7 +1383,8 @@ nav {
   margin-left:3px;
   z-index:1
 }
-.play-btn::before, .play-btn::after {
+.play-btn::before,
+  .play-btn::after {
   content:'';
   position:absolute;
   inset:0;
@@ -1769,12 +1787,15 @@ footer p {
   html {
     scroll-behavior:auto
   }
-  .load-in, .stagger-item, .reveal {
+  .load-in,
+    .stagger-item,
+    .reveal {
     opacity:1 !important;
     transform:none !important
   }
 }
-a:focus-visible, button:focus-visible {
+a:focus-visible,
+  button:focus-visible {
   outline:2px solid var(--gold);
   outline-offset:3px
 }
@@ -1821,7 +1842,10 @@ body.light-mode .hero h1 {
   background-clip:text;
   color:transparent
 }
-body.light-mode .absen-btn[data-s="H"].active, body.light-mode .absen-btn[data-s="S"].active, body.light-mode .absen-btn[data-s="I"].active, body.light-mode .absen-btn[data-s="A"].active {
+body.light-mode .absen-btn[data-s="H"].active,
+  body.light-mode .absen-btn[data-s="S"].active,
+  body.light-mode .absen-btn[data-s="I"].active,
+  body.light-mode .absen-btn[data-s="A"].active {
   color:#0a0d1a
 }
 .composer-box {
@@ -1839,7 +1863,9 @@ body.light-mode .absen-btn[data-s="H"].active, body.light-mode .absen-btn[data-s
   gap:12px;
   flex-wrap:wrap
 }
-.composer-box textarea, .composer-box input[type="text"], .composer-box input[type="date"] {
+.composer-box textarea,
+  .composer-box input[type="text"],
+  .composer-box input[type="date"] {
   background:var(--bg-void);
   border:1px solid var(--line-soft);
   border-radius:12px;
@@ -1851,7 +1877,9 @@ body.light-mode .absen-btn[data-s="H"].active, body.light-mode .absen-btn[data-s
   min-width:160px;
   color-scheme:dark
 }
-body.light-mode .composer-box textarea, body.light-mode .composer-box input[type="text"], body.light-mode .composer-box input[type="date"] {
+body.light-mode .composer-box textarea,
+  body.light-mode .composer-box input[type="text"],
+  body.light-mode .composer-box input[type="date"] {
   color-scheme:light
 }
 .composer-box textarea {
@@ -1859,7 +1887,8 @@ body.light-mode .composer-box textarea, body.light-mode .composer-box input[type
   min-height:64px;
   width:100%
 }
-.composer-box input:focus, .composer-box textarea:focus {
+.composer-box input:focus,
+  .composer-box textarea:focus {
   outline:none;
   border-color:var(--gold)
 }
@@ -2188,20 +2217,23 @@ body.light-mode .jadwal-add-row input {
     flex:1
   }
 }
-.geo-admin-box, .geo-student-box {
+.geo-admin-box,
+  .geo-student-box {
   background:linear-gradient(150deg, var(--bg-panel-hi), var(--bg-panel));
   border:1px solid var(--line-soft);
   border-radius:var(--radius-md);
   padding:20px 22px;
   margin-bottom:22px
 }
-.geo-admin-box h4, .geo-student-box h4 {
+.geo-admin-box h4,
+  .geo-student-box h4 {
   font-family:var(--font-display);
   font-size:16px;
   color:var(--text-hi);
   margin-bottom:6px
 }
-.geo-admin-box p, .geo-student-box p {
+.geo-admin-box p,
+  .geo-student-box p {
   font-size:12.5px;
   color:var(--text-mid);
   max-width:640px;
@@ -2320,7 +2352,8 @@ body.light-mode .geo-admin-field input {
   color:var(--text-mid);
   font-size:12px
 }
-.admin-class-controls label,.geo-live-monitor label {
+.admin-class-controls label,
+  .geo-live-monitor label {
   color:var(--text-mid);
   font-size:12px
 }
@@ -2348,7 +2381,8 @@ body.light-mode .geo-admin-field input {
   display:block;
   margin:8px 0 4px
 }
-.teacher-account-admin select,.teacher-account-admin input {
+.teacher-account-admin select,
+  .teacher-account-admin input {
   display:block;
   grid-column:auto;
   grid-row:auto;
@@ -2442,7 +2476,8 @@ body.light-mode .geo-admin-field input {
   font-weight:600
 }
 @media (max-width:640px) {
-  .geo-admin-box, .geo-student-box {
+  .geo-admin-box,
+    .geo-student-box {
     padding:18px 16px
   }
   .geo-admin-row {
@@ -2452,7 +2487,10 @@ body.light-mode .geo-admin-field input {
     min-width:100px
   }
 }
-.izin-modal, .izin-view-modal, .sakit-modal, .sakit-view-modal {
+.izin-modal,
+  .izin-view-modal,
+  .sakit-modal,
+  .sakit-view-modal {
   position:fixed;
   inset:0;
   z-index:220;
@@ -2463,10 +2501,16 @@ body.light-mode .geo-admin-field input {
   justify-content:center;
   padding:24px
 }
-.izin-modal.open, .izin-view-modal.open, .sakit-modal.open, .sakit-view-modal.open {
+.izin-modal.open,
+  .izin-view-modal.open,
+  .sakit-modal.open,
+  .sakit-view-modal.open {
   display:flex
 }
-.izin-panel, .izin-view-panel, .sakit-panel, .sakit-view-panel {
+.izin-panel,
+  .izin-view-panel,
+  .sakit-panel,
+  .sakit-view-panel {
   position:relative;
   width:min(480px,94vw);
   max-height:88vh;
@@ -2476,7 +2520,8 @@ body.light-mode .geo-admin-field input {
   border-radius:var(--radius-lg);
   padding:32px 28px
 }
-.izin-close, .sakit-close {
+.izin-close,
+  .sakit-close {
   position:absolute;
   top:16px;
   right:16px;
@@ -2489,22 +2534,28 @@ body.light-mode .geo-admin-field input {
   font-size:15px;
   cursor:pointer
 }
-.izin-panel h3, .izin-view-panel h3, .sakit-panel h3, .sakit-view-panel h3 {
+.izin-panel h3,
+  .izin-view-panel h3,
+  .sakit-panel h3,
+  .sakit-view-panel h3 {
   font-family:var(--font-display);
   font-size:20px;
   margin-bottom:8px;
   padding-right:36px
 }
-.izin-sub, .sakit-sub {
+.izin-sub,
+  .sakit-sub {
   font-size:13px;
   color:var(--text-mid);
   margin-bottom:22px;
   line-height:1.5
 }
-.izin-field, .sakit-field {
+.izin-field,
+  .sakit-field {
   margin-bottom:16px
 }
-.izin-field label, .sakit-field label {
+.izin-field label,
+  .sakit-field label {
   display:block;
   font-family:var(--font-mono);
   font-size:10.5px;
@@ -2513,7 +2564,8 @@ body.light-mode .geo-admin-field input {
   color:var(--text-low);
   margin-bottom:7px
 }
-.izin-field textarea, .sakit-field textarea {
+.izin-field textarea,
+  .sakit-field textarea {
   width:100%;
   min-height:80px;
   resize:vertical;
@@ -2525,11 +2577,13 @@ body.light-mode .geo-admin-field input {
   font-family:var(--font-body);
   font-size:13.5px
 }
-.izin-field textarea:focus, .sakit-field textarea:focus {
+.izin-field textarea:focus,
+  .sakit-field textarea:focus {
   outline:none;
   border-color:var(--gold)
 }
-.izin-field input[type="file"], .sakit-field input[type="file"] {
+.izin-field input[type="file"],
+  .sakit-field input[type="file"] {
   width:100%;
   font-family:var(--font-mono);
   font-size:11.5px;
@@ -2539,32 +2593,37 @@ body.light-mode .geo-admin-field input {
   border-radius:12px;
   padding:10px 12px
 }
-.izin-photo-preview, .sakit-photo-preview {
+.izin-photo-preview,
+  .sakit-photo-preview {
   margin-top:12px;
   border-radius:12px;
   overflow:hidden;
   border:1px solid var(--line-soft)
 }
-.izin-photo-preview img, .sakit-photo-preview img {
+.izin-photo-preview img,
+  .sakit-photo-preview img {
   width:100%;
   max-height:220px;
   object-fit:cover;
   display:block
 }
-.izin-error, .sakit-error {
+.izin-error,
+  .sakit-error {
   color:#ff8a8a;
   font-size:12px;
   font-family:var(--font-mono);
   min-height:16px;
   margin-bottom:6px
 }
-.izin-actions, .sakit-actions {
+.izin-actions,
+  .sakit-actions {
   display:flex;
   gap:10px;
   justify-content:flex-end;
   margin-top:6px
 }
-.izin-cancel, .sakit-cancel {
+.izin-cancel,
+  .sakit-cancel {
   font-family:var(--font-mono);
   font-size:12px;
   color:var(--text-low);
@@ -2574,11 +2633,13 @@ body.light-mode .geo-admin-field input {
   border-radius:999px;
   cursor:pointer
 }
-.izin-cancel:hover, .sakit-cancel:hover {
+.izin-cancel:hover,
+  .sakit-cancel:hover {
   color:var(--text-hi);
   border-color:var(--line)
 }
-.izin-submit, .sakit-submit {
+.izin-submit,
+  .sakit-submit {
   font-family:var(--font-mono);
   font-size:12px;
   font-weight:600;
@@ -2590,26 +2651,31 @@ body.light-mode .geo-admin-field input {
   cursor:pointer;
   transition:all 0.2s ease
 }
-.izin-submit:hover, .sakit-submit:hover {
+.izin-submit:hover,
+  .sakit-submit:hover {
   background:var(--gold-soft);
   border-color:var(--gold-soft)
 }
-.izin-submit:disabled, .sakit-submit:disabled {
+.izin-submit:disabled,
+  .sakit-submit:disabled {
   opacity:0.5;
   cursor:not-allowed
 }
-.izin-view-date, .sakit-view-date {
+.izin-view-date,
+  .sakit-view-date {
   font-family:var(--font-mono);
   font-size:11.5px;
   color:var(--teal);
   margin-bottom:18px
 }
-.izin-view-status, .sakit-view-status {
+.izin-view-status,
+  .sakit-view-status {
   color:var(--text-low);
   font-size:13px;
   font-family:var(--font-mono)
 }
-.izin-view-text, .sakit-view-text {
+.izin-view-text,
+  .sakit-view-text {
   color:var(--text-hi);
   font-size:14px;
   line-height:1.6;
@@ -2621,13 +2687,15 @@ body.light-mode .geo-admin-field input {
   padding:14px 16px;
   margin-bottom:14px
 }
-.izin-view-photo, .sakit-view-photo {
+.izin-view-photo,
+  .sakit-view-photo {
   width:100%;
   border-radius:12px;
   border:1px solid var(--line-soft);
   display:block
 }
-.absen-izin-view-btn, .absen-sakit-view-btn {
+.absen-izin-view-btn,
+  .absen-sakit-view-btn {
   font-family:var(--font-mono);
   font-size:10px;
   color:var(--gold-soft);
@@ -2640,15 +2708,24 @@ body.light-mode .geo-admin-field input {
   white-space:nowrap;
   transition:all 0.2s ease
 }
-.absen-izin-view-btn:hover, .absen-sakit-view-btn:hover {
+.absen-izin-view-btn:hover,
+  .absen-sakit-view-btn:hover {
   background:rgba(242,183,5,0.18)
 }
 @media (max-width:640px) {
-  .izin-panel, .izin-view-panel, .sakit-panel, .sakit-view-panel {
+  .izin-panel,
+    .izin-view-panel,
+    .sakit-panel,
+    .sakit-view-panel {
     padding:24px 20px
   }
 }
-body.gate-pending > .nav-wrap#navWrap, body.gate-pending > .mobile-menu#mobileMenu, body.gate-pending > header.hero#beranda, body.gate-pending > section.section, body.gate-pending > footer#footer, body.gate-pending > .session-badge {
+body.gate-pending > .nav-wrap#navWrap,
+  body.gate-pending > .mobile-menu#mobileMenu,
+  body.gate-pending > header.hero#beranda,
+  body.gate-pending > section.section,
+  body.gate-pending > footer#footer,
+  body.gate-pending > .session-badge {
   display:none !important
 }
 .gate-landing {
@@ -2783,7 +2860,8 @@ body.gate-pending > .nav-wrap#navWrap, body.gate-pending > .mobile-menu#mobileMe
   padding: 40px 20px;
   box-sizing: border-box
 }
-.class-selection[hidden], .class-list-section[hidden] {
+.class-selection[hidden],
+  .class-list-section[hidden] {
   display: none
 }
 .class-selection-inner {
@@ -2838,7 +2916,8 @@ body.gate-pending > .nav-wrap#navWrap, body.gate-pending > .mobile-menu#mobileMe
   line-height: 1.6;
   color: #AFC0D4
 }
-.grade-section h2, .class-list-header h2 {
+.grade-section h2,
+  .class-list-header h2 {
   margin: 0 0 16px;
   font-size: 22px;
   font-weight: 800
@@ -3353,13 +3432,38 @@ body.main-attendance-only {
   min-height: 100dvh
 }
 /* Attendance opens first; class information loads only when selected. */
-body.main-attendance-only #beranda, body.main-attendance-only #kegiatan, body.main-attendance-only #agenda, body.main-attendance-only #jurnal, body.main-attendance-only #footer, body.main-attendance-only #navLinks a[href="#beranda"], body.main-attendance-only #navLinks a[href="#kegiatan"], body.main-attendance-only #navLinks a[href="#agenda"], body.main-attendance-only #navLinks a[href="#footer"], body.main-attendance-only #mobileMenu > a[href="#beranda"], body.main-attendance-only #mobileMenu > a[href="#kegiatan"], body.main-attendance-only #mobileMenu > a[href="#agenda"], body.main-attendance-only #mobileMenu > a[href="#footer"], body.main-attendance-only #navLinks li:has(> a[href="#beranda"]), body.main-attendance-only #navLinks li:has(> a[href="#kegiatan"]), body.main-attendance-only #navLinks li:has(> a[href="#agenda"]), body.main-attendance-only #navLinks li:has(> a[href="#footer"]), body.main-attendance-only .nav-cta, body.main-attendance-only[data-role="student"] .pantau-btn, body.main-attendance-only .theme-toggle {
+body.main-attendance-only #beranda,
+  body.main-attendance-only #kegiatan,
+  body.main-attendance-only #agenda,
+  body.main-attendance-only #jurnal,
+  body.main-attendance-only #footer,
+  body.main-attendance-only #navLinks a[href="#beranda"],
+  body.main-attendance-only #navLinks a[href="#kegiatan"],
+  body.main-attendance-only #navLinks a[href="#agenda"],
+  body.main-attendance-only #navLinks a[href="#footer"],
+  body.main-attendance-only #mobileMenu > a[href="#beranda"],
+  body.main-attendance-only #mobileMenu > a[href="#kegiatan"],
+  body.main-attendance-only #mobileMenu > a[href="#agenda"],
+  body.main-attendance-only #mobileMenu > a[href="#footer"],
+  body.main-attendance-only #navLinks li:has(> a[href="#beranda"]),
+  body.main-attendance-only #navLinks li:has(> a[href="#kegiatan"]),
+  body.main-attendance-only #navLinks li:has(> a[href="#agenda"]),
+  body.main-attendance-only #navLinks li:has(> a[href="#footer"]),
+  body.main-attendance-only .nav-cta,
+  body.main-attendance-only[data-role="student"] .pantau-btn,
+  body.main-attendance-only .theme-toggle {
   display: none !important
 }
-body.main-attendance-only #absensi, body.main-attendance-only #struktur, body.main-attendance-only #pengumuman, body.main-attendance-only #jadwal {
+body.main-attendance-only #absensi,
+  body.main-attendance-only #struktur,
+  body.main-attendance-only #pengumuman,
+  body.main-attendance-only #jadwal {
   display: none !important
 }
-body.main-attendance-only[data-active-section="absensi"] #absensi, body.main-attendance-only[data-active-section="struktur"] #struktur, body.main-attendance-only[data-active-section="pengumuman"] #pengumuman, body.main-attendance-only[data-active-section="jadwal"] #jadwal {
+body.main-attendance-only[data-active-section="absensi"] #absensi,
+  body.main-attendance-only[data-active-section="struktur"] #struktur,
+  body.main-attendance-only[data-active-section="pengumuman"] #pengumuman,
+  body.main-attendance-only[data-active-section="jadwal"] #jadwal {
   display: block !important;
   min-height: calc(100vh - 120px);
   padding-top: 112px
@@ -3389,26 +3493,32 @@ body.main-attendance-only[data-active-section="absensi"] #absensi, body.main-att
   color: var(--text-mid);
   font-size: .9rem
 }
-.student-admin-box, .teacher-account-admin {
+.student-admin-box,
+  .teacher-account-admin {
   margin: 14px 0;
   padding: 16px;
   border: 1px solid var(--line, rgba(255,255,255,.15));
   border-radius: 14px;
   background: var(--panel, rgba(255,255,255,.04))
 }
-.student-admin-box summary, .teacher-account-admin summary {
+.student-admin-box summary,
+  .teacher-account-admin summary {
   cursor: pointer;
   font-weight: 700
 }
-.student-admin-box label, .teacher-account-admin label {
+.student-admin-box label,
+  .teacher-account-admin label {
   display: block;
   margin: 10px 0 5px
 }
-.student-admin-box input:not([type="checkbox"]), .teacher-account-admin input:not([type="checkbox"]) {
+.student-admin-box input:not([type="checkbox"]),
+  .teacher-account-admin input:not([type="checkbox"]) {
   width: 100%;
   margin-bottom: 8px
 }
-.student-admin-note, #studentAdminStatus, #teacherAccountStatus {
+.student-admin-note,
+  #studentAdminStatus,
+  #teacherAccountStatus {
   font-size: .9rem;
   opacity: .82
 }
@@ -3537,6 +3647,7 @@ body.main-attendance-only[data-active-section="absensi"] #absensi, body.main-att
   cursor:wait
 }
 /* Keep hidden states for school holiday controls despite component display styles. */
-#schoolHolidayEndField[hidden], #schoolHolidayClear[hidden] {
+#schoolHolidayEndField[hidden],
+  #schoolHolidayClear[hidden] {
   display: none !important
 }
