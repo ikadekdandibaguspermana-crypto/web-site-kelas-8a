@@ -1,187 +1,786 @@
-#loginGate { background:#0B1B2B; padding:0; align-items:flex-start }
-/* login-box tetap di tengah walau container sekarang rata atas */
-#loginGate .login-box { margin:auto }
-@media (max-width:640px) {
-  #loginGate { padding:0 }
-  #loginGate .login-box { margin:32px auto }
+#loginGate {
+  background:#0B1B2B;
+  padding:0;
+  align-items:flex-start
 }
-#gateLanding { --ms-navy:#0B1B2B; --ms-gold:#F2B134; --ms-teal:#2BB3A3; --ms-ink:#0B1B2B; --ms-muted:#5A6B7F; --ms-line:#E3E8F0; width:100%; min-height:100vh; min-height:100dvh; text-align:left; background:#F3F5F9; color:var(--ms-ink); font-family:'Plus Jakarta Sans', var(--font-body), system-ui, sans-serif }
-/* Sengaja tidak ada aturan display di #gateLanding: JS lama menyembunyikannya
+/* login-box tetap di tengah walau container sekarang rata atas */
+#loginGate .login-box {
+  margin:auto
+}
+@media (max-width:640px) {
+  #loginGate {
+    padding:0
+  }
+  #loginGate .login-box {
+    margin:32px auto
+  }
+}
+#gateLanding {
+  --ms-navy:#0B1B2B;
+  --ms-gold:#F2B134;
+  --ms-teal:#2BB3A3;
+  --ms-ink:#0B1B2B;
+  --ms-muted:#5A6B7F;
+  --ms-line:#E3E8F0;
+  width:100%;
+  min-height:100vh;
+  min-height:100dvh;
+  text-align:left;
+  background:#F3F5F9;
+  color:var(--ms-ink);
+  font-family:'Plus Jakarta Sans', var(--font-body), system-ui, sans-serif
+}
+/* Sengaja tidak ada aturan display di #gateLanding: JS lama menyembunyikannya
    (inline style atau atribut hidden), jangan sampai aturan CSS ini menimpanya. */
 /* ---------- HERO ---------- */
-#gateLanding .gate-hero { background:var(--ms-navy); color:#fff; padding:0 clamp(20px,5vw,72px) 88px; border-radius:0 0 40px 40px }
-#gateLanding .gate-hero-inner { max-width:1180px; margin:0 auto; display:flex; flex-direction:column; align-items:flex-start; gap:24px }
-#gateLanding .gate-brand { display:flex; align-items:center; gap:14px; padding:28px 0 20px; width:100% }
-#gateLanding .gate-brand .login-patch { width:48px; height:48px; margin:0; border-radius:0; object-fit:contain }
-#gateLanding .gate-brand-name { font-size:22px; font-weight:800; letter-spacing:-0.01em; color:#fff }
-#gateLanding .gate-pill { font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--ms-teal); border:1px solid #1F4A55; padding:8px 14px; border-radius:999px }
-#gateLanding .gate-title { margin:0; max-width:820px; font-family:inherit; font-weight:800; font-size:clamp(34px,5.2vw,60px); line-height:1.08; letter-spacing:-0.02em; color:#fff }
-#gateLanding .gate-lead { margin:0; max-width:520px; font-size:18px; line-height:1.6; color:#AFC0D4 }
-#gateLanding .gate-hero-actions { display:flex; flex-wrap:wrap; gap:14px; padding-top:8px }
-#gateLanding .gate-cta { font-family:inherit; font-size:16px; font-weight:700; cursor:pointer; min-height:48px; padding:16px 32px; border-radius:14px; background:var(--ms-gold); color:var(--ms-ink); border:1px solid var(--ms-gold); transition:transform .2s ease, background .2s ease }
-#gateLanding .gate-cta:hover { background:#FFD27A; transform:translateY(-1px) }
-#gateLanding .gate-cta.secondary { background:transparent; color:#fff; border-color:#34506C; font-weight:600; padding:15px 28px }
-#gateLanding .gate-cta.secondary:hover { border-color:#fff; background:rgba(255,255,255,0.06) }
+#gateLanding .gate-hero {
+  background:var(--ms-navy);
+  color:#fff;
+  padding:0 clamp(20px,5vw,72px) 88px;
+  border-radius:0 0 40px 40px
+}
+#gateLanding .gate-hero-inner {
+  max-width:1180px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:24px
+}
+#gateLanding .gate-brand {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:28px 0 20px;
+  width:100%
+}
+#gateLanding .gate-brand .login-patch {
+  width:48px;
+  height:48px;
+  margin:0;
+  border-radius:0;
+  object-fit:contain
+}
+#gateLanding .gate-brand-name {
+  font-size:22px;
+  font-weight:800;
+  letter-spacing:-0.01em;
+  color:#fff
+}
+#gateLanding .gate-pill {
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--ms-teal);
+  border:1px solid #1F4A55;
+  padding:8px 14px;
+  border-radius:999px
+}
+#gateLanding .gate-title {
+  margin:0;
+  max-width:820px;
+  font-family:inherit;
+  font-weight:800;
+  font-size:clamp(34px,5.2vw,60px);
+  line-height:1.08;
+  letter-spacing:-0.02em;
+  color:#fff
+}
+#gateLanding .gate-lead {
+  margin:0;
+  max-width:520px;
+  font-size:18px;
+  line-height:1.6;
+  color:#AFC0D4
+}
+#gateLanding .gate-hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  padding-top:8px
+}
+#gateLanding .gate-cta {
+  font-family:inherit;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  min-height:48px;
+  padding:16px 32px;
+  border-radius:14px;
+  background:var(--ms-gold);
+  color:var(--ms-ink);
+  border:1px solid var(--ms-gold);
+  transition:transform .2s ease, background .2s ease
+}
+#gateLanding .gate-cta:hover {
+  background:#FFD27A;
+  transform:translateY(-1px)
+}
+#gateLanding .gate-cta.secondary {
+  background:transparent;
+  color:#fff;
+  border-color:#34506C;
+  font-weight:600;
+  padding:15px 28px
+}
+#gateLanding .gate-cta.secondary:hover {
+  border-color:#fff;
+  background:rgba(255,255,255,0.06)
+}
 /* ---------- MENU ---------- */
-#gateLanding .gate-menu { width:100%; max-width:1180px; margin:0 auto; box-sizing:border-box; padding:80px clamp(20px,5vw,72px) 72px; display:flex; flex-direction:column; gap:36px }
-#gateLanding .gate-menu-head { display:flex; flex-direction:column; gap:8px }
-#gateLanding .gate-menu-head h3 { margin:0; font-family:inherit; font-size:32px; font-weight:800; letter-spacing:-0.01em; color:var(--ms-ink) }
-#gateLanding .gate-menu-head p { margin:0; font-size:16px; color:var(--ms-muted) }
-#gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 { display:grid; gap:24px; grid-template-columns:repeat(3, 1fr) }
+#gateLanding .gate-menu {
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+  box-sizing:border-box;
+  padding:80px clamp(20px,5vw,72px) 72px;
+  display:flex;
+  flex-direction:column;
+  gap:36px
+}
+#gateLanding .gate-menu-head {
+  display:flex;
+  flex-direction:column;
+  gap:8px
+}
+#gateLanding .gate-menu-head h3 {
+  margin:0;
+  font-family:inherit;
+  font-size:32px;
+  font-weight:800;
+  letter-spacing:-0.01em;
+  color:var(--ms-ink)
+}
+#gateLanding .gate-menu-head p {
+  margin:0;
+  font-size:16px;
+  color:var(--ms-muted)
+}
+#gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 {
+  display:grid;
+  gap:24px;
+  grid-template-columns:repeat(3, 1fr)
+}
 @media (max-width:900px) {
-  #gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 { grid-template-columns:repeat(2, 1fr) }
+  #gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 {
+    grid-template-columns:repeat(2, 1fr)
+  }
 }
 @media (max-width:640px) {
-  #gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 { grid-template-columns:1fr }
+  #gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 {
+    grid-template-columns:1fr
+  }
 }
-#gateLanding .gate-card { background:#fff; border:1px solid var(--ms-line); border-radius:24px; padding:32px; gap:16px; text-align:left; box-shadow:none; transition:transform .2s ease, border-color .25s ease, box-shadow .25s ease }
-#gateLanding .gate-card:hover { border-color:#C9D3E0; transform:translateY(-4px); box-shadow:0 18px 40px -22px rgba(11,27,43,0.35) }
-#gateLanding .gate-card:focus-visible { outline:3px solid var(--ms-gold); outline-offset:3px }
-#gateLanding .gate-card-icon { width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center }
-#gateLanding .gate-card-icon svg { width:26px; height:26px; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
-#gateLanding .gate-card h3 { margin:0; font-family:inherit; font-size:21px; font-weight:800; color:var(--ms-ink) }
-#gateLanding .gate-card p { margin:0; font-size:15px; line-height:1.6; color:var(--ms-muted) }
-#gateLanding .gate-card-link { margin-top:auto; font-size:15px; font-weight:700 }
+#gateLanding .gate-card {
+  background:#fff;
+  border:1px solid var(--ms-line);
+  border-radius:24px;
+  padding:32px;
+  gap:16px;
+  text-align:left;
+  box-shadow:none;
+  transition:transform .2s ease, border-color .25s ease, box-shadow .25s ease
+}
+#gateLanding .gate-card:hover {
+  border-color:#C9D3E0;
+  transform:translateY(-4px);
+  box-shadow:0 18px 40px -22px rgba(11,27,43,0.35)
+}
+#gateLanding .gate-card:focus-visible {
+  outline:3px solid var(--ms-gold);
+  outline-offset:3px
+}
+#gateLanding .gate-card-icon {
+  width:52px;
+  height:52px;
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center
+}
+#gateLanding .gate-card-icon svg {
+  width:26px;
+  height:26px;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round
+}
+#gateLanding .gate-card h3 {
+  margin:0;
+  font-family:inherit;
+  font-size:21px;
+  font-weight:800;
+  color:var(--ms-ink)
+}
+#gateLanding .gate-card p {
+  margin:0;
+  font-size:15px;
+  line-height:1.6;
+  color:var(--ms-muted)
+}
+#gateLanding .gate-card-link {
+  margin-top:auto;
+  font-size:15px;
+  font-weight:700
+}
 /* warna per kartu */
-#gateCardMasuk .gate-card-icon { background:#FFF3D6 }
-#gateCardMasuk .gate-card-icon svg { stroke:#8A5A00 }
-#gateCardMasuk .gate-card-link { color:#8A5A00 }
+#gateCardMasuk .gate-card-icon {
+  background:#FFF3D6
+}
+#gateCardMasuk .gate-card-icon svg {
+  stroke:#8A5A00
+}
+#gateCardMasuk .gate-card-link {
+  color:#8A5A00
+}
 /* border emas khusus kartu Masuk (ring 1px tambahan supaya tidak menggeser layout) */
-#gateLanding #gateCardMasuk, #gateLanding #gateCardMasuk:hover { border-color:#F2B134; box-shadow:0 0 0 1px #F2B134 }
-#gateLanding #gateCardMasuk:hover { box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35) }
-#gateLanding #gateCardFaq, #gateLanding #gateCardFaq:hover { border-color:#F2B134; box-shadow:0 0 0 1px #F2B134 }
-#gateLanding #gateCardFaq:hover { box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35) }
-#gateLanding #gateCardPortofolio, #gateLanding #gateCardPortofolio:hover { border-color:#F2B134; box-shadow:0 0 0 1px #F2B134 }
-#gateLanding #gateCardPortofolio:hover { box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35) }
-#gateLanding #gateCardPijar, #gateLanding #gateCardPijar:hover, #gateLanding #gateCardPengaduan, #gateLanding #gateCardPengaduan:hover { border-color:#F2B134; box-shadow:0 0 0 1px #F2B134 }
-#gateLanding #gateCardPijar:hover, #gateLanding #gateCardPengaduan:hover { box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35) }
-#gateCardFaq .gate-card-icon { background:#DDF4F0 }
-#gateCardFaq .gate-card-icon svg { stroke:#0F766E }
-#gateCardFaq .gate-card-link { color:#0F766E }
-#gateCardPortofolio .gate-card-icon { background:#E4E9FB }
-#gateCardPortofolio .gate-card-icon svg { stroke:#3949AB }
-#gateCardPortofolio .gate-card-link { color:#3949AB }
-#gateCardPijar .gate-card-icon { background:#DDF4F0 }
-#gateCardPijar .gate-card-icon svg { stroke:#0F766E }
-#gateCardPijar .gate-card-link { color:#0F766E }
-#gateCardPengaduan .gate-card-icon { background:#FDE8E4 }
-#gateCardPengaduan .gate-card-icon svg { stroke:#B42318 }
-#gateCardPengaduan .gate-card-link { color:#B42318 }
+#gateLanding #gateCardMasuk, #gateLanding #gateCardMasuk:hover {
+  border-color:#F2B134;
+  box-shadow:0 0 0 1px #F2B134
+}
+#gateLanding #gateCardMasuk:hover {
+  box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35)
+}
+#gateLanding #gateCardFaq, #gateLanding #gateCardFaq:hover {
+  border-color:#F2B134;
+  box-shadow:0 0 0 1px #F2B134
+}
+#gateLanding #gateCardFaq:hover {
+  box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35)
+}
+#gateLanding #gateCardPortofolio, #gateLanding #gateCardPortofolio:hover {
+  border-color:#F2B134;
+  box-shadow:0 0 0 1px #F2B134
+}
+#gateLanding #gateCardPortofolio:hover {
+  box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35)
+}
+#gateLanding #gateCardPijar, #gateLanding #gateCardPijar:hover, #gateLanding #gateCardPengaduan, #gateLanding #gateCardPengaduan:hover {
+  border-color:#F2B134;
+  box-shadow:0 0 0 1px #F2B134
+}
+#gateLanding #gateCardPijar:hover, #gateLanding #gateCardPengaduan:hover {
+  box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35)
+}
+#gateCardFaq .gate-card-icon {
+  background:#DDF4F0
+}
+#gateCardFaq .gate-card-icon svg {
+  stroke:#0F766E
+}
+#gateCardFaq .gate-card-link {
+  color:#0F766E
+}
+#gateCardPortofolio .gate-card-icon {
+  background:#E4E9FB
+}
+#gateCardPortofolio .gate-card-icon svg {
+  stroke:#3949AB
+}
+#gateCardPortofolio .gate-card-link {
+  color:#3949AB
+}
+#gateCardPijar .gate-card-icon {
+  background:#DDF4F0
+}
+#gateCardPijar .gate-card-icon svg {
+  stroke:#0F766E
+}
+#gateCardPijar .gate-card-link {
+  color:#0F766E
+}
+#gateCardPengaduan .gate-card-icon {
+  background:#FDE8E4
+}
+#gateCardPengaduan .gate-card-icon svg {
+  stroke:#B42318
+}
+#gateCardPengaduan .gate-card-link {
+  color:#B42318
+}
 /* strip "setelah masuk" */
-#gateLanding .gate-after { background:var(--ms-navy); color:#fff; border-radius:24px; padding:28px 32px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px }
-#gateLanding .gate-after strong { font-size:17px; font-weight:700 }
-#gateLanding .gate-after ul { display:flex; flex-wrap:wrap; gap:12px; list-style:none; margin:0; padding:0 }
-#gateLanding .gate-after li { padding:10px 18px; border-radius:999px; background:#17304A; font-size:14px; font-weight:600 }
+#gateLanding .gate-after {
+  background:var(--ms-navy);
+  color:#fff;
+  border-radius:24px;
+  padding:28px 32px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px
+}
+#gateLanding .gate-after strong {
+  font-size:17px;
+  font-weight:700
+}
+#gateLanding .gate-after ul {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  list-style:none;
+  margin:0;
+  padding:0
+}
+#gateLanding .gate-after li {
+  padding:10px 18px;
+  border-radius:999px;
+  background:#17304A;
+  font-size:14px;
+  font-weight:600
+}
 /* footer */
-#gateLanding .gate-foot { width:100%; max-width:1180px; margin:0 auto; box-sizing:border-box; padding:0 clamp(20px,5vw,72px) 40px }
-#gateLanding .gate-foot-inner { border-top:1px solid #DDE3EC; padding-top:24px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; font-size:14px; color:var(--ms-muted) }
+#gateLanding .gate-foot {
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+  box-sizing:border-box;
+  padding:0 clamp(20px,5vw,72px) 40px
+}
+#gateLanding .gate-foot-inner {
+  border-top:1px solid #DDE3EC;
+  padding-top:24px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:12px;
+  font-size:14px;
+  color:var(--ms-muted)
+}
 @media (max-width:640px) {
-  #gateLanding .gate-hero { padding-bottom:56px; border-radius:0 0 28px 28px }
-  #gateLanding .gate-lead { font-size:16px }
-  #gateLanding .gate-cta { width:100%; text-align:center }
-  #gateLanding .gate-menu { padding-top:56px; padding-bottom:48px }
-  #gateLanding .gate-menu-head h3 { font-size:26px }
-  #gateLanding .gate-card { padding:24px }
-  #gateLanding .gate-after { padding:22px 20px }
+  #gateLanding .gate-hero {
+    padding-bottom:56px;
+    border-radius:0 0 28px 28px
+  }
+  #gateLanding .gate-lead {
+    font-size:16px
+  }
+  #gateLanding .gate-cta {
+    width:100%;
+    text-align:center
+  }
+  #gateLanding .gate-menu {
+    padding-top:56px;
+    padding-bottom:48px
+  }
+  #gateLanding .gate-menu-head h3 {
+    font-size:26px
+  }
+  #gateLanding .gate-card {
+    padding:24px
+  }
+  #gateLanding .gate-after {
+    padding:22px 20px
+  }
 }
 @media (prefers-reduced-motion:reduce) {
-  #gateLanding .gate-card, #gateLanding .gate-cta { transition:none }
-  #gateLanding .gate-card:hover { transform:none }
+  #gateLanding .gate-card, #gateLanding .gate-cta {
+    transition:none
+  }
+  #gateLanding .gate-card:hover {
+    transform:none
+  }
 }
-#loginGate #loginBox { --ms-navy:#0B1B2B; --ms-gold:#F2B134; --ms-ink:#0B1B2B; --ms-muted:#5A6B7F; --ms-line:#E3E8F0; --ms-field:#F3F5F9; --ms-edge:#6B7C93; width:min(440px,100%); background:#fff; color:var(--ms-ink); border:1px solid var(--ms-line); border-radius:28px; padding:36px 32px 32px; box-shadow:0 30px 70px -30px rgba(0,0,0,0.65); font-family:'Plus Jakarta Sans', var(--font-body), system-ui, sans-serif }
-#loginGate #loginBox::before { display:none }
-#loginGate #loginBox .login-patch { width:72px; height:72px; margin:0 auto 14px; border-radius:0; object-fit:contain; display:block }
-#loginGate #loginBox h2 { font-family:inherit; font-size:24px; font-weight:800; letter-spacing:-0.01em; color:var(--ms-ink); text-align:center; margin:0 0 6px }
-#loginGate #loginBox p.sub { font-size:14px; line-height:1.55; color:var(--ms-muted); text-align:center; margin:0 0 22px }
+#loginGate #loginBox {
+  --ms-navy:#0B1B2B;
+  --ms-gold:#F2B134;
+  --ms-ink:#0B1B2B;
+  --ms-muted:#5A6B7F;
+  --ms-line:#E3E8F0;
+  --ms-field:#F3F5F9;
+  --ms-edge:#6B7C93;
+  width:min(440px,100%);
+  background:#fff;
+  color:var(--ms-ink);
+  border:1px solid var(--ms-line);
+  border-radius:28px;
+  padding:36px 32px 32px;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,0.65);
+  font-family:'Plus Jakarta Sans', var(--font-body), system-ui, sans-serif
+}
+#loginGate #loginBox::before {
+  display:none
+}
+#loginGate #loginBox .login-patch {
+  width:72px;
+  height:72px;
+  margin:0 auto 14px;
+  border-radius:0;
+  object-fit:contain;
+  display:block
+}
+#loginGate #loginBox h2 {
+  font-family:inherit;
+  font-size:24px;
+  font-weight:800;
+  letter-spacing:-0.01em;
+  color:var(--ms-ink);
+  text-align:center;
+  margin:0 0 6px
+}
+#loginGate #loginBox p.sub {
+  font-size:14px;
+  line-height:1.55;
+  color:var(--ms-muted);
+  text-align:center;
+  margin:0 0 22px
+}
 /* tombol kembali */
-#loginGate #loginBox .gate-back-btn, #loginGate #loginBox .login-sub-back { display:inline-flex; align-items:center; gap:6px; min-height:36px; margin:0 0 10px; padding:0; font-family:inherit; font-size:13px; font-weight:600; color:var(--ms-muted); background:none; border:0; cursor:pointer }
-#loginGate #loginBox .gate-back-btn:hover, #loginGate #loginBox .login-sub-back:hover { color:#8A5A00 }
+#loginGate #loginBox .gate-back-btn, #loginGate #loginBox .login-sub-back {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:36px;
+  margin:0 0 10px;
+  padding:0;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:600;
+  color:var(--ms-muted);
+  background:none;
+  border:0;
+  cursor:pointer
+}
+#loginGate #loginBox .gate-back-btn:hover, #loginGate #loginBox .login-sub-back:hover {
+  color:#8A5A00
+}
 /* chip kelas (diisi myspensab-home.js) */
-#loginGate #loginBox .login-class-chip { display:flex; align-items:center; justify-content:center; gap:8px; width:max-content; margin:0 auto 16px; padding:7px 16px; border-radius:999px; background:#FFF3D6; color:#8A5A00; font-size:13px; font-weight:800; letter-spacing:0.02em }
-#loginGate #loginBox .login-class-chip[hidden] { display:none }
+#loginGate #loginBox .login-class-chip {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:max-content;
+  margin:0 auto 16px;
+  padding:7px 16px;
+  border-radius:999px;
+  background:#FFF3D6;
+  color:#8A5A00;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:0.02em
+}
+#loginGate #loginBox .login-class-chip[hidden] {
+  display:none
+}
 /* tab Murid / Guru */
-#loginGate #loginBox .login-tabs { background:var(--ms-field); border:1.5px solid var(--ms-edge); border-radius:999px; padding:4px; margin-bottom:22px }
-#loginGate #loginBox .login-tab { font-family:inherit; font-size:14px; font-weight:600; color:var(--ms-muted); min-height:42px; padding:0 }
-#loginGate #loginBox .login-tab:hover:not(.active) { color:var(--ms-ink) }
-#loginGate #loginBox .login-tab.active { background:var(--ms-navy); color:#fff; font-weight:700 }
+#loginGate #loginBox .login-tabs {
+  background:var(--ms-field);
+  border:1.5px solid var(--ms-edge);
+  border-radius:999px;
+  padding:4px;
+  margin-bottom:22px
+}
+#loginGate #loginBox .login-tab {
+  font-family:inherit;
+  font-size:14px;
+  font-weight:600;
+  color:var(--ms-muted);
+  min-height:42px;
+  padding:0
+}
+#loginGate #loginBox .login-tab:hover:not(.active) {
+  color:var(--ms-ink)
+}
+#loginGate #loginBox .login-tab.active {
+  background:var(--ms-navy);
+  color:#fff;
+  font-weight:700
+}
 /* field */
-#loginGate #loginBox .login-field { margin-bottom:16px }
-#loginGate #loginBox .login-field label { font-family:inherit; font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--ms-muted); margin-bottom:8px }
-#loginGate #loginBox .login-field input, #loginGate #loginBox .login-field select, #loginGate #loginBox .login-field select#loginAdminAccount { width:100%; min-height:50px; box-sizing:border-box; background:var(--ms-field); color:var(--ms-ink); border:1.5px solid var(--ms-edge); border-radius:14px; padding:12px 16px; font-family:inherit; font-size:15px; transition:border-color .2s ease, box-shadow .2s ease, background .2s ease }
-#loginGate #loginBox .login-field input::placeholder { color:#7A8899 }
-#loginGate #loginBox .login-field input:focus, #loginGate #loginBox .login-field select:focus { outline:none; background:#fff; border-color:var(--ms-gold); box-shadow:0 0 0 4px rgba(242,177,52,0.25) }
+#loginGate #loginBox .login-field {
+  margin-bottom:16px
+}
+#loginGate #loginBox .login-field label {
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--ms-muted);
+  margin-bottom:8px
+}
+#loginGate #loginBox .login-field input, #loginGate #loginBox .login-field select, #loginGate #loginBox .login-field select#loginAdminAccount {
+  width:100%;
+  min-height:50px;
+  box-sizing:border-box;
+  background:var(--ms-field);
+  color:var(--ms-ink);
+  border:1.5px solid var(--ms-edge);
+  border-radius:14px;
+  padding:12px 16px;
+  font-family:inherit;
+  font-size:15px;
+  transition:border-color .2s ease, box-shadow .2s ease, background .2s ease
+}
+#loginGate #loginBox .login-field input::placeholder {
+  color:#7A8899
+}
+#loginGate #loginBox .login-field input:focus, #loginGate #loginBox .login-field select:focus {
+  outline:none;
+  background:#fff;
+  border-color:var(--ms-gold);
+  box-shadow:0 0 0 4px rgba(242,177,52,0.25)
+}
 /* tombol masuk */
-#loginGate #loginBox .login-submit { width:100%; min-height:52px; margin-top:10px; background:var(--ms-gold); color:var(--ms-ink); border:1px solid var(--ms-gold); border-radius:14px; font-family:inherit; font-size:16px; font-weight:800; cursor:pointer; transition:transform .2s ease, background .2s ease }
-#loginGate #loginBox .login-submit:hover { background:#FFD27A; transform:translateY(-1px) }
-#loginGate #loginBox .login-submit:focus-visible, #loginGate #loginBox .login-tab:focus-visible, #loginGate #loginBox .gate-back-btn:focus-visible { outline:3px solid var(--ms-gold); outline-offset:2px }
+#loginGate #loginBox .login-submit {
+  width:100%;
+  min-height:52px;
+  margin-top:10px;
+  background:var(--ms-gold);
+  color:var(--ms-ink);
+  border:1px solid var(--ms-gold);
+  border-radius:14px;
+  font-family:inherit;
+  font-size:16px;
+  font-weight:800;
+  cursor:pointer;
+  transition:transform .2s ease, background .2s ease
+}
+#loginGate #loginBox .login-submit:hover {
+  background:#FFD27A;
+  transform:translateY(-1px)
+}
+#loginGate #loginBox .login-submit:focus-visible, #loginGate #loginBox .login-tab:focus-visible, #loginGate #loginBox .gate-back-btn:focus-visible {
+  outline:3px solid var(--ms-gold);
+  outline-offset:2px
+}
 /* pesan error */
-#loginGate #loginBox .login-error { font-family:inherit; font-size:13.5px; font-weight:600; color:#B42318; text-align:center; margin:12px 0 0; min-height:18px }
+#loginGate #loginBox .login-error {
+  font-family:inherit;
+  font-size:13.5px;
+  font-weight:600;
+  color:#B42318;
+  text-align:center;
+  margin:12px 0 0;
+  min-height:18px
+}
 /* pilihan jenis akses staf */
-#loginGate #loginBox .login-staff-choices p { font-size:14px; color:var(--ms-muted) }
-#loginGate #loginBox .login-staff-choice { min-height:50px; border-radius:14px; font-family:inherit; font-size:15px; font-weight:800; background:var(--ms-gold); color:var(--ms-ink); border:1px solid var(--ms-gold) }
-#loginGate #loginBox .login-staff-choice:hover { background:#FFD27A }
-#loginGate #loginBox .login-staff-choice.secondary { background:#fff; color:var(--ms-ink); border:1.5px solid var(--ms-edge) }
-#loginGate #loginBox .login-staff-choice.secondary:hover { border-color:var(--ms-navy); color:var(--ms-ink) }
+#loginGate #loginBox .login-staff-choices p {
+  font-size:14px;
+  color:var(--ms-muted)
+}
+#loginGate #loginBox .login-staff-choice {
+  min-height:50px;
+  border-radius:14px;
+  font-family:inherit;
+  font-size:15px;
+  font-weight:800;
+  background:var(--ms-gold);
+  color:var(--ms-ink);
+  border:1px solid var(--ms-gold)
+}
+#loginGate #loginBox .login-staff-choice:hover {
+  background:#FFD27A
+}
+#loginGate #loginBox .login-staff-choice.secondary {
+  background:#fff;
+  color:var(--ms-ink);
+  border:1.5px solid var(--ms-edge)
+}
+#loginGate #loginBox .login-staff-choice.secondary:hover {
+  border-color:var(--ms-navy);
+  color:var(--ms-ink)
+}
 @media (max-width:640px) {
-  #loginGate #loginBox { padding:28px 20px 24px; border-radius:24px }
-  #loginGate #loginBox h2 { font-size:22px }
+  #loginGate #loginBox {
+    padding:28px 20px 24px;
+    border-radius:24px
+  }
+  #loginGate #loginBox h2 {
+    font-size:22px
+  }
 }
 @media (max-width: 860px) {
-  .gate-hero-actions { padding-inline: 12px }
+  .gate-hero-actions {
+    padding-inline: 12px
+  }
 }
 /* ===== LIQUID GLASS v4 ===== */
 /* ---------- HERO: pill dan tombol (gaya gambar 1) ---------- */
-#gateLanding .gate-pill { background: rgba(43,179,163,0.10); -webkit-backdrop-filter:blur(16px) saturate(160%); backdrop-filter:blur(16px) saturate(160%); border:1px solid rgba(43,179,163,0.45); box-shadow:inset 0 1px 0 rgba(255,255,255,0.18) }
-#gateLanding .gate-cta { border-radius:999px; background:linear-gradient(180deg, rgba(255,205,110,0.95), rgba(242,177,52,0.82)); border:1px solid rgba(255,255,255,0.40); box-shadow:inset 0 1px 0 rgba(255,255,255,0.60), 0 10px 24px -12px rgba(242,177,52,0.7) }
-#gateLanding .gate-cta:hover { background:linear-gradient(180deg, rgba(255,220,140,1), rgba(242,177,52,0.92)) }
-#gateLanding .gate-cta.secondary { border-radius:999px; background:rgba(255,255,255,0.08); -webkit-backdrop-filter:blur(16px) saturate(160%); backdrop-filter:blur(16px) saturate(160%); border:1px solid rgba(255,255,255,0.28); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25); color:#fff }
-#gateLanding .gate-cta.secondary:hover { background:rgba(255,255,255,0.16); border-color:rgba(255,255,255,0.5) }
+#gateLanding .gate-pill {
+  background: rgba(43,179,163,0.10);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  backdrop-filter:blur(16px) saturate(160%);
+  border:1px solid rgba(43,179,163,0.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.18)
+}
+#gateLanding .gate-cta {
+  border-radius:999px;
+  background:linear-gradient(180deg, rgba(255,205,110,0.95), rgba(242,177,52,0.82));
+  border:1px solid rgba(255,255,255,0.40);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.60), 0 10px 24px -12px rgba(242,177,52,0.7)
+}
+#gateLanding .gate-cta:hover {
+  background:linear-gradient(180deg, rgba(255,220,140,1), rgba(242,177,52,0.92))
+}
+#gateLanding .gate-cta.secondary {
+  border-radius:999px;
+  background:rgba(255,255,255,0.08);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  backdrop-filter:blur(16px) saturate(160%);
+  border:1px solid rgba(255,255,255,0.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.25);
+  color:#fff
+}
+#gateLanding .gate-cta.secondary:hover {
+  background:rgba(255,255,255,0.16);
+  border-color:rgba(255,255,255,0.5)
+}
 /* ---------- KARTU: dasar kaca, sudut lengkung ---------- */
-#gateLanding #gateCardMasuk, #gateLanding #gateCardFaq, #gateLanding #gateCardPijar, #gateLanding #gateCardPengaduan, #gateLanding #gateCardPortofolio { position:relative; overflow:hidden; border-radius:32px; -webkit-backdrop-filter:blur(20px) saturate(170%); backdrop-filter:blur(20px) saturate(170%); transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease }
+#gateLanding #gateCardMasuk, #gateLanding #gateCardFaq, #gateLanding #gateCardPijar, #gateLanding #gateCardPengaduan, #gateLanding #gateCardPortofolio {
+  position:relative;
+  overflow:hidden;
+  border-radius:32px;
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+  transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease
+}
 /* kilau halus di bagian atas kartu */
-#gateLanding #gateCardMasuk::before, #gateLanding #gateCardFaq::before, #gateLanding #gateCardPijar::before, #gateLanding #gateCardPengaduan::before, #gateLanding #gateCardPortofolio::before { content:""; position:absolute; top:0; left:0; right:0; height:50%; border-radius:32px 32px 0 0; background:linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0)); pointer-events:none }
+#gateLanding #gateCardMasuk::before, #gateLanding #gateCardFaq::before, #gateLanding #gateCardPijar::before, #gateLanding #gateCardPengaduan::before, #gateLanding #gateCardPortofolio::before {
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:50%;
+  border-radius:32px 32px 0 0;
+  background:linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0));
+  pointer-events:none
+}
 /* ---------- WARNA: satu kartu satu warna ---------- */
-#gateLanding #gateCardMasuk { background:linear-gradient(150deg, rgba(104,72,12,0.94), rgba(58,40,8,0.92)); border:1px solid rgba(242,177,52,0.55); box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 36px -16px rgba(242,177,52,0.40) }
-#gateLanding #gateCardFaq { background:linear-gradient(150deg, rgba(16,92,88,0.94), rgba(10,52,52,0.92)); border:1px solid rgba(43,179,163,0.55); box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 36px -16px rgba(43,179,163,0.40) }
-#gateLanding #gateCardPijar { background:linear-gradient(150deg, rgba(28,62,128,0.94), rgba(16,36,80,0.92)); border:1px solid rgba(96,150,240,0.55); box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 36px -16px rgba(96,150,240,0.40) }
-#gateLanding #gateCardPengaduan { background:linear-gradient(150deg, rgba(124,36,56,0.94), rgba(72,20,34,0.92)); border:1px solid rgba(240,100,120,0.55); box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 36px -16px rgba(240,100,120,0.40) }
-#gateLanding #gateCardPortofolio { background:linear-gradient(150deg, rgba(62,50,140,0.94), rgba(36,28,86,0.92)); border:1px solid rgba(140,130,240,0.55); box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 36px -16px rgba(140,130,240,0.40) }
+#gateLanding #gateCardMasuk {
+  background:linear-gradient(150deg, rgba(104,72,12,0.94), rgba(58,40,8,0.92));
+  border:1px solid rgba(242,177,52,0.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 36px -16px rgba(242,177,52,0.40)
+}
+#gateLanding #gateCardFaq {
+  background:linear-gradient(150deg, rgba(16,92,88,0.94), rgba(10,52,52,0.92));
+  border:1px solid rgba(43,179,163,0.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 36px -16px rgba(43,179,163,0.40)
+}
+#gateLanding #gateCardPijar {
+  background:linear-gradient(150deg, rgba(28,62,128,0.94), rgba(16,36,80,0.92));
+  border:1px solid rgba(96,150,240,0.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 36px -16px rgba(96,150,240,0.40)
+}
+#gateLanding #gateCardPengaduan {
+  background:linear-gradient(150deg, rgba(124,36,56,0.94), rgba(72,20,34,0.92));
+  border:1px solid rgba(240,100,120,0.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 36px -16px rgba(240,100,120,0.40)
+}
+#gateLanding #gateCardPortofolio {
+  background:linear-gradient(150deg, rgba(62,50,140,0.94), rgba(36,28,86,0.92));
+  border:1px solid rgba(140,130,240,0.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 36px -16px rgba(140,130,240,0.40)
+}
 /* hover: naik sedikit, tepi makin terang */
-#gateLanding #gateCardMasuk:hover, #gateLanding #gateCardFaq:hover, #gateLanding #gateCardPijar:hover, #gateLanding #gateCardPengaduan:hover, #gateLanding #gateCardPortofolio:hover { transform:translateY(-5px); border-color:rgba(255,255,255,0.55) }
+#gateLanding #gateCardMasuk:hover, #gateLanding #gateCardFaq:hover, #gateLanding #gateCardPijar:hover, #gateLanding #gateCardPengaduan:hover, #gateLanding #gateCardPortofolio:hover {
+  transform:translateY(-5px);
+  border-color:rgba(255,255,255,0.55)
+}
 /* ---------- KOTAK IKON: kaca terang, lengkung ---------- */
-#gateLanding #gateCardMasuk .gate-card-icon, #gateLanding #gateCardFaq .gate-card-icon, #gateLanding #gateCardPijar .gate-card-icon, #gateLanding #gateCardPengaduan .gate-card-icon, #gateLanding #gateCardPortofolio .gate-card-icon { width:56px; height:56px; border-radius:20px; background:linear-gradient(150deg, rgba(255,255,255,0.92), rgba(255,255,255,0.58)); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.80); box-shadow:inset 0 1px 0 rgba(255,255,255,1), 0 8px 18px -8px rgba(0,0,0,0.45) }
-#gateLanding #gateCardMasuk .gate-card-icon svg { stroke:#B26A00 }
-#gateLanding #gateCardFaq .gate-card-icon svg { stroke:#0F766E }
-#gateLanding #gateCardPijar .gate-card-icon svg { stroke:#1D4ED8 }
-#gateLanding #gateCardPengaduan .gate-card-icon svg { stroke:#C2331F }
-#gateLanding #gateCardPortofolio .gate-card-icon svg { stroke:#4338CA }
+#gateLanding #gateCardMasuk .gate-card-icon, #gateLanding #gateCardFaq .gate-card-icon, #gateLanding #gateCardPijar .gate-card-icon, #gateLanding #gateCardPengaduan .gate-card-icon, #gateLanding #gateCardPortofolio .gate-card-icon {
+  width:56px;
+  height:56px;
+  border-radius:20px;
+  background:linear-gradient(150deg, rgba(255,255,255,0.92), rgba(255,255,255,0.58));
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,0.80);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,1), 0 8px 18px -8px rgba(0,0,0,0.45)
+}
+#gateLanding #gateCardMasuk .gate-card-icon svg {
+  stroke:#B26A00
+}
+#gateLanding #gateCardFaq .gate-card-icon svg {
+  stroke:#0F766E
+}
+#gateLanding #gateCardPijar .gate-card-icon svg {
+  stroke:#1D4ED8
+}
+#gateLanding #gateCardPengaduan .gate-card-icon svg {
+  stroke:#C2331F
+}
+#gateLanding #gateCardPortofolio .gate-card-icon svg {
+  stroke:#4338CA
+}
 /* ---------- TEKS ---------- */
-#gateLanding #gateCardMasuk h3, #gateLanding #gateCardFaq h3, #gateLanding #gateCardPijar h3, #gateLanding #gateCardPengaduan h3, #gateLanding #gateCardPortofolio h3 { color:#FFFFFF }
-#gateLanding #gateCardMasuk p, #gateLanding #gateCardFaq p, #gateLanding #gateCardPijar p, #gateLanding #gateCardPengaduan p, #gateLanding #gateCardPortofolio p { color:rgba(255,255,255,0.78) }
-#gateLanding #gateCardMasuk .gate-card-link { color:#FFD27A }
-#gateLanding #gateCardFaq .gate-card-link { color:#7EE7D8 }
-#gateLanding #gateCardPijar .gate-card-link { color:#9CC4FF }
-#gateLanding #gateCardPengaduan .gate-card-link { color:#FDA4AF }
-#gateLanding #gateCardPortofolio .gate-card-link { color:#B4BCFF }
+#gateLanding #gateCardMasuk h3, #gateLanding #gateCardFaq h3, #gateLanding #gateCardPijar h3, #gateLanding #gateCardPengaduan h3, #gateLanding #gateCardPortofolio h3 {
+  color:#FFFFFF
+}
+#gateLanding #gateCardMasuk p, #gateLanding #gateCardFaq p, #gateLanding #gateCardPijar p, #gateLanding #gateCardPengaduan p, #gateLanding #gateCardPortofolio p {
+  color:rgba(255,255,255,0.78)
+}
+#gateLanding #gateCardMasuk .gate-card-link {
+  color:#FFD27A
+}
+#gateLanding #gateCardFaq .gate-card-link {
+  color:#7EE7D8
+}
+#gateLanding #gateCardPijar .gate-card-link {
+  color:#9CC4FF
+}
+#gateLanding #gateCardPengaduan .gate-card-link {
+  color:#FDA4AF
+}
+#gateLanding #gateCardPortofolio .gate-card-link {
+  color:#B4BCFF
+}
 /* ---------- STRIP "Setelah masuk" ---------- */
-#gateLanding .gate-after { border-radius:32px; background:rgba(11,27,43,0.92); border:1px solid rgba(255,255,255,0.18); box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 14px 34px -16px rgba(11,27,43,0.5) }
-#gateLanding .gate-after li { background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.18) }
+#gateLanding .gate-after {
+  border-radius:32px;
+  background:rgba(11,27,43,0.92);
+  border:1px solid rgba(255,255,255,0.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 14px 34px -16px rgba(11,27,43,0.5)
+}
+#gateLanding .gate-after li {
+  background:rgba(255,255,255,0.10);
+  border:1px solid rgba(255,255,255,0.18)
+}
 /* kartu <a> tanpa garis bawah */
-#gateLanding a.gate-card { text-decoration:none; color:inherit }
+#gateLanding a.gate-card {
+  text-decoration:none;
+  color:inherit
+}
 /* ===== TATA LETAK 5 KARTU: satu baris ===== */
-#gateLanding .gate-menu { max-width:1400px }
-#gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 { grid-template-columns:repeat(5, 1fr); gap:18px }
-#gateLanding .gate-card { padding:24px 20px }
-#gateLanding .gate-card h3 { font-size:19px }
-#gateLanding .gate-card p { font-size:14px }
+#gateLanding .gate-menu {
+  max-width:1400px
+}
+#gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 {
+  grid-template-columns:repeat(5, 1fr);
+  gap:18px
+}
+#gateLanding .gate-card {
+  padding:24px 20px
+}
+#gateLanding .gate-card h3 {
+  font-size:19px
+}
+#gateLanding .gate-card p {
+  font-size:14px
+}
 @media (max-width:1200px) {
-  #gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 { grid-template-columns:repeat(6, 1fr) }
-  #gateLanding .gate-card-grid > .gate-card { grid-column:span 2 }
+  #gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 {
+    grid-template-columns:repeat(6, 1fr)
+  }
+  #gateLanding .gate-card-grid > .gate-card {
+    grid-column:span 2
+  }
   /* baris kedua (2 kartu) dipusatkan */
-  #gateLanding .gate-card-grid > .gate-card:nth-child(4) { grid-column:2 / span 2 }
-  #gateLanding .gate-card-grid > .gate-card:nth-child(5) { grid-column:4 / span 2 }
+  #gateLanding .gate-card-grid > .gate-card:nth-child(4) {
+    grid-column:2 / span 2
+  }
+  #gateLanding .gate-card-grid > .gate-card:nth-child(5) {
+    grid-column:4 / span 2
+  }
 }
 @media (max-width:700px) {
-  #gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 { grid-template-columns:1fr }
-  #gateLanding .gate-card-grid > .gate-card, #gateLanding .gate-card-grid > .gate-card:nth-child(4), #gateLanding .gate-card-grid > .gate-card:nth-child(5) { grid-column:auto }
+  #gateLanding .gate-card-grid, #gateLanding .gate-card-grid.cols-3 {
+    grid-template-columns:1fr
+  }
+  #gateLanding .gate-card-grid > .gate-card, #gateLanding .gate-card-grid > .gate-card:nth-child(4), #gateLanding .gate-card-grid > .gate-card:nth-child(5) {
+    grid-column:auto
+  }
 }
