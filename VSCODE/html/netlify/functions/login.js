@@ -280,22 +280,15 @@ exports.handler = async (event) => {
         };
       }
       const studentKey = keyFor('student', requestedClassId, name.toLowerCase());
-      const studentWait = await checkLock(studentKey);
+      const [studentWait, snap] = await Promise.all([
+        checkLock(studentKey),
+        db.collection('students')
+          .where('classId', '==', requestedClassId)
+          .where('name', '==', name)
+          .limit(1)
+          .get()
+      ]);
       if (studentWait) return tooMany(corsHeaders, studentWait);
-      const snap = await db
-        .collection('students')
-        .where(
-          'classId',
-          '==',
-          requestedClassId
-        )
-        .where(
-          'name',
-          '==',
-          name
-        )
-        .limit(1)
-        .get();
 
         if (snap.empty) {
           await recordFail(studentKey);

@@ -78,9 +78,11 @@ exports.handler = async event => {
   try {
     const db = getFirestore();
     const guruKey = keyFor('guru', teacherId);
-    const guruWait = await checkLock(guruKey);
+    const [guruWait, snapshot] = await Promise.all([
+      checkLock(guruKey),
+      db.collection('teachers').doc(teacherId).get()
+    ]);
     if (guruWait) return reply(429, headers, { ok: false, error: `Terlalu banyak percobaan. Coba lagi dalam ${guruWait} detik.` });
-    const snapshot = await db.collection('teachers').doc(teacherId).get();
     const account = snapshot.exists ? snapshot.data() : null;
     if (!account || account.status !== 'active' || !await verifyPassword(password, account.passwordHash)) {
       await recordFail(guruKey);

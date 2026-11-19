@@ -1,16 +1,16 @@
 :root {
-  --bg-void:#0a0d1a;
-  --bg-deep:#12172b;
-  --bg-panel:#171d35;
-  --bg-panel-hi:#1e2544;
-  --line:rgba(242,183,5,0.14);
-  --line-soft:rgba(255,255,255,0.08);
-  --gold:#f2b705;
-  --gold-soft:#f7d158;
-  --teal:#2fd4c4;
-  --text-hi:#f5f3ec;
-  --text-mid:#b9bfd6;
-  --text-low:#7c8299;
+  --bg-void:#091a42;
+  --bg-deep:#10295c;
+  --bg-panel:#173a78;
+  --bg-panel-hi:#214a91;
+  --line:rgba(190,216,255,0.24);
+  --line-soft:rgba(255,255,255,0.16);
+  --gold:#70aaff;
+  --gold-soft:#b2d1ff;
+  --teal:#d4e5ff;
+  --text-hi:#f5f8ff;
+  --text-mid:#c8d8f2;
+  --text-low:#9fb5dc;
   --radius-lg:28px;
   --radius-md:18px;
   --radius-sm:10px;
@@ -64,7 +64,7 @@ body {
   height:520px;
   top:-160px;
   left:-160px;
-  background:radial-gradient(circle, rgba(242,183,5,0.16), transparent 70%)
+  background:radial-gradient(circle, rgba(74,137,235,0.20), transparent 70%)
 }
 .glow-orb.two {
   width:460px;
@@ -125,7 +125,7 @@ nav {
   font-weight:700;
   font-size:13px;
   color:var(--bg-void);
-  box-shadow:0 0 0 3px rgba(242,183,5,0.14);
+  box-shadow:0 0 0 3px rgba(87,146,231,0.20);
   object-fit:cover
 }
 .nav-brand .wordmark {
@@ -145,9 +145,9 @@ nav {
   flex-shrink:0;
   min-width:74px;
   padding:6px 15px;
-  border:1px solid rgba(242,183,5,0.34);
+  border:1px solid rgba(112,170,255,0.36);
   border-radius:999px;
-  background:rgba(242,183,5,0.09);
+  background:rgba(112,170,255,0.12);
   color:var(--gold-soft);
   font-family:var(--font-mono);
   font-size:10.5px;
@@ -393,7 +393,7 @@ nav {
   inset:0;
   z-index:-1;
   pointer-events:none;
-  background:radial-gradient(460px circle at var(--sx,50%) var(--sy,32%), rgba(242,183,5,0.09), transparent 60%)
+  background:radial-gradient(460px circle at var(--sx,50%) var(--sy,32%), rgba(112,170,255,0.12), transparent 60%)
 }
 .eyebrow {
   font-family:var(--font-mono);
@@ -469,10 +469,10 @@ nav {
 @keyframes patchPulse {
   0%,
     100% {
-    filter:drop-shadow(0 0 0 rgba(242,183,5,0))
+    filter:drop-shadow(0 0 0 rgba(112,170,255,0))
   }
   50% {
-    filter:drop-shadow(0 0 20px rgba(242,183,5,0.32))
+    filter:drop-shadow(0 0 20px rgba(112,170,255,0.32))
   }
 }
 @keyframes spinSlow {
@@ -609,7 +609,7 @@ nav {
   width:220px;
   height:220px;
   border-radius:50%;
-  background:radial-gradient(circle, rgba(242,183,5,0.10), transparent 70%)
+  background:radial-gradient(circle, rgba(112,170,255,0.14), transparent 70%)
 }
 .lead-card.teal::before {
   background:radial-gradient(circle, rgba(47,212,196,0.12), transparent 70%)
@@ -627,7 +627,7 @@ nav {
   font-size:24px;
   color:var(--bg-void);
   background:linear-gradient(135deg, var(--gold), var(--gold-soft));
-  box-shadow:0 0 0 4px rgba(242,183,5,0.12)
+  box-shadow:0 0 0 4px rgba(112,170,255,0.16)
 }
 .lead-card.teal .avatar-ring {
   background:linear-gradient(135deg, var(--teal), #7ff0e4);
@@ -1553,7 +1553,7 @@ footer p {
   width:220px;
   height:220px;
   border-radius:50%;
-  background:radial-gradient(circle, rgba(242,183,5,0.12), transparent 70%)
+  background:radial-gradient(circle, rgba(75,137,236,0.16), transparent 70%)
 }
 .login-patch {
   width: 70px;
@@ -1820,15 +1820,15 @@ a:focus-visible,
   background:rgba(255,255,255,0.09)
 }
 body.light-mode {
-  --bg-void:#f6f3ec;
-  --bg-deep:#efe9db;
-  --bg-panel:#ffffff;
-  --bg-panel-hi:#fbf8f0;
-  --line:rgba(184,131,0,0.18);
-  --line-soft:rgba(20,20,20,0.09);
-  --text-hi:#181a1f;
-  --text-mid:#4b4f5c;
-  --text-low:#7a7f8c
+  --bg-void:#8eb6f2;
+  --bg-deep:#a9c9f8;
+  --bg-panel:rgba(224,237,255,0.78);
+  --bg-panel-hi:rgba(245,249,255,0.88);
+  --line:rgba(255,255,255,0.48);
+  --line-soft:rgba(32,75,151,0.18);
+  --text-hi:#10285d;
+  --text-mid:#294777;
+  --text-low:#49648f
 }
 body.light-mode .starfield {
   opacity:0.18
@@ -1837,7 +1837,7 @@ body.light-mode .glow-orb {
   opacity:0.5
 }
 body.light-mode .hero h1 {
-  background:linear-gradient(180deg, var(--text-hi) 40%, #b88300 100%);
+  background:linear-gradient(180deg, var(--text-hi) 40%, #174fc4 100%);
   -webkit-background-clip:text;
   background-clip:text;
   color:transparent
@@ -2336,7 +2336,7 @@ body.light-mode .geo-admin-field input {
   padding:12px 16px;
   border:1px solid var(--gold);
   border-radius:14px;
-  background:linear-gradient(140deg,rgba(242,183,5,0.1),rgba(23,29,53,0.78))
+  background:linear-gradient(140deg,rgba(112,170,255,0.16),rgba(23,49,95,0.76))
 }
 .admin-class-controls[hidden] {
   display:none !important
@@ -2699,8 +2699,8 @@ body.light-mode .geo-admin-field input {
   font-family:var(--font-mono);
   font-size:10px;
   color:var(--gold-soft);
-  border:1px solid rgba(242,183,5,0.35);
-  background:rgba(242,183,5,0.08);
+  border:1px solid rgba(112,170,255,0.36);
+  background:rgba(112,170,255,0.12);
   padding:6px 10px;
   border-radius:8px;
   cursor:pointer;
@@ -2710,7 +2710,7 @@ body.light-mode .geo-admin-field input {
 }
 .absen-izin-view-btn:hover,
   .absen-sakit-view-btn:hover {
-  background:rgba(242,183,5,0.18)
+  background:rgba(112,170,255,0.24)
 }
 @media (max-width:640px) {
   .izin-panel,
@@ -2853,8 +2853,8 @@ body.gate-pending > .nav-wrap#navWrap,
   inset: 0;
   z-index: 9999;
   overflow-y: auto;
-  background: #0B1B2B;
-  color: #FFFFFF;
+  background:linear-gradient(135deg,#4f83df 0%,#9fc3fa 48%,#6d99e8 100%);
+  color:var(--text-hi);
   display: flex;
   justify-content: center;
   padding: 40px 20px;
@@ -2899,7 +2899,7 @@ body.gate-pending > .nav-wrap#navWrap,
   cursor: pointer
 }
 .selection-close:hover {
-  border-color: #F2B134;
+  border-color:var(--gold);
   color: #FFFFFF;
   transform: translateY(-4px)
 }
@@ -2914,7 +2914,7 @@ body.gate-pending > .nav-wrap#navWrap,
   margin: 0;
   font-size: 17px;
   line-height: 1.6;
-  color: #AFC0D4
+  color:var(--text-mid)
 }
 .grade-section h2,
   .class-list-header h2 {
@@ -2937,28 +2937,28 @@ body.gate-pending > .nav-wrap#navWrap,
   align-items: flex-start;
   gap: 4px;
   padding: 24px;
-  border: 1.5px solid #24405C;
+  border:1px solid var(--line);
   border-radius: 20px;
-  background: #14293F;
-  color: #FFFFFF;
+  background:var(--bg-panel);
+  color:var(--text-hi);
   font: inherit;
   text-align: left;
   transition: all 0.2s ease;
   cursor: pointer
 }
 .grade-card:hover {
-  border-color: #F2B134;
+  border-color:var(--gold);
   transform: translateY(-4px)
 }
 .grade-card.is-active {
-  border-color: #F2B134;
-  background: #1D3550
+  border-color:var(--gold);
+  background:var(--bg-panel-hi)
 }
 .grade-number {
   font-size: 40px;
   font-weight: 800;
   line-height: 1;
-  color: #F2B134
+  color:var(--gold)
 }
 .grade-name {
   margin-top: 12px;
@@ -2967,7 +2967,7 @@ body.gate-pending > .nav-wrap#navWrap,
 }
 .grade-description {
   font-size: 14px;
-  color: #AFC0D4
+  color:var(--text-mid)
 }
 /* daftar kelas */
 .class-list-header {
@@ -2980,7 +2980,7 @@ body.gate-pending > .nav-wrap#navWrap,
 .selected-grade {
   padding: 8px 16px;
   border-radius: 999px;
-  background: #17304A;
+  background:var(--bg-panel-hi);
   font-size: 14px;
   font-weight: 700
 }
@@ -2994,16 +2994,16 @@ body.gate-pending > .nav-wrap#navWrap,
   align-items: center;
   gap: 16px;
   padding: 18px 22px;
-  border: 1.5px solid #24405C;
+  border:1px solid var(--line);
   border-radius: 18px;
-  background: #14293F;
-  color: #FFFFFF;
+  background:var(--bg-panel);
+  color:var(--text-hi);
   font: inherit;
   text-align: left;
   cursor: pointer
 }
 .class-card:hover {
-  border-color: #F2B134
+  border-color:var(--gold)
 }
 .class-letter {
   width: 48px;
@@ -3013,8 +3013,8 @@ body.gate-pending > .nav-wrap#navWrap,
   align-items: center;
   justify-content: center;
   border-radius: 14px;
-  background: #F2B134;
-  color: #0B1B2B;
+  background:linear-gradient(145deg,#5a96ff,#2858bb);
+  color:#ffffff;
   font-size: 20px;
   font-weight: 800
 }
@@ -3029,14 +3029,14 @@ body.gate-pending > .nav-wrap#navWrap,
 }
 .class-info small {
   font-size: 14px;
-  color: #AFC0D4
+  color:var(--text-mid)
 }
 .class-arrow {
   font-size: 22px;
-  color: #F2B134
+  color:var(--gold)
 }
 .class-selection button:focus-visible {
-  outline: 3px solid #F2B134;
+  outline:3px solid var(--gold);
   outline-offset: 3px
 }
 .jurnal-guru-name {
@@ -3048,8 +3048,8 @@ body.gate-pending > .nav-wrap#navWrap,
   letter-spacing:0.3px
 }
 .notif-panel {
-  background:linear-gradient(150deg, rgba(242,183,5,0.10), rgba(47,212,196,0.06));
-  border:1px solid rgba(242,183,5,0.28);
+  background:linear-gradient(150deg,rgba(112,170,255,0.16),rgba(198,220,255,0.08));
+  border:1px solid rgba(112,170,255,0.34);
   border-radius:var(--radius-md);
   padding:20px 22px;
   margin-bottom:22px

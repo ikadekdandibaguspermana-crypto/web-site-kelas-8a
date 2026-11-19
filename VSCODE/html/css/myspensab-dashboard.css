@@ -1,10 +1,13 @@
-/* ===== MySpensab Dashboard (glass gelap) ===== */
+/* ===== MySpensab Dashboard (kaca biru bergradasi) ===== */
 body #gateLanding.ds {
-  --ds-blue:#2f7bff;
-  --ds-text:#f1f5ff;
-  --ds-mute:#9fb0d8;
-  --ds-line:rgba(130,160,255,0.22);
-  background: radial-gradient(900px circle at 85% 0%, rgba(47,123,255,0.18), transparent 60%), radial-gradient(700px circle at 0% 100%, rgba(30,70,200,0.20), transparent 60%), linear-gradient(160deg,#050b1f,#081538 60%,#050b1f);
+  --ds-blue:#174fc4;
+  --ds-text:#10285d;
+  --ds-mute:#344d7d;
+  --ds-line:rgba(255,255,255,0.48);
+  background:
+    radial-gradient(900px circle at 84% 0%, rgba(211,229,255,0.74), transparent 62%),
+    radial-gradient(850px circle at 6% 100%, rgba(48,103,207,0.72), transparent 58%),
+    linear-gradient(135deg,#4f83df 0%,#9fc3fa 48%,#6d99e8 100%);
   color:var(--ds-text);
   font-family:'Plus Jakarta Sans', var(--font-body), system-ui, sans-serif
 }
@@ -29,10 +32,10 @@ body #gateLanding.ds {
   padding:22px 16px;
   border-radius:36px;
   border:1px solid var(--ds-line);
-  background:linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02));
+  background:linear-gradient(155deg,rgba(39,104,207,0.72),rgba(28,76,166,0.62));
   -webkit-backdrop-filter:blur(24px) saturate(160%);
   backdrop-filter:blur(24px) saturate(160%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.14), 0 24px 60px -30px rgba(0,0,0,0.8)
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.36), 0 24px 60px -30px rgba(13,45,112,0.48)
 }
 .ds-brand {
   display:flex;
@@ -68,7 +71,7 @@ body #gateLanding.ds .ds-brand img {
   border:0;
   border-radius:18px;
   background:none;
-  color:var(--ds-mute);
+  color:rgba(255,255,255,0.94);
   font-family:inherit;
   font-size:15px;
   font-weight:600;
@@ -77,14 +80,13 @@ body #gateLanding.ds .ds-brand img {
   cursor:pointer;
   transition:background .2s ease, color .2s ease
 }
-.ds-nav-item:hover {
-  background:rgba(255,255,255,0.07);
-  color:#fff
-}
 .ds-nav-item.active {
-  background:linear-gradient(135deg,#2f7bff,#1a4fd6);
-  color:#fff;
-  box-shadow:0 10px 24px -10px rgba(47,123,255,0.85)
+  color:#12346f;
+  background:rgba(225,239,255,0.72);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.78)
+}
+.ds-nav-item:hover:not(.active) {
+  background:rgba(255,255,255,0.16)
 }
 .ds-nav-item svg {
   width:22px;
@@ -101,7 +103,7 @@ body #gateLanding.ds .ds-brand img {
   padding:16px;
   border-radius:22px;
   border:1px solid var(--ds-line);
-  background:rgba(255,255,255,0.05)
+  background:rgba(255,255,255,0.15)
 }
 .ds-school b {
   display:block;
@@ -112,7 +114,7 @@ body #gateLanding.ds .ds-brand img {
   display:block;
   margin-top:6px;
   font-size:11.5px;
-  color:var(--ds-mute)
+  color:rgba(255,255,255,0.82)
 }
 /* ---------- AREA UTAMA ---------- */
 .ds-main {
@@ -136,7 +138,7 @@ body #gateLanding.ds .ds-brand img {
   height:56px;
   border-radius:999px;
   border:1px solid var(--ds-line);
-  background:rgba(255,255,255,0.06);
+  background:linear-gradient(120deg,rgba(255,255,255,0.76),rgba(226,239,255,0.62));
   -webkit-backdrop-filter:blur(20px);
   backdrop-filter:blur(20px)
 }
@@ -155,12 +157,12 @@ body #gateLanding.ds .ds-brand img {
   border:0;
   outline:0;
   background:none;
-  color:#fff;
+  color:#10285d;
   font-family:inherit;
   font-size:15px
 }
 .ds-search input::placeholder {
-  color:var(--ds-mute)
+  color:#526a95
 }
 .ds-avatar {
   margin-left:auto;
@@ -171,7 +173,7 @@ body #gateLanding.ds .ds-brand img {
   align-items:center;
   justify-content:center;
   border:1px solid var(--ds-line);
-  background:rgba(255,255,255,0.08)
+  background:rgba(39,97,195,0.44)
 }
 .ds-avatar svg {
   width:26px;
@@ -185,10 +187,10 @@ body #gateLanding.ds .ds-brand img {
   padding:56px 48px;
   border-radius:36px;
   border:1px solid var(--ds-line);
-  background:linear-gradient(135deg,rgba(255,255,255,0.07),rgba(255,255,255,0.015));
+  background:linear-gradient(135deg,rgba(255,255,255,0.78),rgba(211,230,255,0.56) 58%,rgba(118,165,241,0.45));
   -webkit-backdrop-filter:blur(24px);
   backdrop-filter:blur(24px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.14)
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.82),0 18px 42px rgba(26,66,142,0.18)
 }
 .ds-hero::after {
   content:"";
@@ -200,7 +202,7 @@ body #gateLanding.ds .ds-brand img {
   border-radius:50%;
   transform:rotate(-18deg);
   pointer-events:none;
-  background:linear-gradient(135deg,rgba(47,123,255,0.30),rgba(47,123,255,0))
+  background:linear-gradient(135deg,rgba(255,255,255,0.14),rgba(48,112,226,0.38),rgba(48,112,226,0))
 }
 .ds-hero-inner {
   position:relative;
@@ -214,17 +216,17 @@ body #gateLanding.ds .ds-brand img {
   font-size:clamp(34px,4.6vw,60px);
   line-height:1.05;
   letter-spacing:-0.02em;
-  color:#fff
+  color:#10285d
 }
 .ds-hero h1 span {
-  color:#3b9cff
+  color:#174fc4
 }
 .ds-hero p {
   margin:20px 0 0;
   max-width:520px;
   font-size:18px;
   line-height:1.6;
-  color:var(--ds-mute)
+  color:#354d79
 }
 .ds-actions {
   display:flex;
@@ -256,14 +258,15 @@ body #gateLanding.ds .ds-btn:hover {
   transform:translateY(-2px)
 }
 body #gateLanding.ds .ds-btn.secondary {
-  background:rgba(255,255,255,0.07);
+  color:#12346f;
+  background:rgba(255,255,255,0.58);
   border:1px solid var(--ds-line);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.15);
   -webkit-backdrop-filter:blur(16px);
   backdrop-filter:blur(16px)
 }
 body #gateLanding.ds .ds-btn.secondary:hover {
-  background:rgba(255,255,255,0.13)
+  background:rgba(255,255,255,0.78)
 }
 .ds-btn svg {
   width:22px;
@@ -284,7 +287,7 @@ body #gateLanding.ds .ds-btn.secondary:hover {
   font-family:inherit;
   font-size:28px;
   font-weight:700;
-  color:#fff
+  color:#10285d
 }
 .ds-sec-title p {
   margin:4px 0 0;
@@ -309,9 +312,9 @@ body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPen
   text-decoration:none;
   color:var(--ds-text);
   cursor:pointer;
-  background:linear-gradient(160deg,rgba(255,255,255,0.10),rgba(255,255,255,0.03) 55%,rgba(47,123,255,0.10));
+  background:linear-gradient(155deg,rgba(255,255,255,0.78),rgba(223,237,255,0.62) 56%,rgba(145,184,246,0.58));
   border:1px solid var(--ds-line);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.18), 0 18px 40px -24px rgba(0,0,0,0.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88), 0 18px 40px -24px rgba(16,49,113,0.42);
   -webkit-backdrop-filter:blur(22px) saturate(160%);
   backdrop-filter:blur(22px) saturate(160%);
   transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease
@@ -323,21 +326,21 @@ body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPen
 body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan,#gateCardPortofolio):hover {
   transform:translateY(-4px);
   border-color:rgba(120,170,255,0.55);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28), 0 0 26px -4px rgba(47,123,255,0.45), 0 24px 48px -24px rgba(0,0,0,0.9)
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88), 0 0 26px -4px rgba(47,123,255,0.36), 0 24px 48px -24px rgba(16,49,113,0.36)
 }
 body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan,#gateCardPortofolio) h3 {
   margin:0 0 8px;
   font-family:inherit;
   font-size:19px;
   font-weight:700;
-  color:#fff
+  color:#10285d
 }
 body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan,#gateCardPortofolio) p {
   margin:0;
   padding-right:44px;
   font-size:13.5px;
   line-height:1.5;
-  color:var(--ds-mute)
+  color:#3b527e
 }
 .ds-icon {
   width:60px;
@@ -347,8 +350,8 @@ body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPen
   display:flex;
   align-items:center;
   justify-content:center;
-  background:radial-gradient(circle at 30% 25%,#5a9bff,#1d4ed8 70%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), 0 10px 22px -8px rgba(47,123,255,0.85)
+  background:radial-gradient(circle at 30% 25%,#5a9bff,#143285 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), 0 10px 22px -8px rgba(93, 144, 233, 0.577)
 }
 .ds-icon svg {
   width:28px;
@@ -369,15 +372,15 @@ body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPen
   display:flex;
   align-items:center;
   justify-content:center;
-  background:rgba(255,255,255,0.10);
-  border:1px solid rgba(255,255,255,0.28);
+  background:rgba(47,105,204,0.12);
+  border:1px solid rgba(71,120,208,0.30);
   transition:background .2s ease
 }
 .ds-arrow svg {
   width:18px;
   height:18px;
   fill:none;
-  stroke:#fff;
+  stroke:#174fc4;
   stroke-width:2;
   stroke-linecap:round;
   stroke-linejoin:round
@@ -467,11 +470,14 @@ body #gateLanding .ds-hero::after {
 }
 /* ===== HALAMAN PILIH KELAS (gaya dashboard) ===== */
 body #classSelection {
-  --ds-blue:#2f7bff;
-  --ds-text:#f1f5ff;
-  --ds-mute:#9fb0d8;
-  --ds-line:rgba(130,160,255,0.22);
-  background: radial-gradient(900px circle at 85% 0%, rgba(47,123,255,0.18), transparent 60%), radial-gradient(700px circle at 0% 100%, rgba(30,70,200,0.20), transparent 60%), linear-gradient(160deg,#050b1f,#081538 60%,#050b1f);
+  --ds-blue:#174fc4;
+  --ds-text:#10285d;
+  --ds-mute:#344d7d;
+  --ds-line:rgba(255,255,255,0.48);
+  background:
+    radial-gradient(900px circle at 84% 0%, rgba(211,229,255,0.74), transparent 62%),
+    radial-gradient(850px circle at 6% 100%, rgba(48,103,207,0.72), transparent 58%),
+    linear-gradient(135deg,#4f83df 0%,#9fc3fa 48%,#6d99e8 100%);
   color:var(--ds-text);
   font-family:'Plus Jakarta Sans', var(--font-body), system-ui, sans-serif
 }
@@ -509,14 +515,18 @@ body #classSelection .class-selection-inner {
   width:100%;
   margin:0;
   padding:24px 8px;
+  color:#10285d;
+  background:rgba(225,238,255,0.56);
+  border:1px solid rgba(255,255,255,0.44);
+  border-radius:28px;
   gap:36px
 }
 body #classSelection .selection-label {
-  color:#5b8dff
+  color:#174fc4
 }
 body #classSelection .selection-header h1 {
-  color:#fff;
-  text-shadow:0 0 28px rgba(120,170,255,0.55)
+  color:#10285d;
+  text-shadow:0 0 28px rgba(255,255,255,0.45)
 }
 body #classSelection .selection-header p {
   color:var(--ds-mute)
@@ -536,34 +546,34 @@ body #classSelection .grade-section h2 {
   padding-left:14px;
   border-left:4px solid var(--ds-blue);
   font-size:20px;
-  color:#fff
+  color:#10285d
 }
 /* kartu tingkat: kaca gelap + panah bulat */
 body #classSelection .grade-card {
   position:relative;
   padding:22px 72px 22px 22px;
   border-radius:24px;
-  background:linear-gradient(160deg,rgba(255,255,255,0.10),rgba(255,255,255,0.03) 55%,rgba(47,123,255,0.10));
+  background:linear-gradient(155deg,rgba(255,255,255,0.78),rgba(223,237,255,0.62) 56%,rgba(145,184,246,0.58));
   border:1px solid var(--ds-line);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.16), 0 18px 40px -24px rgba(0,0,0,0.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88), 0 18px 40px -24px rgba(16,49,113,0.42);
   -webkit-backdrop-filter:blur(22px) saturate(160%);
   backdrop-filter:blur(22px) saturate(160%)
 }
 body #classSelection .grade-card:hover, body #classSelection .grade-card.is-active, body #classSelection .grade-card.active {
   border-color:rgba(120,170,255,0.6);
-  background:linear-gradient(160deg,rgba(255,255,255,0.12),rgba(47,123,255,0.16));
+  background:linear-gradient(155deg,rgba(255,255,255,0.92),rgba(178,208,252,0.78));
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.26), 0 0 26px -4px rgba(47,123,255,0.45)
 }
 body #classSelection .grade-number {
-  color:#4f86ff;
+  color:#174fc4;
   font-size:38px
 }
 body #classSelection .grade-name {
-  color:#fff;
+  color:#10285d;
   margin-top:8px
 }
 body #classSelection .grade-description {
-  color:var(--ds-mute)
+  color:#435b85
 }
 body #classSelection .grade-card::after {
   content:"→";
@@ -577,43 +587,43 @@ body #classSelection .grade-card::after {
   display:flex;
   align-items:center;
   justify-content:center;
-  background:rgba(47,123,255,0.30);
+  background:rgba(47,105,204,0.24);
   border:1px solid rgba(255,255,255,0.22);
-  color:#fff;
+  color:#174fc4;
   font-size:18px
 }
 /* daftar kelas (muncul setelah pilih tingkat) */
 body #classSelection .class-list-header h2 {
-  color:#fff
+  color:#10285d
 }
 body #classSelection .selected-grade {
-  background:rgba(47,123,255,0.22);
+  background:rgba(255,255,255,0.58);
   border:1px solid var(--ds-line);
-  color:#fff
+  color:#174fc4
 }
 body #classSelection .class-card {
-  background:linear-gradient(160deg,rgba(255,255,255,0.10),rgba(255,255,255,0.03));
+  background:linear-gradient(155deg,rgba(255,255,255,0.78),rgba(223,237,255,0.62));
   border:1px solid var(--ds-line);
   border-radius:20px;
-  color:#fff;
+  color:#10285d;
   -webkit-backdrop-filter:blur(18px);
   backdrop-filter:blur(18px);
   transition:border-color .2s ease, background .2s ease, transform .2s ease
 }
 body #classSelection .class-card:hover, body #classSelection .class-card.active {
   border-color:rgba(120,170,255,0.6);
-  background:linear-gradient(160deg,rgba(255,255,255,0.12),rgba(47,123,255,0.16))
+  background:linear-gradient(155deg,rgba(255,255,255,0.92),rgba(178,208,252,0.78))
 }
-body #classSelection .class-letter {
+body #classSelection .class-lette r {
   background:radial-gradient(circle at 30% 25%,#5a9bff,#1d4ed8 70%);
   color:#fff;
   border-radius:50%
 }
 body #classSelection .class-name, body #classSelection .selected-class-info strong {
-  color:#fff
+  color:#10285d
 }
 body #classSelection .class-arrow {
-  color:#5b8dff
+  color:#174fc4
 }
 body #classSelection button:focus-visible, body #classSelection a:focus-visible {
   outline:3px solid var(--ds-blue);
@@ -914,7 +924,7 @@ body #classSelection button:focus-visible, body #classSelection a:focus-visible 
     box-shadow:none;
     -webkit-backdrop-filter:none;
     backdrop-filter:none;
-    background:linear-gradient(180deg, rgba(5,11,31,0.92) 0%, rgba(5,11,31,0.60) 55%, rgba(5,11,31,0) 100%);
+    background:linear-gradient(180deg,rgba(45,100,194,0.84) 0%,rgba(53,110,207,0.54) 55%,rgba(53,110,207,0) 100%);
     pointer-events:none
   }
   body #gateLanding.ds .ds-brand img, body #classSelection .ds-brand img {
@@ -940,19 +950,20 @@ body #classSelection .class-card {
   gap:18px;
   padding:16px 20px 16px 16px;
   border-radius:22px;
-  background:linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02) 60%, rgba(47,123,255,0.08));
-  border:1px solid rgba(130,160,255,0.20);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.12);
+  background:linear-gradient(155deg,rgba(255,255,255,0.78),rgba(223,237,255,0.62));
+  border:1px solid rgba(255,255,255,0.56);
+  color:#10285d;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88);
   transition:transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease
 }
 body #classSelection .class-card:hover {
   transform:translateY(-2px);
   border-color:rgba(120,170,255,0.55);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.22), 0 14px 30px -18px rgba(47,123,255,0.6)
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.92), 0 14px 30px -18px rgba(47,123,255,0.42)
 }
 body #classSelection .class-card.active {
   border-color:rgba(120,170,255,0.75);
-  background:linear-gradient(160deg, rgba(255,255,255,0.12), rgba(47,123,255,0.20));
+  background:linear-gradient(155deg,rgba(255,255,255,0.94),rgba(171,202,248,0.82));
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.26), 0 0 0 1px rgba(120,170,255,0.35)
 }
 /* huruf kelas: squircle kaca, bukan bulatan polos */
@@ -968,9 +979,9 @@ body #classSelection .class-letter {
   font-size:21px;
   font-weight:700;
   letter-spacing:0;
-  color:#dbe8ff;
-  background:linear-gradient(145deg, rgba(120,170,255,0.30), rgba(47,123,255,0.10));
-  border:1px solid rgba(160,195,255,0.35);
+  color:#ffffff;
+  background:linear-gradient(145deg,#5a96ff,#2858bb);
+  border:1px solid rgba(255,255,255,0.64);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 18px -10px rgba(47,123,255,0.8)
 }
 body #classSelection .class-card:hover .class-letter, body #classSelection .class-card.active .class-letter {
@@ -984,7 +995,7 @@ body #classSelection .class-name {
   min-width:0;
   font-size:17px;
   font-weight:700;
-  color:#fff
+  color:#10285d
 }
 /* panah jadi bulatan kecil di kanan */
 body #classSelection .class-card::after {
@@ -998,7 +1009,7 @@ body #classSelection .class-card::after {
   align-items:center;
   justify-content:center;
   font-size:16px;
-  color:#cfe0ff;
+  color:#174fc4;
   background:rgba(255,255,255,0.07);
   border:1px solid rgba(255,255,255,0.16);
   transition:background .2s ease, color .2s ease
@@ -1019,7 +1030,10 @@ body #classSelection .class-card:hover::after, body #classSelection .class-card.
 /* ===== HALAMAN LOGIN (gaya dashboard) ===== */
 /* latar + lengkungan biru */
 body #loginGate {
-  background: radial-gradient(900px circle at 85% 0%, rgba(47,123,255,0.18), transparent 60%), radial-gradient(700px circle at 0% 100%, rgba(30,70,200,0.20), transparent 60%), linear-gradient(160deg,#050b1f,#081538 60%,#050b1f)
+  background:
+    radial-gradient(900px circle at 84% 0%, rgba(211,229,255,0.74), transparent 62%),
+    radial-gradient(850px circle at 6% 100%, rgba(48,103,207,0.72), transparent 58%),
+    linear-gradient(135deg,#4f83df 0%,#9fc3fa 48%,#6d99e8 100%)
 }
 body #loginGate::before, body #loginGate::after {
   content:"";
@@ -1027,7 +1041,7 @@ body #loginGate::before, body #loginGate::after {
   z-index:0;
   pointer-events:none;
   border-radius:50%;
-  background:linear-gradient(135deg, rgba(47,123,255,0.22), rgba(47,123,255,0))
+  background:linear-gradient(135deg, rgba(255,255,255,0.30), rgba(85,145,235,0))
 }
 body #loginGate::before {
   width:70vmax;
@@ -1048,72 +1062,72 @@ body #loginGate #loginBox {
   position:relative;
   z-index:1;
   width:min(440px,100%);
-  color:#f1f5ff;
-  background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 40%), rgba(12,24,62,0.62);
-  border:1px solid rgba(130,160,255,0.30);
+  color:#10285d;
+  background:linear-gradient(145deg,rgba(255,255,255,0.86),rgba(218,234,255,0.74));
+  border:1px solid rgba(255,255,255,0.78);
   border-radius:32px;
   padding:34px 30px 30px;
   -webkit-backdrop-filter:blur(24px) saturate(170%);
   backdrop-filter:blur(24px) saturate(170%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.18), 0 30px 70px -30px rgba(0,0,0,0.85), 0 0 40px -12px rgba(47,123,255,0.35)
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.92), 0 30px 70px -30px rgba(15,48,112,0.42), 0 0 40px -12px rgba(47,123,255,0.30)
 }
 body #loginGate #loginBox .login-patch {
-  filter:drop-shadow(0 0 14px rgba(242,177,52,0.35))
+  filter:drop-shadow(0 0 14px rgba(47,123,255,0.28))
 }
 body #loginGate #loginBox h2 {
-  color:#fff
+  color:#10285d
 }
 body #loginGate #loginBox p.sub {
-  color:#b4c2e4
+  color:#40577f
 }
 /* tombol kembali */
 body #loginGate #loginBox .gate-back-btn, body #loginGate #loginBox .login-sub-back {
-  color:#e6eeff
+  color:#254779
 }
 body #loginGate #loginBox .gate-back-btn:hover, body #loginGate #loginBox .login-sub-back:hover {
   color:#7fb0ff
 }
 /* chip kelas */
 body #loginGate #loginBox .login-class-chip {
-  background:rgba(120,160,255,0.14);
-  border:1px solid rgba(160,190,255,0.40);
-  color:#fff
+  background:rgba(119,167,239,0.20);
+  border:1px solid rgba(67,119,206,0.34);
+  color:#153876
 }
 /* tab Murid / Guru */
 body #loginGate #loginBox .login-tabs {
-  background:rgba(255,255,255,0.05);
-  border:1px solid rgba(130,160,255,0.22)
+  background:rgba(95,145,219,0.12);
+  border:1px solid rgba(67,119,206,0.22)
 }
 body #loginGate #loginBox .login-tab {
-  color:#b4c2e4
+  color:#40577f
 }
 body #loginGate #loginBox .login-tab:hover:not(.active) {
-  color:#fff
+  color:#174fc4
 }
 body #loginGate #loginBox .login-tab.active {
   background:linear-gradient(135deg,#4a8dff,#2a5fe6);
   color:#fff;
-  box-shadow:0 8px 18px -8px rgba(47,123,255,0.9)
+  box-shadow:0 8px 18px -8px rgba(47,123,255,0.48)
 }
 /* label + kolom isian */
 body #loginGate #loginBox .login-field label {
-  color:#c9d6f2;
+  color:#294777;
   font-size:12px;
   letter-spacing:0.04em
 }
 body #loginGate #loginBox .login-field input, body #loginGate #loginBox .login-field select, body #loginGate #loginBox .login-field select#loginAdminAccount {
-  background-color:rgba(255,255,255,0.06);
-  color:#fff;
-  border:1px solid rgba(130,160,255,0.28);
+  background-color:rgba(255,255,255,0.76);
+  color:#10285d;
+  border:1px solid rgba(68,117,194,0.24);
   border-radius:16px;
-  color-scheme:dark
+  color-scheme:light
 }
 body #loginGate #loginBox .login-field input::placeholder {
-  color:#8ea1cc
+  color:#7184a6
 }
 body #loginGate #loginBox .login-field input:focus, body #loginGate #loginBox .login-field select:focus {
-  background-color:rgba(255,255,255,0.09);
-  border-color:#4a8dff;
+  background-color:#ffffff;
+  border-color:#3677e8;
   box-shadow:0 0 0 4px rgba(47,123,255,0.25)
 }
 /* ikon di dalam kolom isian */
@@ -1124,10 +1138,10 @@ body #loginGate #loginBox .login-field input {
   background-size:20px 20px
 }
 body #loginGate #loginBox #loginName {
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c9d6f2'%3E%3Ccircle cx='12' cy='8' r='4.5'/%3E%3Cpath d='M3.5 21c0-4.4 3.8-7 8.5-7s8.5 2.6 8.5 7z'/%3E%3C/svg%3E")
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2342689f'%3E%3Ccircle cx='12' cy='8' r='4.5'/%3E%3Cpath d='M3.5 21c0-4.4 3.8-7 8.5-7s8.5 2.6 8.5 7z'/%3E%3C/svg%3E")
 }
 body #loginGate #loginBox #loginNis, body #loginGate #loginBox #loginAdminPass, body #loginGate #loginBox #loginGuruPass {
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c9d6f2'%3E%3Cpath d='M7 10V7a5 5 0 0110 0v3h1a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2zm2 0h6V7a3 3 0 00-6 0z'/%3E%3C/svg%3E")
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2342689f'%3E%3Cpath d='M7 10V7a5 5 0 0110 0v3h1a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2zm2 0h6V7a3 3 0 00-6 0z'/%3E%3C/svg%3E")
 }
 /* tombol Masuk: biru + panah */
 body #loginGate #loginBox .login-submit {
@@ -1152,7 +1166,7 @@ body #loginGate #loginBox .login-submit:disabled {
 }
 /* pilihan Guru / Admin */
 body #loginGate #loginBox .login-staff-choices p {
-  color:#b4c2e4
+  color:#40577f
 }
 body #loginGate #loginBox .login-staff-choice {
   background:linear-gradient(135deg,#4a8dff,#2a5fe6);
@@ -1166,14 +1180,15 @@ body #loginGate #loginBox .login-staff-choice:hover {
   background:linear-gradient(135deg,#4a8dff,#2a5fe6)
 }
 body #loginGate #loginBox .login-staff-choice.secondary {
-  background:rgba(255,255,255,0.06);
-  border:1px solid rgba(130,160,255,0.30);
+  background:rgba(255,255,255,0.62);
+  color:#173b76;
+  border:1px solid rgba(68,117,194,0.30);
   box-shadow:none
 }
 body #loginGate #loginBox .login-staff-choice.secondary:hover {
-  background:rgba(255,255,255,0.11);
-  border-color:rgba(160,190,255,0.6);
-  color:#fff
+  background:rgba(255,255,255,0.84);
+  border-color:rgba(68,117,194,0.52);
+  color:#10285d
 }
 /* pesan error */
 body #loginGate #loginBox .login-error {
@@ -1202,7 +1217,7 @@ body #loginGate #loginBox .login-tabs::before {
   width:calc((100% - 14px) / 2);
   border-radius:999px;
   background:linear-gradient(135deg,#4a8dff,#2a5fe6);
-  box-shadow:0 8px 18px -8px rgba(47,123,255,0.9);
+  box-shadow:0 8px 18px -8px rgba(47,123,255,0.48);
   transition:transform .35s cubic-bezier(.22,1,.36,1);
   pointer-events:none
 }
@@ -1605,10 +1620,10 @@ body:not(.light-mode) :is(.absen-row, .pengumuman-item, .agenda-item, .jadwal-da
   background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 45%, rgba(255,255,255,0) 100%), rgba(30,70,170,0.36);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 0 24px -6px rgba(47,123,255,0.45), 0 20px 40px -20px rgba(0,0,0,0.8)
 }
-/* baris milikmu: tepi emas tetap, tapi bergaya kaca */
+/* baris milikmu: tepi biru tetap, tapi bergaya kaca */
 body:not(.light-mode) .absen-row.me {
-  border-color:rgba(242,177,52,0.75);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 0 22px -8px rgba(242,177,52,0.45), 0 16px 36px -20px rgba(0,0,0,0.75)
+  border-color:rgba(112,170,255,0.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.36),0 0 22px -8px rgba(70,132,231,0.45),0 16px 36px -20px rgba(0,0,0,0.44)
 }
 /* tombol Hadir / Sakit / Izin / Alpa: kaca kecil */
 body:not(.light-mode) .absen-btn {
@@ -1703,9 +1718,9 @@ body:not(.light-mode) :is(.absen-row, .pengumuman-item, .agenda-item, .jadwal-da
   border-color:rgba(255,255,255,0.22);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.14)
 }
-/* baris milikmu: tepi emas dibuat halus */
+/* baris milikmu: tepi biru dibuat halus */
 body:not(.light-mode) .absen-row.me {
-  border-color:rgba(242,177,52,0.55);
+  border-color:rgba(112,170,255,0.58);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.10)
 }
 /* tombol status: bening, tanpa kilau */

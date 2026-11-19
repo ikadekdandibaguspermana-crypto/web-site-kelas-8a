@@ -1,12 +1,12 @@
 :root {
-  --bg:#050b1f;
-  --panel:rgba(255,255,255,0.045);
-  --panel-hi:rgba(255,255,255,0.08);
-  --line:rgba(255,255,255,0.12);
-  --text:#f1f5ff;
-  --mute:#aab8dd;
-  --accent:#4a8dff;
-  --accent-2:#2a5fe6;
+  --bg:#6995e5;
+  --panel:rgba(235,244,255,0.44);
+  --panel-hi:rgba(245,249,255,0.64);
+  --line:rgba(255,255,255,0.54);
+  --text:#10285d;
+  --mute:#334e7d;
+  --accent:#174fc4;
+  --accent-2:#2f6ddb;
   --on-accent:#fff;
   --radius:22px;
   --font:'Plus Jakarta Sans', system-ui, sans-serif
@@ -30,7 +30,11 @@ body {
 }
 /* ---------- latar ---------- */
 body {
-  background: radial-gradient(900px circle at 50% -5%, rgba(47,123,255,0.22), transparent 62%), radial-gradient(700px circle at 0% 55%, rgba(30,80,210,0.30), transparent 65%), radial-gradient(700px circle at 100% 85%, rgba(30,80,210,0.30), transparent 65%), linear-gradient(180deg,#040a1c 0%,#06112e 50%,#040a1c 100%) fixed
+  background:
+    radial-gradient(900px circle at 50% -5%, rgba(222,237,255,0.66), transparent 62%),
+    radial-gradient(700px circle at 0% 55%, rgba(48,103,207,0.50), transparent 65%),
+    radial-gradient(700px circle at 100% 85%, rgba(30,80,190,0.42), transparent 65%),
+    linear-gradient(180deg,#4f83df 0%,#a7c8f7 50%,#5d88dd 100%) fixed
 }
 body::before, body::after {
   content:"";
@@ -45,8 +49,8 @@ body::before {
   left:-46vmax;
   top:-24vmax;
   transform:rotate(-16deg);
-  background:linear-gradient(150deg, rgba(40,100,230,0.34), rgba(40,100,230,0.10) 55%, rgba(40,100,230,0));
-  border:1px solid rgba(110,160,255,0.16)
+  background:linear-gradient(150deg, rgba(222,237,255,0.34), rgba(89,143,226,0.24) 55%, rgba(40,100,230,0));
+  border:1px solid rgba(255,255,255,0.28)
 }
 body::after {
   width:90vmax;
@@ -54,8 +58,8 @@ body::after {
   right:-44vmax;
   bottom:-34vmax;
   transform:rotate(14deg);
-  background:linear-gradient(330deg, rgba(40,100,230,0.40), rgba(40,100,230,0.12) 55%, rgba(40,100,230,0));
-  border:1px solid rgba(110,160,255,0.18)
+  background:linear-gradient(330deg, rgba(220,235,255,0.38), rgba(54,113,211,0.28) 55%, rgba(40,100,230,0));
+  border:1px solid rgba(255,255,255,0.30)
 }
 .bg-photo {
   display:none

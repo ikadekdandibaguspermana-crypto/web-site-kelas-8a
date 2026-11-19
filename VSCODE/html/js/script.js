@@ -1295,6 +1295,7 @@ async function tryLoadRosterFromFirestore() {
   }
 
   try {
+    if (!absenDateInput.value) absenDateInput.value = todayStr();
     const response = await fetch(
       `${window.AventraAuth.getApiBase()}/.netlify/functions/class-data`,
       {
@@ -1303,11 +1304,60 @@ async function tryLoadRosterFromFirestore() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ action: 'roster', classId })
+        body: JSON.stringify({
+          action: 'initial-attendance',
+          classId,
+          date: absenDateInput.value
+        })
       }
     );
-    const result = await response.json();
-    if (!response.ok || !result.ok) {
+    let result = await response.json();
+    if (!response.ok && result.error === 'Jenis data tidak dikenal.') {
+      const [rosterResponse, attendanceResponse] = await Promise.all([
+        fetch(
+          `${window.AventraAuth.getApiBase()}/.netlify/functions/class-data`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ action: 'roster', classId })
+          }
+        ),
+        fetch(
+          `${window.AventraAuth.getApiBase()}/.netlify/functions/class-data`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              action: 'attendance',
+              classId,
+              date: absenDateInput.value
+            })
+          }
+        )
+      ]);
+      const [roster, attendance] = await Promise.all([
+        rosterResponse.json(),
+        attendanceResponse.json()
+      ]);
+      if (!rosterResponse.ok || !roster.ok) {
+        throw new Error(roster.error || 'Daftar kelas gagal dimuat.');
+      }
+      if (!attendanceResponse.ok || !attendance.ok) {
+        throw new Error(attendance.error || 'Data absensi gagal dimuat.');
+      }
+      result = {
+        ...roster,
+        attendance: attendance.attendance || {},
+        closure: attendance.closure || null
+      };
+    }
+    if (!result.ok) {
       throw new Error(result.error || 'Daftar kelas gagal dimuat.');
     }
     if (sequence !== attendanceLoadSequence) return;
@@ -1330,8 +1380,10 @@ async function tryLoadRosterFromFirestore() {
       return;
     }
 
-    if (!absenDateInput.value) absenDateInput.value = todayStr();
-    listenAttendanceForDate(absenDateInput.value, session);
+    listenAttendanceForDate(absenDateInput.value, session, {
+      attendance: result.attendance || {},
+      closure: result.closure || null
+    });
   } catch (error) {
     if (sequence !== attendanceLoadSequence) return;
     console.error('[roster] gagal memuat:', error);
@@ -1461,7 +1513,7 @@ function stopAttendanceListener() {
   }
 }
 
-function listenAttendanceForDate(date, session = currentSessionInfo()) {
+function listenAttendanceForDate(date, session = currentSessionInfo(), initialData = null) {
   stopAttendanceListener();
   const classId = getActiveClassId(session);
   if (!classId) {
@@ -1527,10 +1579,17 @@ function listenAttendanceForDate(date, session = currentSessionInfo()) {
     if (pollTimer) clearInterval(pollTimer);
     if (liveUnsubscribe) liveUnsubscribe();
   };
-  refresh().finally(() => {
-    // Tunggu data awal API sebelum mendengar perubahan agar snapshot awal tidak menimpa update terbaru.
-    if (active) startRealtimeUpdates();
-  });
+  if (initialData) {
+    currentDayData = initialData.attendance || {};
+    currentSchoolClosure = initialData.closure || null;
+    paintAbsensi(date, session);
+    startRealtimeUpdates();
+  } else {
+    refresh().finally(() => {
+      // Tunggu data awal API sebelum mendengar perubahan agar snapshot awal tidak menimpa update terbaru.
+      if (active) startRealtimeUpdates();
+    });
+  }
 }
 
 function initializeAttendance() {

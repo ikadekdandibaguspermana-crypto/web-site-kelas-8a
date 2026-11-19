@@ -153,7 +153,7 @@ exports.handler = async event => {
   const classId = session.role === 'admin' || session.role === 'guru' ? requestedClassId : session.classId;
   const classScopedActions = new Set([
     'save-announcement', 'delete-announcement', 'save-agenda', 'save-schedule',
-    'roster', 'class-structure', 'save-class-structure', 'attendance',
+    'roster', 'initial-attendance', 'class-structure', 'save-class-structure', 'attendance',
     'save-attendance', 'attendance-month', 'reset-attendance',
     'list-student-management', 'create-student', 'delete-student', 'approve-student',
     'set-class-president', 'push-subscribe', 'school-closure',
@@ -172,6 +172,56 @@ exports.handler = async event => {
 
   try {
     const db = getFirestore();
+
+    if (action === 'initial-attendance') {
+      if (!['admin', 'guru', 'student'].includes(session.role)) {
+        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Tidak diizinkan memuat data kelas.' }) };
+      }
+      const date = String(body.date || '');
+      if (!validDate(date)) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Tanggal absensi tidak valid.' }) };
+      }
+
+      const [studentSnapshot, attendanceSnapshot, closure] = await Promise.all([
+        db.collection('students').where('classId', '==', classId).limit(300).get(),
+        db.collection('absensi').doc(`${classId}_${date}`).get(),
+        getSchoolClosure(db)
+      ]);
+      const activeStudents = studentSnapshot.docs
+        .map(doc => ({
+          id: doc.id,
+          name: typeof doc.data().name === 'string' ? doc.data().name.trim() : '',
+          active: doc.data().status === 'active' && doc.data().role === 'student'
+        }))
+        .filter(student => student.name && student.active);
+
+      if (session.role === 'student' && !activeStudents.some(student =>
+        student.id === session.accountId && student.name === session.name
+      )) {
+        return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Akun murid tidak aktif atau tidak sesuai kelas.' }) };
+      }
+
+      const students = session.role === 'student'
+        ? activeStudents.filter(student => student.id === session.accountId)
+        : activeStudents;
+      const allStatuses = attendanceSnapshot.exists ? attendanceSnapshot.data() : {};
+      const attendance = session.role === 'student'
+        ? (Object.prototype.hasOwnProperty.call(allStatuses, session.name) ? { [session.name]: allStatuses[session.name] } : {})
+        : allStatuses;
+
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({
+          ok: true,
+          classId,
+          students: students.map(({ id, name }) => ({ id, name })),
+          date,
+          attendance,
+          closure
+        })
+      };
+    }
 
     if (action === 'school-closure') {
       if (!['admin', 'guru', 'student'].includes(session.role)) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Tidak diizinkan melihat kalender sekolah.' }) };

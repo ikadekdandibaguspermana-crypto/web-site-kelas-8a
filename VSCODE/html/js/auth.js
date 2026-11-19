@@ -794,7 +794,6 @@
         throw new Error('Token Firebase tidak diterima dari server.');
       }
 
-      await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       await firebaseAuth.signInWithCustomToken(
         data.firebaseCustomToken
       );
