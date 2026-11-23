@@ -20,7 +20,6 @@
   const loginBox = document.getElementById('loginBox');
   const gateCardMasuk = document.getElementById('gateCardMasuk');
   const gateCardFaq = document.getElementById('gateCardFaq');
-  const gateCardPortofolio = document.getElementById('gateCardPortofolio');
   const gateBackBtn = document.getElementById('gateBackBtn');
 
   const loginTabs = document.querySelectorAll('.login-tab');
@@ -893,14 +892,6 @@
     'click',
     () => {
       location.href = 'faq.html';
-    }
-  );
-
-
-  gateCardPortofolio.addEventListener(
-    'click',
-    () => {
-      location.href = 'portofolio.html';
     }
   );
 

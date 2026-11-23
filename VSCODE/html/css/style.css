@@ -100,7 +100,7 @@ nav {
   align-items:center;
   gap:16px;
   padding:12px 14px 12px 20px;
-  background:rgba(15,19,35,0.92);
+  background:rgba(109, 126, 195, 0.92);
   border:1px solid var(--line-soft);
   border-radius:999px;
   backdrop-filter:blur(22px) saturate(140%);
@@ -847,7 +847,7 @@ nav {
   margin-bottom:26px
 }
 .absen-date {
-  background:var(--bg-panel);
+  background:var(--gold-soft);
   border:1px solid var(--line-soft);
   border-radius:12px;
   padding:11px 16px;
@@ -2393,7 +2393,7 @@ body.light-mode .geo-admin-field input {
   border-radius:9px;
   background:var(--bg-void);
   padding:9px 11px;
-  color:var(--text-hi)
+  color:#ffffff
 }
 .teacher-account-admin button {
   margin-top:8px;
@@ -2875,11 +2875,13 @@ body.gate-pending > .nav-wrap#navWrap,
 /* header */
 .selection-topbar {
   display: flex;
+  padding: 0 12px;
   align-items: center;
   justify-content: space-between;
   gap: 16px
 }
 .selection-label {
+  padding: 0 14px;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: .08em;
@@ -2904,6 +2906,7 @@ body.gate-pending > .nav-wrap#navWrap,
   transform: translateY(-4px)
 }
 .selection-header h1 {
+  padding: 0 25px;
   margin: 16px 0 8px;
   font-size: clamp(32px, 6vw, 48px);
   line-height: 1.1;
@@ -2912,6 +2915,7 @@ body.gate-pending > .nav-wrap#navWrap,
 }
 .selection-header p {
   margin: 0;
+  padding: 0 25px;
   font-size: 17px;
   line-height: 1.6;
   color:var(--text-mid)
@@ -2919,6 +2923,7 @@ body.gate-pending > .nav-wrap#navWrap,
 .grade-section h2,
   .class-list-header h2 {
   margin: 0 0 16px;
+  padding: 0 12px;
   font-size: 22px;
   font-weight: 800
 }
@@ -3031,10 +3036,7 @@ body.gate-pending > .nav-wrap#navWrap,
   font-size: 14px;
   color:var(--text-mid)
 }
-.class-arrow {
-  font-size: 22px;
-  color:var(--gold)
-}
+
 .class-selection button:focus-visible {
   outline:3px solid var(--gold);
   outline-offset: 3px
@@ -3522,12 +3524,22 @@ body.main-attendance-only[data-active-section="absensi"] #absensi,
   font-size: .9rem;
   opacity: .82
 }
+.student-import-box {
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid var(--line, rgba(255,255,255,.15));
+  border-radius: 14px;
+  color:#ffffff;
+  background: var(--panel, rgba(255,255,255,.04))
+}
+
 .student-admin-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 10px 0;
+  color:#ffffff;
   border-top: 1px solid var(--line, rgba(255,255,255,.12))
 }
 .student-admin-row button {
@@ -3555,7 +3567,7 @@ body.main-attendance-only[data-active-section="absensi"] #absensi,
 #studentAdminBox {
   padding:clamp(16px,2.4vw,24px);
   border-color:rgba(145,170,230,.24);
-  background:linear-gradient(145deg,rgba(19,34,76,.94),rgba(10,18,43,.96));
+  background:linear-gradient(145deg,rgba(46, 83, 187, 0.94),rgba(120, 167, 238, 0.96));
   box-shadow:0 18px 48px rgba(2,8,25,.28),inset 0 1px rgba(255,255,255,.06)
 }
 #studentAdminBox summary {
@@ -3577,7 +3589,7 @@ body.main-attendance-only[data-active-section="absensi"] #absensi,
   padding:18px;
   border:1px solid rgba(169,190,239,.16);
   border-radius:14px;
-  background:rgba(5,12,32,.38)
+  background:rgba(83, 135, 199, 0.575)
 }
 #studentCreateForm[hidden] {
   display:none!important
@@ -3617,6 +3629,11 @@ body.main-attendance-only[data-active-section="absensi"] #absensi,
   margin-top:4px;
   padding:10px 18px
 }
+
+#studentImportButton {
+  padding:14px 28px
+}
+
 #studentAdminStatus {
   color:#c9d5f2;
   line-height:1.5

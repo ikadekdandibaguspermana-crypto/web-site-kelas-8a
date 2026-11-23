@@ -56,9 +56,6 @@
         <a class="ds-nav-item" href="https://script.google.com/macros/s/AKfycbxIz3ir3nN7oYgWcQTruH94RzUXMK9HppfIlHDImJYrat0BxuIE3RgqZ29BuXqEVT5moA/exec" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Pengaduan
         </a>
-        <button type="button" class="ds-nav-item" data-ds-click="gateCardPortofolio">
-          <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Portofolio
-        </button>
       </nav>
 
       <div class="ds-school">
@@ -68,20 +65,10 @@
     </aside>
 
     <main class="ds-main">
-      <div class="ds-topbar">
-        <label class="ds-search">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="search" id="dsSearch" placeholder="Cari fitur di sini..." autocomplete="off">
-        </label>
-        <div class="ds-avatar" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c0-4.4 3.8-7 8.5-7s8.5 2.6 8.5 7z"/></svg>
-        </div>
-      </div>
-
       <section class="ds-hero">
         <div class="ds-hero-inner">
-          <h1>Satu pintu untuk semua urusan <span>sekolah.</span></h1>
-          <p>Absensi, pengumuman, dan jadwal ada di satu tempat. Masuk dengan akun kamu, lalu lanjutkan.</p>
+          <h1>Aktivitas sekolah kini lebih <span>PRAKTIS.</span></h1>
+          <p>Mulai aktivitas sekolah dengan lebih mudah. Akses berbagai layanan digital kapan saja melalui MySpensab</p>
           <div class="ds-actions">
             <button type="button" class="gate-cta ds-btn" data-gate-target="gateCardMasuk">
               <svg viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></svg>Masuk ke akun
@@ -127,14 +114,6 @@
           <p>Sampaikan pengaduan lewat website pengaduan sekolah.</p>
           <span class="ds-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
         </a>
-
-        <div class="gate-card ds-card" id="gateCardPortofolio" role="button" tabindex="0">
-          <div class="ds-icon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>
-          <h3>Fakta Unik</h3>
-          <p>Fakta unik yang ada di Spensab yang jarang di ketahui</p>
-          <span class="ds-arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
-        </div>
-
       </div>
     </main>
   </div>
@@ -190,9 +169,6 @@
       </a>
       <a class="ds-nav-item" href="https://script.google.com/macros/s/AKfycbxIz3ir3nN7oYgWcQTruH94RzUXMK9HppfIlHDImJYrat0BxuIE3RgqZ29BuXqEVT5moA/exec" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Pengaduan
-      </a>
-      <a class="ds-nav-item" href="portofolio.html">
-        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Portofolio
       </a>
     </nav>
 
@@ -424,7 +400,7 @@
 
 <section class="section" id="struktur">
   <div class="section-head reveal">
-    <div class="eyebrow">Kru Aventra</div>
+    <div class="eyebrow" id="classCrewName">Kru Kelas</div>
     <h2>Struktur Kelas</h2>
     <p id="classStructureSubtitle">Susunan pengurus akan ditampilkan sesuai kelas yang dipilih.</p>
   </div>
@@ -561,7 +537,7 @@
     <button class="btn-add" id="geoActivateBtn">Aktifkan Absen Otomatis</button>
     <button class="geo-stop-btn" id="geoStopBtn" style="display:none;">Matikan</button>
     <p class="geo-status-line" id="geoStatusLine"></p>
-  </div>
+  </div>  
 
   <details class="student-admin-box" id="studentAdminBox" hidden>
     <summary>Kelola data murid</summary>
@@ -573,7 +549,7 @@
       <input id="studentNewNis" type="password" inputmode="numeric" minlength="4" maxlength="24" pattern="[0-9]{4,24}" autocomplete="new-password" placeholder="NIS murid">
       <button class="btn-add" type="button" id="studentCreateButton">Ajukan data murid</button>
     </div>
-          <div class="student-import-box">
+        <div class="student-import-box">
         <h4>Perbarui sandi murid dari Excel</h4>
         <p>Impor ini mencocokkan akun yang sudah ada berdasarkan nama dan kelas, lalu mengganti sandi akun yang cocok dengan hash NIS. Kolom wajib: <b>nama</b>, <b>NIS</b>, <b>kelas</b>. Simpan kolom NIS sebagai teks agar angka nol di depan tidak hilang. File dibaca di browser; server menerima NIS per murid lewat koneksi aman untuk membuat hash, bukan file Excel mentah. Hanya Kepala Sekolah yang dapat menjalankan pembaruan ini.</p>
         <button class="student-template-btn" type="button" id="studentTemplateButton">Unduh template Excel</button>
@@ -581,6 +557,10 @@
         <input id="studentImportFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
         <button class="btn-add" type="button" id="studentImportButton">Periksa dan perbarui sandi</button>
         <p id="studentImportStatus" aria-live="polite"></p>
+        <h4>Perbarui nomor absen dari Excel</h4>
+        <p>Gunakan file daftar murid yang dipilih di atas. Kolom wajib: <b>NO</b>, <b>NAMA SISWA</b>, dan <b>KELAS</b>. Nomor hanya diperbarui untuk akun yang cocok berdasarkan nama dan kelas. Sandi murid tidak diubah.</p>
+        <button class="btn-add" type="button" id="studentNumberUpdateButton">Perbarui nomor absen</button>
+        <p id="studentNumberUpdateStatus" aria-live="polite"></p>
       </div>
     <p id="studentAdminStatus" aria-live="polite"></p>
     <div id="studentAdminList" aria-live="polite"></div>
@@ -605,6 +585,7 @@
         <svg viewBox="0 0 24 24" fill="#0a0d1a"><path d="M8 5v14l11-7z"/></svg>
       </div>
     </div>
+    
     <div class="vf-text">
       <div class="role-tag">Video Kegiatan</div>
       <h3>Perjalanan Aventra Class Sepanjang Semester</h3>

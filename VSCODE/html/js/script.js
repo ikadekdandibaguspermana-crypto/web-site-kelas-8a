@@ -1075,6 +1075,20 @@ function canManageJurnal() {
 const studentImportButton = document.getElementById('studentImportButton');
 const studentImportStatus = document.getElementById('studentImportStatus');
 const studentTemplateButton = document.getElementById('studentTemplateButton');
+const studentNumberUpdateButton = document.getElementById('studentNumberUpdateButton');
+const studentNumberUpdateStatus = document.getElementById('studentNumberUpdateStatus');
+
+function normalizeStudentClassId(value) {
+  const normalized = String(value || '').trim().toUpperCase().replace(/\s+/g, '');
+  const romanClass = normalized.match(/^(VIII|VII|IX)([A-J])$/);
+  if (!romanClass) return normalized;
+  const grade = romanClass[1] === 'VII'
+    ? '7'
+    : romanClass[1] === 'VIII'
+      ? '8'
+      : '9';
+  return `${grade}${romanClass[2]}`;
+}
 
 function loadStudentSpreadsheetLibrary() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
@@ -1093,13 +1107,13 @@ function loadStudentSpreadsheetLibrary() {
 function downloadStudentImportTemplate() {
   const XLSX = window.XLSX;
   const workbook = XLSX.utils.book_new();
-  const dataSheet = XLSX.utils.aoa_to_sheet([['nama', 'nis', 'kelas']]);
-  dataSheet['!cols'] = [{ wch: 32 }, { wch: 20 }, { wch: 12 }];
+  const dataSheet = XLSX.utils.aoa_to_sheet([['no', 'nama', 'nis', 'kelas']]);
+  dataSheet['!cols'] = [{ wch: 10 }, { wch: 32 }, { wch: 20 }, { wch: 12 }];
   XLSX.utils.book_append_sheet(workbook, dataSheet, 'Daftar Murid');
   const guideSheet = XLSX.utils.aoa_to_sheet([
     ['Petunjuk pembaruan sandi murid'],
     ['Isi satu murid per baris pada sheet Daftar Murid.'],
-    ['Kolom wajib: nama, nis, kelas. Contoh kelas: 7A, 8B, 9J.'],
+    ['Kolom wajib: nama, nis, kelas. Kolom no opsional untuk nomor absen resmi. Contoh kelas: 7A, 8B, 9J.'],
     ['NIS menjadi sandi murid dan harus disimpan sebagai teks agar angka nol di depan tidak hilang.'],
     ['Pembaruan hanya mengubah akun yang cocok berdasarkan nama dan kelas. Akun yang tidak cocok tetap tidak berubah.'],
     ['Hanya Kepala Sekolah yang dapat menjalankan pembaruan ini.'],
@@ -1175,7 +1189,7 @@ studentImportButton?.addEventListener('click', async () => {
     table.slice(1).forEach((row, index) => {
       const name = String(row[nameColumn] || '').trim().replace(/\s+/g, ' ');
       const nis = String(row[nisColumn] ?? '').trim().replace(/\s+/g, '');
-      const classId = String(row[classColumn] || '').trim().toUpperCase().replace(/\s+/g, '');
+      const classId = normalizeStudentClassId(row[classColumn]);
       if (!name && !nis && !classId) return;
       const excelRow = index + 2;
       if (name.length < 2 || name.length > 120) errors.push(`Baris ${excelRow}: nama harus 2–120 karakter.`);
@@ -1230,6 +1244,121 @@ studentImportButton?.addEventListener('click', async () => {
   }
 });
 
+studentNumberUpdateButton?.addEventListener('click', async () => {
+  const session = window.AventraAuth?.getSession?.() || {};
+  if (session.isPrincipal !== true) {
+    if (studentNumberUpdateStatus) studentNumberUpdateStatus.textContent = 'Pembaruan nomor absen hanya dapat dijalankan oleh Kepala Sekolah.';
+    return;
+  }
+  const file = studentImportFile?.files?.[0];
+  if (!file) {
+    if (studentNumberUpdateStatus) studentNumberUpdateStatus.textContent = 'Pilih file Excel daftar murid terlebih dahulu.';
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    if (studentNumberUpdateStatus) studentNumberUpdateStatus.textContent = 'Ukuran file maksimal 5 MB.';
+    return;
+  }
+  if (!/\.(xlsx|xls|csv)$/i.test(file.name)) {
+    if (studentNumberUpdateStatus) studentNumberUpdateStatus.textContent = 'Gunakan file .xlsx, .xls, atau .csv.';
+    return;
+  }
+
+  studentNumberUpdateButton.disabled = true;
+  if (studentNumberUpdateStatus) studentNumberUpdateStatus.textContent = 'Membaca nomor absen dari file…';
+  const rows = [];
+  let importFinished = false;
+  try {
+    const XLSX = await loadStudentSpreadsheetLibrary();
+    const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: false });
+    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+    if (!firstSheet) throw new Error('Sheet pertama tidak ditemukan.');
+    const table = XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: false, defval: '' });
+    if (table.length < 2) throw new Error('File harus berisi judul kolom dan data murid.');
+
+    const normalizeHeader = value => String(value || '').normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[\s_-]+/g, '');
+    const headers = table[0].map(normalizeHeader);
+    const findColumn = aliases => headers.findIndex(value => aliases.includes(value));
+    const numberColumn = findColumn(['no', 'noabsen', 'nomorabsen', 'nomorabsensi', 'nomorurut']);
+    const nameColumn = findColumn(['nama', 'namamurid', 'namasiswa', 'namalengkap']);
+    const classColumn = findColumn(['kelas', 'rombel', 'class', 'classid']);
+    if ([numberColumn, nameColumn, classColumn].some(index => index < 0)) {
+      throw new Error('Kolom wajib tidak lengkap. File harus memiliki NO, NAMA SISWA, dan KELAS.');
+    }
+
+    const errors = [];
+    const seenNames = new Set();
+    const seenNumbers = new Set();
+    table.slice(1).forEach((row, index) => {
+      const numberValue = String(row[numberColumn] ?? '').trim();
+      const name = String(row[nameColumn] || '').trim().replace(/\s+/g, ' ');
+      const classId = normalizeStudentClassId(row[classColumn]);
+      if (!numberValue && !name && !classId) return;
+      const excelRow = index + 2;
+      const attendanceNumber = Number(numberValue);
+      if (name.length < 2 || name.length > 120) errors.push(`Baris ${excelRow}: nama tidak valid.`);
+      if (!/^[7-9][A-J]$/.test(classId)) errors.push(`Baris ${excelRow}: kelas harus seperti 7A, 8B, atau 9J.`);
+      if (!Number.isInteger(attendanceNumber) || attendanceNumber < 1 || attendanceNumber > 99) {
+        errors.push(`Baris ${excelRow}: nomor absen harus bilangan bulat 1–99.`);
+      }
+      const normalizedName = name.normalize('NFKC').toLocaleLowerCase('id-ID');
+      const nameKey = `${classId}|${normalizedName}`;
+      const numberKey = `${classId}|${attendanceNumber}`;
+      if (seenNames.has(nameKey)) errors.push(`Baris ${excelRow}: nama dan kelas yang sama muncul lebih dari sekali.`);
+      if (seenNumbers.has(numberKey)) errors.push(`Baris ${excelRow}: nomor absen ganda pada kelas ${classId}.`);
+      seenNames.add(nameKey);
+      seenNumbers.add(numberKey);
+      rows.push({ name, classId, attendanceNumber });
+    });
+    if (!rows.length) throw new Error('Tidak ada data nomor absen untuk diperbarui.');
+    if (rows.length > 2000) throw new Error('File melebihi batas 2.000 murid. Pisahkan file terlebih dahulu.');
+    if (errors.length) throw new Error(`Periksa isi Excel:\n${errors.slice(0, 12).join('\n')}${errors.length > 12 ? `\nDan ${errors.length - 12} kesalahan lainnya.` : ''}`);
+
+    const classCounts = rows.reduce((counts, row) => {
+      counts[row.classId] = (counts[row.classId] || 0) + 1;
+      return counts;
+    }, {});
+    const summary = Object.entries(classCounts)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([classId, count]) => `${classId}: ${count}`)
+      .join(', ');
+    if (!window.confirm(`Perbarui nomor absen untuk ${rows.length} baris yang cocok berdasarkan nama dan kelas?\nKelas: ${summary}\nPerubahan ini hanya menyimpan nomor absen. Sandi murid tidak diubah. Nama, kelas, dan nomor absen dikirim melalui koneksi aman; file Excel tidak dikirim.`)) return;
+
+    if (studentNumberUpdateStatus) studentNumberUpdateStatus.textContent = `Memperbarui nomor absen untuk ${rows.length} data…`;
+    const token = window.AventraAuth?.getToken?.();
+    if (!token) throw new Error('Sesi login tidak ditemukan. Masuk kembali.');
+    const response = await fetch(
+      `${window.AventraAuth.getApiBase()}/.netlify/functions/class-data`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ action: 'bulk-update-attendance-numbers', rows })
+      }
+    );
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || 'Nomor absen gagal diperbarui.');
+    }
+    importFinished = true;
+    if (studentNumberUpdateStatus) {
+      studentNumberUpdateStatus.textContent = `Selesai. Nomor diperbarui: ${Number(result.updated) || 0}. Tidak ditemukan: ${Number(result.notFound) || 0}. Nama-kelas ganda: ${Number(result.ambiguous) || 0}.`;
+    }
+  } catch (error) {
+    if (studentNumberUpdateStatus) studentNumberUpdateStatus.textContent = importFinished
+      ? 'Pembaruan nomor absen selesai.'
+      : error.message || 'Nomor absen gagal diperbarui.';
+  } finally {
+    rows.length = 0;
+    studentNumberUpdateButton.disabled = false;
+  }
+});
+
 function renderRosterGrid(list) {
   const rosterGrid =
     document.getElementById(
@@ -1250,16 +1379,16 @@ function renderRosterGrid(list) {
       list.length;
   }
 
-  list.forEach((student, index) => {
+  list.forEach(student => {
     const card =
       document.createElement('div');
 
     card.className =
       'roster-card stagger-item in';
 
-    const num =
-      String(index + 1)
-        .padStart(2, '0');
+    const num = Number.isInteger(student.attendanceNumber)
+      ? String(student.attendanceNumber).padStart(2, '0')
+      : '—';
 
     const id = document.createElement('div');
     id.className = 'roster-id';
@@ -1365,6 +1494,7 @@ async function tryLoadRosterFromFirestore() {
     kelasLengkap = result.students.map(student => ({
       id: student.id || null,
       name: student.name,
+      attendanceNumber: Number.isInteger(student.attendanceNumber) ? student.attendanceNumber : null,
       jabatan: ''
     }));
     renderRosterGrid(kelasLengkap);
@@ -1747,13 +1877,6 @@ function paintAbsensi(date, session) {
 
   visibleStudents.forEach(
     student => {
-      const globalIndex =
-        kelasLengkap.findIndex(
-          s =>
-            s.name ===
-            student.name
-        );
-
       const isMe =
         !viewAll &&
         student.name
@@ -1772,10 +1895,9 @@ function paintAbsensi(date, session) {
         'absen-row stagger-item in' +
         (isMe ? ' me' : '');
 
-      const num =
-        String(
-          globalIndex + 1
-        ).padStart(2, '0');
+      const num = Number.isInteger(student.attendanceNumber)
+        ? String(student.attendanceNumber).padStart(2, '0')
+        : '—';
 
       const current =
         dayData[
@@ -3540,7 +3662,7 @@ async function openRekapLegacy() {
       [];
 
     kelasLengkap.forEach(
-      (student, index) => {
+      student => {
         const c =
           counts[
             student.name
@@ -3575,12 +3697,9 @@ async function openRekapLegacy() {
 
         tr.innerHTML = `
           <td>
-            ${String(
-              index + 1
-            ).padStart(
-              2,
-              '0'
-            )}
+            ${Number.isInteger(student.attendanceNumber)
+              ? String(student.attendanceNumber).padStart(2, '0')
+              : '—'}
           </td>
 
           <td>
@@ -3626,7 +3745,9 @@ async function openRekapLegacy() {
         );
 
         rowsForCsv.push({
-          no: index + 1,
+          no: Number.isInteger(student.attendanceNumber)
+            ? student.attendanceNumber
+            : '',
           nama: student.name,
           H: c.H,
           S: c.S,
@@ -3754,14 +3875,17 @@ async function loadRekap() {
     }
     rekapTbody.innerHTML = '';
     const rows = [];
-    students.forEach((student, index) => {
+    students.forEach(student => {
       const counts = { H: Number(student.H) || 0, S: Number(student.S) || 0, I: Number(student.I) || 0, A: Number(student.A) || 0 };
       const days = Number(dayCounts[student.classId]) || 0;
       const recorded = counts.H + counts.S + counts.I + counts.A;
       const belum = Math.max(days - recorded, 0);
       const pct = days ? Math.round(counts.H / days * 100) : 0;
       const tr = document.createElement('tr');
-      const cells = [String(index + 1).padStart(2, '0'), student.classId, student.name, counts.H, counts.S, counts.I, counts.A, belum, `${pct}%`];
+      const attendanceNumber = Number.isInteger(student.attendanceNumber)
+        ? student.attendanceNumber
+        : '—';
+      const cells = [String(attendanceNumber).padStart(2, '0'), student.classId, student.name, counts.H, counts.S, counts.I, counts.A, belum, `${pct}%`];
       cells.forEach((value, cellIndex) => {
         const td = document.createElement('td');
         td.textContent = String(value);
@@ -3769,7 +3893,7 @@ async function loadRekap() {
         tr.appendChild(td);
       });
       rekapTbody.appendChild(tr);
-      rows.push({ no: index + 1, kelas: student.classId, nama: student.name, ...counts, belum, pct });
+      rows.push({ no: attendanceNumber, kelas: student.classId, nama: student.name, ...counts, belum, pct });
     });
     rekapTableWrap.style.display = 'block';
     rekapDaysNote.textContent = scope === 'grade'

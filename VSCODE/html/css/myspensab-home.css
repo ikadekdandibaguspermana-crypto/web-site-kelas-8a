@@ -30,7 +30,8 @@
   color:var(--ms-ink);
   font-family:'Plus Jakarta Sans', var(--font-body), system-ui, sans-serif
 }
-/* Sengaja tidak ada aturan display di #gateLanding: JS lama menyembunyikannya
+/* Sengaja tidak ada aturan display di #gateLanding: JS lama menyembunyikannya
+
    (inline style atau atribut hidden), jangan sampai aturan CSS ini menimpanya. */
 /* ---------- HERO ---------- */
 #gateLanding .gate-hero {
@@ -230,41 +231,6 @@
 #gateCardMasuk .gate-card-icon {
   background:#FFF3D6
 }
-#gateCardMasuk .gate-card-icon svg {
-  stroke:#8A5A00
-}
-#gateCardMasuk .gate-card-link {
-  color:#8A5A00
-}
-/* border emas khusus kartu Masuk (ring 1px tambahan supaya tidak menggeser layout) */
-#gateLanding #gateCardMasuk, #gateLanding #gateCardMasuk:hover {
-  border-color:#F2B134;
-  box-shadow:0 0 0 1px #F2B134
-}
-#gateLanding #gateCardMasuk:hover {
-  box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35)
-}
-#gateLanding #gateCardFaq, #gateLanding #gateCardFaq:hover {
-  border-color:#F2B134;
-  box-shadow:0 0 0 1px #F2B134
-}
-#gateLanding #gateCardFaq:hover {
-  box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35)
-}
-#gateLanding #gateCardPortofolio, #gateLanding #gateCardPortofolio:hover {
-  border-color:#F2B134;
-  box-shadow:0 0 0 1px #F2B134
-}
-#gateLanding #gateCardPortofolio:hover {
-  box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35)
-}
-#gateLanding #gateCardPijar, #gateLanding #gateCardPijar:hover, #gateLanding #gateCardPengaduan, #gateLanding #gateCardPengaduan:hover {
-  border-color:#F2B134;
-  box-shadow:0 0 0 1px #F2B134
-}
-#gateLanding #gateCardPijar:hover, #gateLanding #gateCardPengaduan:hover {
-  box-shadow:0 0 15px 1px #F2B134, 0 18px 40px -22px rgba(11,27,43,0.35)
-}
 #gateCardFaq .gate-card-icon {
   background:#DDF4F0
 }
@@ -273,15 +239,6 @@
 }
 #gateCardFaq .gate-card-link {
   color:#0F766E
-}
-#gateCardPortofolio .gate-card-icon {
-  background:#E4E9FB
-}
-#gateCardPortofolio .gate-card-icon svg {
-  stroke:#3949AB
-}
-#gateCardPortofolio .gate-card-link {
-  color:#3949AB
 }
 #gateCardPijar .gate-card-icon {
   background:#DDF4F0
@@ -631,7 +588,7 @@
   border-color:rgba(255,255,255,0.92)
 }
 /* ---------- KARTU: dasar kaca, sudut lengkung ---------- */
-#gateLanding #gateCardMasuk, #gateLanding #gateCardFaq, #gateLanding #gateCardPijar, #gateLanding #gateCardPengaduan, #gateLanding #gateCardPortofolio {
+#gateLanding #gateCardMasuk, #gateLanding #gateCardFaq, #gateLanding #gateCardPijar, #gateLanding #gateCardPengaduan {
   position:relative;
   overflow:hidden;
   border-radius:32px;
@@ -640,7 +597,7 @@
   transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease
 }
 /* kilau halus di bagian atas kartu */
-#gateLanding #gateCardMasuk::before, #gateLanding #gateCardFaq::before, #gateLanding #gateCardPijar::before, #gateLanding #gateCardPengaduan::before, #gateLanding #gateCardPortofolio::before {
+#gateLanding #gateCardMasuk::before, #gateLanding #gateCardFaq::before, #gateLanding #gateCardPijar::before, #gateLanding #gateCardPengaduan::before{
   content:"";
   position:absolute;
   top:0;
@@ -672,18 +629,13 @@
   border:1px solid rgba(255,255,255,0.62);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.88),0 16px 36px -16px rgba(28,75,154,0.30)
 }
-#gateLanding #gateCardPortofolio {
-  background:linear-gradient(155deg,rgba(255,255,255,0.78),rgba(223,237,255,0.62));
-  border:1px solid rgba(255,255,255,0.62);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88),0 16px 36px -16px rgba(28,75,154,0.30)
-}
 /* hover: naik sedikit, tepi makin terang */
-#gateLanding #gateCardMasuk:hover, #gateLanding #gateCardFaq:hover, #gateLanding #gateCardPijar:hover, #gateLanding #gateCardPengaduan:hover, #gateLanding #gateCardPortofolio:hover {
+#gateLanding #gateCardMasuk:hover, #gateLanding #gateCardFaq:hover, #gateLanding #gateCardPijar:hover, #gateLanding #gateCardPengaduan:hover {
   transform:translateY(-5px);
   border-color:rgba(255,255,255,0.55)
 }
 /* ---------- KOTAK IKON: kaca terang, lengkung ---------- */
-#gateLanding #gateCardMasuk .gate-card-icon, #gateLanding #gateCardFaq .gate-card-icon, #gateLanding #gateCardPijar .gate-card-icon, #gateLanding #gateCardPengaduan .gate-card-icon, #gateLanding #gateCardPortofolio .gate-card-icon {
+#gateLanding #gateCardMasuk .gate-card-icon, #gateLanding #gateCardFaq .gate-card-icon, #gateLanding #gateCardPijar .gate-card-icon, #gateLanding #gateCardPengaduan .gate-card-icon {
   width:56px;
   height:56px;
   border-radius:20px;
@@ -694,7 +646,7 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,1), 0 8px 18px -8px rgba(0,0,0,0.45)
 }
 #gateLanding #gateCardMasuk .gate-card-icon svg {
-  stroke:#174fc4
+  stroke:#27436e
 }
 #gateLanding #gateCardFaq .gate-card-icon svg {
   stroke:#174fc4
@@ -705,14 +657,12 @@
 #gateLanding #gateCardPengaduan .gate-card-icon svg {
   stroke:#174fc4
 }
-#gateLanding #gateCardPortofolio .gate-card-icon svg {
-  stroke:#174fc4
-}
+
 /* ---------- TEKS ---------- */
-#gateLanding #gateCardMasuk h3, #gateLanding #gateCardFaq h3, #gateLanding #gateCardPijar h3, #gateLanding #gateCardPengaduan h3, #gateLanding #gateCardPortofolio h3 {
+#gateLanding #gateCardMasuk h3, #gateLanding #gateCardFaq h3, #gateLanding #gateCardPijar h3, #gateLanding #gateCardPengaduan h3 {
   color:#10285d
 }
-#gateLanding #gateCardMasuk p, #gateLanding #gateCardFaq p, #gateLanding #gateCardPijar p, #gateLanding #gateCardPengaduan p, #gateLanding #gateCardPortofolio p {
+#gateLanding #gateCardMasuk p, #gateLanding #gateCardFaq p, #gateLanding #gateCardPijar p, #gateLanding #gateCardPengaduan p {
   color:#40577f
 }
 #gateLanding #gateCardMasuk .gate-card-link {
@@ -725,9 +675,6 @@
   color:#9CC4FF
 }
 #gateLanding #gateCardPengaduan .gate-card-link {
-  color:#174fc4
-}
-#gateLanding #gateCardPortofolio .gate-card-link {
   color:#174fc4
 }
 /* ---------- STRIP "Setelah masuk" ---------- */

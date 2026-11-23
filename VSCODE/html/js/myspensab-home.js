@@ -83,3 +83,18 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang);
   else pasang();
 })();
+
+function setClassCrew(kelas) {
+  const el = document.getElementById('classCrewName');
+  if (!el) return;
+  el.textContent = kelas ? 'Kru ' + kelas : 'Kru Kelas';
+}
+
+const badge = document.getElementById('navClassBadge');
+if (badge) {
+  const sinkron = () => setClassCrew(badge.textContent.trim());
+  new MutationObserver(sinkron).observe(badge, {
+    childList: true, characterData: true, subtree: true, attributes: true
+  });
+  sinkron();
+}

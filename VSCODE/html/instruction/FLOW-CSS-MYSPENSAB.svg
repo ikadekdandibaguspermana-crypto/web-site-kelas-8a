@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1120" viewBox="0 0 1000 1120" role="img" aria-labelledby="title desc">
+  <title id="title">Flow kerja CSS MySpensab</title>
+  <desc id="desc">Pilih file CSS berdasarkan halaman, ubah selector khusus, pratinjau desktop dan ponsel, lalu periksa tampilan dan fungsi.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#9eb1dd"/></marker>
+    <style>
+      text{font-family:Inter,'Segoe UI',Arial,sans-serif;fill:#f5f7ff}.title{font-size:28px;font-weight:700;fill:#f1c75b}.sub{font-size:15px;fill:#b8c6e5}.box{fill:#17254b;stroke:#415b91;stroke-width:2}.blue{fill:#172d59;stroke:#5383df;stroke-width:2}.gold{fill:#2b2a39;stroke:#d6ae47;stroke-width:2}.teal{fill:#123a43;stroke:#43b8aa;stroke-width:2}.diamond{fill:#2b2a39;stroke:#d6ae47;stroke-width:2}.edge{fill:none;stroke:#9eb1dd;stroke-width:3;marker-end:url(#arrow)}.loop{fill:none;stroke:#e0b54b;stroke-width:3;marker-end:url(#arrow)}.label{font-size:14px;font-weight:700;fill:#f1c75b}.node{font-size:17px;font-weight:650}.detail{font-size:14px;fill:#c3cee8}
+    </style>
+  </defs>
+  <rect width="1000" height="1120" rx="24" fill="#0b1428"/>
+  <text x="500" y="42" text-anchor="middle" class="title">ALUR KERJA CSS MYSPENSAB</text>
+  <text x="500" y="68" text-anchor="middle" class="sub">Pilih file yang tepat • ubah bagian yang diminta • cek desktop dan ponsel</text>
+  <rect x="320" y="95" width="360" height="64" rx="16" class="teal"/><text x="500" y="134" text-anchor="middle" class="node">Mulai: buka halaman dan panduan</text>
+  <path d="M500 159 V190" class="edge"/>
+  <rect x="320" y="192" width="360" height="70" rx="16" class="box"/><text x="500" y="222" text-anchor="middle" class="node">Temukan class atau id di HTML</text><text x="500" y="245" text-anchor="middle" class="detail">Jangan ganti nama yang sudah dipakai</text>
+  <path d="M500 262 V290" class="edge"/>
+  <path d="M500 288 L620 345 L500 402 L380 345 Z" class="diamond"/><text x="500" y="340" text-anchor="middle" class="node">Bagian mana</text><text x="500" y="363" text-anchor="middle" class="node">yang ditata?</text>
+  <path d="M390 345 H125 V420" class="edge"/><path d="M430 375 L375 420" class="edge"/><path d="M570 375 L625 420" class="edge"/><path d="M610 345 H875 V420" class="edge"/>
+  <text x="137" y="337" class="label">Beranda/login</text><text x="274" y="404" class="label">Absensi/dashboard</text><text x="644" y="404" class="label">FAQ/portofolio</text><text x="804" y="337" class="label">Wallpaper</text>
+  <rect x="15" y="422" width="220" height="100" rx="14" class="blue"/><text x="125" y="455" text-anchor="middle" class="node">home.css</text><text x="125" y="480" text-anchor="middle" class="detail">tema-polos.css</text><text x="125" y="502" text-anchor="middle" class="detail">hero, kartu, login</text>
+  <rect x="265" y="422" width="220" height="100" rx="14" class="blue"/><text x="375" y="455" text-anchor="middle" class="node">style.css</text><text x="375" y="480" text-anchor="middle" class="detail">dashboard.css</text><text x="375" y="502" text-anchor="middle" class="detail">absensi, kelas, dashboard</text>
+  <rect x="515" y="422" width="220" height="100" rx="14" class="blue"/><text x="625" y="455" text-anchor="middle" class="node">fakta.css</text><text x="625" y="480" text-anchor="middle" class="detail">FAQ dan portofolio</text><text x="625" y="502" text-anchor="middle" class="detail">cek halaman pemakainya</text>
+  <rect x="765" y="422" width="220" height="100" rx="14" class="gold"/><text x="875" y="455" text-anchor="middle" class="node">.bg-photo</text><text x="875" y="480" text-anchor="middle" class="detail">cek data-tema</text><text x="875" y="502" text-anchor="middle" class="detail">pastikan file gambar ada</text>
+  <path d="M125 522 V555 H500 M375 522 V555 M625 522 V555 M875 522 V555 H500 V580" class="edge"/>
+  <rect x="320" y="582" width="360" height="76" rx="16" class="box"/><text x="500" y="614" text-anchor="middle" class="node">Ubah selector yang paling khusus</text><text x="500" y="639" text-anchor="middle" class="detail">Hindari override global yang tidak perlu</text>
+  <path d="M500 658 V690" class="edge"/>
+  <rect x="320" y="692" width="360" height="70" rx="16" class="blue"/><text x="500" y="722" text-anchor="middle" class="node">Pratinjau di browser</text><text x="500" y="745" text-anchor="middle" class="detail">Desktop dan ponsel</text>
+  <path d="M500 762 V790" class="edge"/>
+  <path d="M500 788 L620 845 L500 902 L380 845 Z" class="diamond"/><text x="500" y="840" text-anchor="middle" class="node">Tampilan dan fungsi</text><text x="500" y="863" text-anchor="middle" class="node">sudah aman?</text>
+  <path d="M380 845 H255 V620 H318" class="loop"/><text x="260" y="829" class="label">Belum</text>
+  <path d="M500 902 V928" class="edge"/><text x="518" y="922" class="label">Sudah</text>
+  <rect x="320" y="930" width="360" height="70" rx="16" class="box"/><text x="500" y="960" text-anchor="middle" class="node">Cek class/id, kontras, fokus,</text><text x="500" y="984" text-anchor="middle" class="detail">tema Polos, dan reduced motion</text>
+  <path d="M500 1000 V1025" class="edge"/>
+  <rect x="320" y="1027" width="360" height="64" rx="16" class="teal"/><text x="500" y="1066" text-anchor="middle" class="node">Simpan CSS dan kirim ringkasan</text>
+</svg>

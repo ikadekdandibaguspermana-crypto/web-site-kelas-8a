@@ -80,8 +80,8 @@ body #gateLanding.ds .ds-brand img {
   cursor:pointer;
   transition:background .2s ease, color .2s ease
 }
-.ds-nav-item.active {
-  color:#12346f;
+.ds-nav-item:hover.active {
+  color:#35557d;
   background:rgba(225,239,255,0.72);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.78)
 }
@@ -127,58 +127,6 @@ body #gateLanding.ds .ds-brand img {
   display:flex;
   align-items:center;
   gap:16px
-}
-.ds-search {
-  flex:1;
-  max-width:700px;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:0 20px;
-  height:56px;
-  border-radius:999px;
-  border:1px solid var(--ds-line);
-  background:linear-gradient(120deg,rgba(255,255,255,0.76),rgba(226,239,255,0.62));
-  -webkit-backdrop-filter:blur(20px);
-  backdrop-filter:blur(20px)
-}
-.ds-search svg {
-  width:22px;
-  height:22px;
-  flex:none;
-  fill:none;
-  stroke:var(--ds-mute);
-  stroke-width:1.8;
-  stroke-linecap:round
-}
-.ds-search input {
-  flex:1;
-  min-width:0;
-  border:0;
-  outline:0;
-  background:none;
-  color:#10285d;
-  font-family:inherit;
-  font-size:15px
-}
-.ds-search input::placeholder {
-  color:#526a95
-}
-.ds-avatar {
-  margin-left:auto;
-  width:56px;
-  height:56px;
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border:1px solid var(--ds-line);
-  background:rgba(39,97,195,0.44)
-}
-.ds-avatar svg {
-  width:26px;
-  height:26px;
-  fill:#fff
 }
 /* ---------- HERO ---------- */
 .ds-hero {
@@ -297,10 +245,10 @@ body #gateLanding.ds .ds-btn.secondary:hover {
 /* ---------- KARTU ---------- */
 .ds-grid {
   display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   gap:16px
 }
-body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan,#gateCardPortofolio) {
+body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan) {
   position:relative;
   display:flex;
   flex-direction:column;
@@ -312,30 +260,30 @@ body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPen
   text-decoration:none;
   color:var(--ds-text);
   cursor:pointer;
-  background:linear-gradient(155deg,rgba(255,255,255,0.78),rgba(223,237,255,0.62) 56%,rgba(145,184,246,0.58));
+  background:linear-gradient(155deg,rgba(255,255,255,0.78),rgba(223,237,255,0.62) 56%,rgba(21, 90, 202, 0.58));
   border:1px solid var(--ds-line);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.88), 0 18px 40px -24px rgba(16,49,113,0.42);
   -webkit-backdrop-filter:blur(22px) saturate(160%);
   backdrop-filter:blur(22px) saturate(160%);
   transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease
 }
-body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan,#gateCardPortofolio)::before {
+body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan)::before {
   content:none;
   display:none
 }
-body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan,#gateCardPortofolio):hover {
+body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan):hover {
   transform:translateY(-4px);
   border-color:rgba(120,170,255,0.55);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.88), 0 0 26px -4px rgba(47,123,255,0.36), 0 24px 48px -24px rgba(16,49,113,0.36)
 }
-body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan,#gateCardPortofolio) h3 {
+body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan) h3 {
   margin:0 0 8px;
   font-family:inherit;
   font-size:19px;
   font-weight:700;
   color:#10285d
 }
-body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan,#gateCardPortofolio) p {
+body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan) p {
   margin:0;
   padding-right:44px;
   font-size:13.5px;
@@ -350,7 +298,7 @@ body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPen
   display:flex;
   align-items:center;
   justify-content:center;
-  background:radial-gradient(circle at 30% 25%,#5a9bff,#143285 70%);
+  background:radial-gradient(circle at 30% 25%,rgba(28, 76, 166, 0.735), rgba(28, 76, 166, 0.763) 70%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), 0 10px 22px -8px rgba(93, 144, 233, 0.577)
 }
 .ds-icon svg {
@@ -380,29 +328,22 @@ body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPen
   width:18px;
   height:18px;
   fill:none;
-  stroke:#174fc4;
+  stroke:#dadbde;
   stroke-width:2;
   stroke-linecap:round;
   stroke-linejoin:round
 }
 .ds-card:hover .ds-arrow {
-  background:var(--ds-blue)
+  background:rgba(255, 255, 255, 0.24)
 }
 /* ---------- RESPONSIF ---------- */
 @media (max-width:1399px) {
   .ds-grid {
-    grid-template-columns:repeat(6,minmax(0,1fr))
-  }
-  .ds-grid > * {
-    grid-column:span 2
-  }
-  .ds-grid > :nth-child(4) {
-    grid-column:2 / span 2
-  }
-  .ds-grid > :nth-child(5) {
-    grid-column:4 / span 2
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px
   }
 }
+
 @media (max-width:900px) {
   .ds-shell {
     grid-template-columns:1fr;
@@ -438,9 +379,6 @@ body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPen
   .ds-grid > :nth-child(5) {
     grid-column:auto
   }
-  .ds-avatar {
-    display:none
-  }
 }
 /* perbaikan: matikan gaya nav lama yang ikut mengenai sidebar */
 body #gateLanding .ds-nav {
@@ -454,11 +392,6 @@ body #gateLanding .ds-nav {
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
   gap:6px
-}
-/* perbaikan: garis lurus saat klik kolom cari */
-body #gateLanding .ds-hero, body #gateLanding .ds-search {
-  -webkit-backdrop-filter:none;
-  backdrop-filter:none
 }
 body #gateLanding .ds-hero {
   isolation:isolate;
@@ -534,7 +467,7 @@ body #classSelection .selection-header p {
 body #classSelection .selection-close {
   background:rgba(255,255,255,0.07);
   border:1px solid var(--ds-line);
-  color:#fff;
+  color:#0d0f57;
   border-radius:999px;
   padding:12px 26px
 }
@@ -695,7 +628,7 @@ body #classSelection button:focus-visible, body #classSelection a:focus-visible 
     margin:0;
     bottom:calc(12px + env(safe-area-inset-bottom, 0px));
     padding:8px 6px;
-    background:rgba(12,22,56,0.78);
+    background:rgba(27, 49, 121, 0.78);
     border:1px solid rgba(130,160,255,0.28);
     border-radius:26px;
     -webkit-backdrop-filter:blur(22px) saturate(170%);
@@ -738,10 +671,6 @@ body #classSelection button:focus-visible, body #classSelection a:focus-visible 
   /* beranda */
   body #gateLanding .ds-main {
     gap:18px
-  }
-  body #gateLanding .ds-search {
-    height:50px;
-    max-width:none
   }
   body #gateLanding .ds-hero {
     padding:30px 22px;
@@ -838,17 +767,17 @@ body #classSelection button:focus-visible, body #classSelection a:focus-visible 
     line-height:1
   }
   /* kartu menu: ikon kiri, teks tengah, panah kanan */
-  body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan,#gateCardPortofolio) {
+  body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan) {
     min-height:0;
     padding:16px 64px 16px 84px;
     justify-content:center;
     border-radius:24px
   }
-  body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan,#gateCardPortofolio) h3 {
+  body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan) h3 {
     margin:0 0 4px;
     font-size:17px
   }
-  body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan,#gateCardPortofolio) p {
+  body #gateLanding.ds :is(#gateCardMasuk,#gateCardFaq,#gateCardPijar,#gateCardPengaduan) p {
     padding-right:0;
     font-size:13px;
     line-height:1.45
@@ -1396,7 +1325,7 @@ body:not(.light-mode) .spotlight {
 /* ---------- NAVBAR ---------- */
 body:not(.light-mode) .nav-wrap nav {
   border-radius:22px;
-  background:linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)), rgba(10,20,52,0.70);
+  background:linear-gradient(155deg,rgba(39, 103, 207, 0.886),rgba(28, 76, 166, 0.781));
   border:1px solid rgba(130,160,255,0.26);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 18px 44px -14px rgba(0,0,0,0.8)
 }
@@ -1874,10 +1803,10 @@ body .admin-class-controls select {
   grid-row:auto
 }
 .admin-class-controls select, .admin-class-controls input {
-  background:rgba(255,255,255,0.07);
-  color:#fff;
-  color-scheme:dark;
-  border:1px solid rgba(255,255,255,0.16);
+  background:rgba(255,255,255,0.92);
+  color:#10285d;
+  color-scheme:light;
+  border:1px solid rgba(255,255,255,0.7);
   border-radius:12px
 }
 body.light-mode .admin-class-controls select, body.light-mode .admin-class-controls input {
@@ -1885,8 +1814,8 @@ body.light-mode .admin-class-controls select, body.light-mode .admin-class-contr
   color-scheme:light
 }
 .admin-class-controls option {
-  background:#0b1738;
-  color:#fff
+  background:#e6f4ff;
+  color:#000000
 }
 @media (prefers-reduced-motion:reduce) {
   body .admin-class-controls {
@@ -2095,4 +2024,162 @@ body .absen-btn[data-s="A"].active {
   color:#fff !important;
   box-shadow:0 0 0 2px rgba(196,61,74,.22),0 4px 12px rgba(196,61,74,.24) !important;
   font-weight:700
+}
+
+body #classSelection .class-card .class-arrow {
+  display:none
+}
+
+/* ===== HALAMAN DALAM: tema biru terang (taruh PALING BAWAH) ===== */
+
+/* 1. variabel + latar */
+body:not(.light-mode) {
+  --bg-void:#ffffff;            /* dipakai jadi bg input & teks di atas tombol biru */
+  --bg-deep:#a9c9f8;
+  --bg-panel:rgba(255,255,255,0.62);
+  --bg-panel-hi:rgba(255,255,255,0.82);
+  --line:rgba(255,255,255,0.60);
+  --line-soft:rgba(32,75,151,0.18);
+  --gold:#2a5fe6;
+  --gold-soft:#174fc4;
+  --teal:#0e6ba8;
+  --text-hi:#10285d;
+  --text-mid:#2f4a7a;
+  --text-low:#4f6a97;
+  background:
+    radial-gradient(900px circle at 84% 0%, rgba(211,229,255,0.74), transparent 62%),
+    radial-gradient(850px circle at 6% 100%, rgba(48,103,207,0.72), transparent 58%),
+    linear-gradient(135deg,#4f83df 0%,#9fc3fa 48%,#6d99e8 100%) fixed
+}
+body:not(.light-mode)::before,
+body:not(.light-mode)::after {
+  background:linear-gradient(135deg,rgba(255,255,255,0.30),rgba(85,145,235,0));
+  border:1px solid rgba(255,255,255,0.25);
+  box-shadow:none
+}
+body:not(.light-mode) .spotlight {
+  background:radial-gradient(460px circle at var(--sx,50%) var(--sy,32%), rgba(255,255,255,0.22), transparent 60%)
+}
+
+/* 2. navbar + lencana sesi: kaca biru seperti sidebar */
+body:not(.light-mode) .nav-wrap nav,
+body:not(.light-mode) .session-badge {
+  background:linear-gradient(155deg,rgba(39,104,207,0.88),rgba(28,76,166,0.80));
+  border:1px solid rgba(255,255,255,0.40);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);
+  backdrop-filter:blur(24px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.36), 0 18px 44px -18px rgba(13,45,112,0.55);
+  color:rgba(255,255,255,0.92)
+}
+body:not(.light-mode) .session-badge b { color:#fff }
+body:not(.light-mode) .session-badge button { color:#fff }
+body:not(.light-mode) .nav-links a { color:rgba(255,255,255,0.92) }
+body:not(.light-mode) .nav-links a:hover { background:rgba(255,255,255,0.16); color:#fff }
+body:not(.light-mode) .nav-links a.active {
+  background:rgba(225,239,255,0.85);
+  color:#10285d;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.78)
+}
+body:not(.light-mode) .nav-class-badge {
+  background:rgba(255,255,255,0.18);
+  border-color:rgba(255,255,255,0.45);
+  color:#fff
+}
+body:not(.light-mode) .nav-burger span { background:#fff }
+body:not(.light-mode) .mobile-menu {
+  background:linear-gradient(155deg,rgba(39,104,207,0.94),rgba(28,76,166,0.90));
+  border:1px solid rgba(255,255,255,0.35)
+}
+body:not(.light-mode) .mobile-menu a { color:rgba(255,255,255,0.92) }
+body:not(.light-mode) .mobile-menu a:hover { background:rgba(255,255,255,0.16); color:#fff }
+
+/* popup Pantau kelas: biru, label putih */
+body .admin-class-controls {
+  background:linear-gradient(155deg,rgba(39,104,207,0.94),rgba(28,76,166,0.92));
+  border-color:rgba(255,255,255,0.35)
+}
+body .admin-class-controls label,
+body .admin-class-controls summary,
+body .admin-class-controls p { color:rgba(255,255,255,0.9) }
+
+/* 3. judul section */
+body:not(.light-mode) .section-head h2 { color:var(--text-hi) }
+body:not(.light-mode) .section-head p { color:var(--text-mid) }
+body:not(.light-mode) .eyebrow { color:#174fc4 }
+body:not(.light-mode) .eyebrow::before,
+body:not(.light-mode) .eyebrow::after { background:#174fc4 }
+
+/* 4. kartu kaca terang */
+body:not(.light-mode) :is(.geo-student-box, .geo-admin-box, .composer-box, .notif-panel, .absen-row, .pengumuman-item, .agenda-item, .jadwal-day, .roster-card, .officer-card, .lead-card, .video-feature, .class-structure-editor, .geo-live-monitor) {
+  background:linear-gradient(155deg,rgba(255,255,255,0.78),rgba(223,237,255,0.62));
+  border:1px solid rgba(255,255,255,0.56);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88), 0 18px 40px -24px rgba(16,49,113,0.42)
+}
+body:not(.light-mode) :is(.absen-row, .pengumuman-item, .agenda-item, .jadwal-day, .roster-card, .officer-card):hover {
+  background:linear-gradient(155deg,rgba(255,255,255,0.92),rgba(190,214,252,0.78));
+  border-color:rgba(120,170,255,0.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.9), 0 0 24px -6px rgba(47,123,255,0.35)
+}
+body:not(.light-mode) .absen-row.me {
+  border-color:rgba(23,79,196,0.70);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.88), 0 0 0 1px rgba(23,79,196,0.25)
+}
+
+/* 5. tombol status, chip, tanggal, reset */
+body:not(.light-mode) .absen-btn {
+  background:rgba(255,255,255,0.55);
+  border:1px solid rgba(32,75,151,0.22);
+  color:var(--text-mid)
+}
+body:not(.light-mode) .absen-btn:hover:not(:disabled) {
+  background:rgba(255,255,255,0.9);
+  border-color:rgba(32,75,151,0.45);
+  color:var(--text-hi)
+}
+body:not(.light-mode) .absen-chip,
+body:not(.light-mode) .absen-date,
+body:not(.light-mode) .absen-reset {
+  background:rgba(255,255,255,0.60);
+  border:1px solid rgba(32,75,151,0.20);
+  color:var(--text-mid)
+}
+body:not(.light-mode) .absen-date { color:var(--text-hi); color-scheme:light }
+body:not(.light-mode) .absen-reset:hover { background:rgba(255,255,255,0.9); color:var(--text-hi) }
+body:not(.light-mode) .absen-chip.auto {
+  background:rgba(14,107,168,0.10);
+  border-color:rgba(14,107,168,0.40);
+  color:#0e6ba8
+}
+
+/* 6. kolom isian */
+body:not(.light-mode) .composer-box textarea,
+body:not(.light-mode) .composer-box input[type="text"],
+body:not(.light-mode) .composer-box input[type="date"],
+body:not(.light-mode) .geo-admin-field input,
+body:not(.light-mode) .jadwal-add-row input,
+body:not(.light-mode) .class-structure-editor input,
+body:not(.light-mode) .rekap-filters select,
+body:not(.light-mode) .rekap-filters input {
+  background:rgba(255,255,255,0.85);
+  color:var(--text-hi);
+  border:1px solid rgba(32,75,151,0.22);
+  color-scheme:light
+}
+
+/* 7. daftar anggota */
+body:not(.light-mode) .roster-card span { color:var(--text-hi) }
+body:not(.light-mode) .roster-id { background:#2f6fe0; color:#fff }
+body:not(.light-mode) .roster-card:hover .roster-id { background:#174fc4; color:#fff }
+body:not(.light-mode) .roster-title span {
+  background:rgba(255,255,255,0.6);
+  border-color:rgba(32,75,151,0.2);
+  color:var(--text-mid)
+}
+
+/* 8. modal (izin/sakit/rekap): panel solid, jangan tembus overlay gelap */
+body:not(.light-mode) :is(.izin-panel, .izin-view-panel, .sakit-panel, .sakit-view-panel, .rekap-panel) {
+  background:linear-gradient(160deg,#ffffff,#e4eeff);
+  border:1px solid rgba(255,255,255,0.8)
 }
