@@ -188,12 +188,18 @@ exports.handler = async event => {
         getSchoolClosure(db)
       ]);
       const activeStudents = studentSnapshot.docs
-        .map(doc => ({
-          id: doc.id,
-          name: typeof doc.data().name === 'string' ? doc.data().name.trim() : '',
-          active: doc.data().status === 'active' && doc.data().role === 'student'
-        }))
-        .filter(student => student.name && student.active);
+        .map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            name: typeof data.name === 'string' ? data.name.trim() : '',
+            attendanceNumber: Number.isInteger(data.attendanceNumber) ? data.attendanceNumber : null,
+            active: data.status === 'active' && data.role === 'student'
+          };
+        })
+        .filter(student => student.name && student.active)
+        .sort((a, b) => (a.attendanceNumber ?? Number.MAX_SAFE_INTEGER) -
+          (b.attendanceNumber ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, 'id'));
 
       if (session.role === 'student' && !activeStudents.some(student =>
         student.id === session.accountId && student.name === session.name
@@ -215,7 +221,7 @@ exports.handler = async event => {
         body: JSON.stringify({
           ok: true,
           classId,
-          students: students.map(({ id, name }) => ({ id, name })),
+          students: students.map(({ id, name, attendanceNumber }) => ({ id, name, attendanceNumber })),
           date,
           attendance,
           closure
@@ -399,9 +405,17 @@ exports.handler = async event => {
       ]);
       const students = studentSnapshot.docs.map(doc => {
         const data = doc.data();
-        return { name: typeof data.name === 'string' ? data.name : '', classId: data.classId, role: data.role, status: data.status };
+        return {
+          name: typeof data.name === 'string' ? data.name : '',
+          classId: data.classId,
+          attendanceNumber: Number.isInteger(data.attendanceNumber) ? data.attendanceNumber : null,
+          role: data.role,
+          status: data.status
+        };
       }).filter(student => student.name && classes.includes(student.classId) && student.role === 'student' && student.status === 'active')
-        .sort((a, b) => a.classId.localeCompare(b.classId) || a.name.localeCompare(b.name, 'id'));
+        .sort((a, b) => a.classId.localeCompare(b.classId) ||
+          (a.attendanceNumber ?? Number.MAX_SAFE_INTEGER) - (b.attendanceNumber ?? Number.MAX_SAFE_INTEGER) ||
+          a.name.localeCompare(b.name, 'id'));
 
       const counts = new Map(students.map(student => [`${student.classId}|${student.name}`, { H: 0, S: 0, I: 0, A: 0 }]));
       let recordedDays = 0;
@@ -458,6 +472,75 @@ exports.handler = async event => {
         createdAt: FieldValue.serverTimestamp(), createdBy: session.accountId
       });
       return { statusCode: 201, headers, body: JSON.stringify({ ok: true, studentId: studentRef.id, status: 'pending_approval' }) };
+    }
+
+    if (action === 'bulk-update-attendance-numbers') {
+      if (!session.isPrincipal) return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'Pembaruan nomor absen hanya dapat dijalankan oleh Kepala Sekolah.' }) };
+      if (!Array.isArray(body.rows) || body.rows.length < 1 || body.rows.length > 2000) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'Kirim 1–2.000 data murid per pembaruan.' }) };
+      }
+
+      const rows = [];
+      const errors = [];
+      const seenNames = new Set();
+      const seenNumbers = new Set();
+      body.rows.forEach((item, index) => {
+        const name = typeof item?.name === 'string' ? item.name.trim().replace(/\s+/g, ' ') : '';
+        const studentClass = typeof item?.classId === 'string' ? item.classId.trim().toUpperCase() : '';
+        const attendanceNumber = Number(item?.attendanceNumber);
+        const normalizedName = name.normalize('NFKC').toLocaleLowerCase('id-ID');
+        const nameKey = `${studentClass}|${normalizedName}`;
+        const numberKey = `${studentClass}|${attendanceNumber}`;
+        if (name.length < 2 || name.length > 120) errors.push(`Baris ${index + 1}: nama tidak valid.`);
+        if (!validClassId(studentClass)) errors.push(`Baris ${index + 1}: kelas tidak valid.`);
+        if (!Number.isInteger(attendanceNumber) || attendanceNumber < 1 || attendanceNumber > 99) {
+          errors.push(`Baris ${index + 1}: nomor absen harus bilangan bulat 1–99.`);
+        }
+        if (seenNames.has(nameKey)) errors.push(`Baris ${index + 1}: nama dan kelas yang sama muncul lebih dari sekali.`);
+        if (seenNumbers.has(numberKey)) errors.push(`Baris ${index + 1}: nomor absen ganda pada kelas ${studentClass}.`);
+        seenNames.add(nameKey);
+        seenNumbers.add(numberKey);
+        rows.push({ name, classId: studentClass, attendanceNumber, key: nameKey });
+      });
+      if (errors.length) return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: errors.slice(0, 12).join(' '), errorCount: errors.length }) };
+
+      const classes = [...new Set(rows.map(row => row.classId))];
+      const snapshots = await Promise.all(classes.map(studentClass =>
+        db.collection('students').where('classId', '==', studentClass).get()
+      ));
+      const studentsByKey = new Map();
+      snapshots.forEach(snapshot => snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (data.role !== 'student' || typeof data.name !== 'string') return;
+        const key = `${data.classId}|${data.name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id-ID')}`;
+        const matches = studentsByKey.get(key) || [];
+        matches.push(doc.ref);
+        studentsByKey.set(key, matches);
+      }));
+
+      const matched = [];
+      let notFound = 0;
+      let ambiguous = 0;
+      rows.forEach(row => {
+        const matches = studentsByKey.get(row.key) || [];
+        if (matches.length === 1) matched.push({ ref: matches[0], attendanceNumber: row.attendanceNumber });
+        else if (matches.length === 0) notFound++;
+        else ambiguous++;
+      });
+
+      for (let start = 0; start < matched.length; start += 400) {
+        const batch = db.batch();
+        matched.slice(start, start + 400).forEach(student => {
+          batch.update(student.ref, {
+            attendanceNumber: student.attendanceNumber,
+            attendanceNumberUpdatedAt: FieldValue.serverTimestamp(),
+            attendanceNumberUpdatedBy: session.accountId
+          });
+        });
+        await batch.commit();
+      }
+
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, updated: matched.length, notFound, ambiguous }) };
     }
 
     if (action === 'bulk-update-student-nis') {
@@ -823,13 +906,15 @@ exports.handler = async event => {
           return {
             id: doc.id,
             name: typeof data.name === 'string' ? data.name.trim() : '',
+            attendanceNumber: Number.isInteger(data.attendanceNumber) ? data.attendanceNumber : null,
             active: data.status === 'active' && data.role === 'student'
           };
         })
         .filter(student => student.name && student.active)
         .filter(student => session.role !== 'student' || student.id === session.accountId)
-        .map(({ id, name }) => ({ id, name }))
-        .sort((a, b) => a.name.localeCompare(b.name, 'id'));
+        .map(({ id, name, attendanceNumber }) => ({ id, name, attendanceNumber }))
+        .sort((a, b) => (a.attendanceNumber ?? Number.MAX_SAFE_INTEGER) -
+          (b.attendanceNumber ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, 'id'));
 
       return { statusCode: 200, headers, body: JSON.stringify({ ok: true, classId, students }) };
     }

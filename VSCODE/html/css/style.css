@@ -1,9 +1,9 @@
 :root {
-  --bg-void:#091a42;
-  --bg-deep:#10295c;
-  --bg-panel:#173a78;
-  --bg-panel-hi:#214a91;
-  --line:rgba(190,216,255,0.24);
+  --bg-void:#f1f4fb;
+  --bg-deep:#e3e3e3;
+  --bg-panel:#a9c5f6;
+  --bg-panel-hi:#c8d2e3;
+  --line:rgba(178, 209, 255, 0.24);
   --line-soft:rgba(255,255,255,0.16);
   --gold:#70aaff;
   --gold-soft:#b2d1ff;
@@ -927,6 +927,8 @@ nav {
   border:1px solid var(--line-soft);
   border-radius:14px;
   padding:12px 18px;
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  backdrop-filter:blur(18px) saturate(145%);
   transition:border-color 0.25s ease, background 0.25s ease
 }
 .absen-row:hover {
@@ -1299,10 +1301,10 @@ nav {
   background:linear-gradient(150deg, var(--bg-panel-hi), var(--bg-panel))
 }
 .g-item:nth-child(2n) .ph {
-  background:linear-gradient(150deg, #1b2c3a, #14202c)
+  background:linear-gradient(150deg, #ffffff, #89c0f7)
 }
 .g-item:nth-child(3n) .ph {
-  background:linear-gradient(150deg, #241c34, #171226)
+  background:linear-gradient(150deg, #ffffff, #e2e0e9)
 }
 .g-item .ph svg {
   width:26px;
@@ -1315,7 +1317,7 @@ nav {
   right:0;
   bottom:0;
   padding:12px 14px 10px;
-  background:linear-gradient(0deg, rgba(0,0,0,0.65), transparent);
+  background:linear-gradient(0deg, rgba(255, 255, 255, 0.65), transparent);
   font-size:12px;
   color:var(--text-hi);
   font-weight:500;
@@ -1487,7 +1489,7 @@ nav {
   height:40px;
   border-radius:50%;
   border:1px solid var(--line-soft);
-  background:rgba(255,255,255,0.05);
+  background:rgba(255, 250, 250, 0.05);
   color:var(--text-hi);
   font-size:18px;
   cursor:pointer
@@ -1527,7 +1529,7 @@ footer p {
   position:fixed;
   inset:0;
   z-index:500;
-  background:#112234;
+  background:#d6e8fb;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -1553,7 +1555,7 @@ footer p {
   width:220px;
   height:220px;
   border-radius:50%;
-  background:radial-gradient(circle, rgba(75,137,236,0.16), transparent 70%)
+  background:radial-gradient(circle, rgba(235, 242, 252, 0.16), transparent 70%)
 }
 .login-patch {
   width: 70px;
@@ -1656,7 +1658,7 @@ footer p {
   display:flex;
   align-items:center;
   gap:10px;
-  background:rgba(23,29,53,0.85);
+  background:rgba(232, 236, 251, 0.85);
   border:1px solid var(--line-soft);
   border-radius:999px;
   padding:8px 8px 8px 16px;
@@ -1825,9 +1827,9 @@ body.light-mode {
   --bg-panel:rgba(224,237,255,0.78);
   --bg-panel-hi:rgba(245,249,255,0.88);
   --line:rgba(255,255,255,0.48);
-  --line-soft:rgba(32,75,151,0.18);
-  --text-hi:#10285d;
-  --text-mid:#294777;
+  --line-soft:rgba(199, 217, 248, 0.18);
+  --text-hi:#d1dfff;
+  --text-mid:#e7f0ff;
   --text-low:#49648f
 }
 body.light-mode .starfield {
@@ -1846,7 +1848,7 @@ body.light-mode .absen-btn[data-s="H"].active,
   body.light-mode .absen-btn[data-s="S"].active,
   body.light-mode .absen-btn[data-s="I"].active,
   body.light-mode .absen-btn[data-s="A"].active {
-  color:#0a0d1a
+  color:#8f97bd
 }
 .composer-box {
   background:var(--bg-panel);
@@ -3296,7 +3298,7 @@ a.gate-card:hover {
   display:flex;
   align-items:center;
   gap:8px;
-  background:rgba(15,19,35,0.92);
+  background:rgba(246, 248, 255, 0.92);
   border:1px solid var(--line-soft);
   border-radius:999px;
   padding:10px 18px;
@@ -3430,8 +3432,10 @@ a.gate-card:hover {
 }
 /* Keep the attendance-only background filling the full viewport. */
 body.main-attendance-only {
-  min-height: 100vh;
-  min-height: 100dvh
+  min-height:100vh;
+  min-height:100dvh;
+  background:radial-gradient(900px circle at 14% 0%,rgba(255,255,255,.98),transparent 55%),radial-gradient(760px circle at 92% 18%,rgba(116,196,255,.50),transparent 58%),linear-gradient(145deg,#edf8ff 0%,#d8edff 52%,#c5e5ff 100%) fixed;
+  color:var(--text-hi)
 }
 /* Attendance opens first; class information loads only when selected. */
 body.main-attendance-only #beranda,
@@ -3668,3 +3672,7 @@ body.main-attendance-only[data-active-section="absensi"] #absensi,
   #schoolHolidayClear[hidden] {
   display: none !important
 }
+
+
+
+
