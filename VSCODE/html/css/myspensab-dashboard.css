@@ -543,6 +543,7 @@ body #classSelection .class-card {
   backdrop-filter:blur(18px);
   transition:border-color .2s ease, background .2s ease, transform .2s ease
 }
+
 body #classSelection .class-card:hover, body #classSelection .class-card.active {
   border-color:rgba(120,170,255,0.6);
   background:linear-gradient(155deg,rgba(255,255,255,0.92),rgba(178,208,252,0.78))
